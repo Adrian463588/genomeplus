@@ -1,0 +1,8 @@
+{
+  "identifier": "workbench",
+  "description": "Only the main GenomePlus window uses local application commands.",
+  "windows": [
+    "main"
+  ],
+  "permissions": []
+}

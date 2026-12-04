@@ -1,0 +1,12 @@
+/target/
+/data/
+/output/
+/GenomePlus_Harness.zip
+**/node_modules/
+**/dist/
+**/src-tauri/gen/schemas/
+**/test-results/
+**/__pycache__/
+*.db
+*.db-shm
+*.db-wal

@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "figcraft": {
+      "command": "D:\\ArtCraft\\FigCraft\\figcraft-cli.exe",
+      "args": [
+        "mcp",
+        "--headless",
+        "--automation-read-root",
+        "design",
+        "--automation-write-root",
+        "design"
+      ]
+    }
+  }
+}

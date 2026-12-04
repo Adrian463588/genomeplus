@@ -1,0 +1,12 @@
+{
+  "source": "NCBI ClinVar GRCh38 VCF",
+  "snapshot_date": "2026-11-29",
+  "snapshot_sha256": "157fd8760dd308e149973d681eaa1ce44d2e547a60f695f4347284e327e5788e",
+  "calls_sha256": "15acda6e90d994e5d60aa76f3403d20f4a8d4a418d0f4779d9e0231303af090f",
+  "region": "chr20:32000001-32500000",
+  "method": "Exact chromosome, position, REF and ALT matching",
+  "total_calls": 633,
+  "annotated_calls": 13,
+  "predictions_available": false,
+  "research_use_only": true
+}

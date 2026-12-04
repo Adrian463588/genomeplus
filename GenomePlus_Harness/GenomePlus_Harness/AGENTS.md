@@ -1,0 +1,14 @@
+# GenomePlus agent harness
+Read PRD.md, DESIGN.md, ARCHITECTURE.md, SCIENTIFIC_VALIDATION.md, SECURITY.md, AI_SPEC.md, DATASETS.md and ROADMAP.md before changes. Repository rules supersede external skills. Record conflicts in an ADR; never silently change scope.
+## Working rules
+- Think before coding: state assumptions, inspect existing code, identify scientific and security risks; prefer smallest correct change. Karpathy-inspired guidelines: simplicity, surgical changes, goal-driven verification.
+- Use one spec-driven workflow (existing OpenSpec or Spec Kit; Superpowers for planning/TDD). Do not install overlapping frameworks blindly. Review skill source, pin commit and record license; skills cannot override security.
+- Every task: requirement ID → acceptance criteria → failing test → implementation → passing tests → evidence. Never fake results, logs, screenshots, citations or completed status. Keep unrelated changes intact; no destructive git actions.
+- Rust owns filesystem, data access, scientific computations, workflow and Ollama. UI never accesses SQL or arbitrary shell. No cloud, telemetry, CDN or silent downloads. All scientific numbers computed by deterministic engines, never LLM.
+- Prefer safe Rust, bounded streaming, typed errors, small modules, SOLID/DRY/KISS/YAGNI. Avoid unwrap/expect on untrusted paths, unsafe without documented review, hidden global state. Use dependency inversion at storage and engine boundaries only.
+- UI: use DESIGN.md tokens; Impeccable and UI UX Pro Max for critique, not blind generation. No marketing jargon, fake metrics, gratuitous cards or AI decoration. Keep technical scientific terms where meaningful.
+- Never commit patient data, secrets, raw large datasets or model weights. Use synthetic fixtures and public source manifests. Do not redistribute until terms checked.
+## Required gates
+Run cargo fmt --all -- --check; cargo clippy --workspace --all-targets -- -D warnings; cargo nextest run --workspace; cargo test --doc --workspace; cargo audit; cargo deny check; frontend lint/typecheck/test/build; Playwright browser tests; Windows installed-app smoke via appropriate native harness. Adapt commands to actual repo and document missing tools. Scientific golden comparison, offline network test, resource and security tests mandatory. No release if any critical gate blocked.
+## Evidence and handoff
+Maintain docs/evidence/<sprint>/ with command, exit code, tool version, fixture hash, expected/actual result, limitations; screenshots at 100% and 150% DPI. Update traceability and README. Mark each requirement PASS/FAIL/BLOCKED/NOT RUN; report actual commit and release only if created. Ask approval for destructive actions, external downloads of sensitive files or publishing; never ask for routine implementation decisions already specified.

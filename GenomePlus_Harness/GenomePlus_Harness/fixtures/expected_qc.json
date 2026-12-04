@@ -1,0 +1,17 @@
+{
+  "synthetic": true,
+  "reads": 2,
+  "bases": 8,
+  "canonical_bases": 6,
+  "ambiguous_bases": 2,
+  "gc_bases": 4,
+  "gc_fraction": 0.6666666666666666,
+  "mean_phred": 20,
+  "per_position_mean_phred": [
+    20,
+    20,
+    20,
+    20
+  ],
+  "phred_encoding": 33
+}

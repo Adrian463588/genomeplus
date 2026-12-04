@@ -1,0 +1,22 @@
+{
+  "project": "Galaxy D01 validation 20261205-065600",
+  "native_import": "PASS",
+  "qc": "PASS",
+  "export_formats": [
+    "json",
+    "csv",
+    "html"
+  ],
+  "preserved_project": "Galaxy D01 validation 20261205-064528",
+  "indexed_variants": "PASS",
+  "restart": "PASS",
+  "viewport_widths": [
+    320,
+    375,
+    768,
+    1024,
+    1440
+  ],
+  "ollama_cloud_guard": "PASS",
+  "page_errors": []
+}

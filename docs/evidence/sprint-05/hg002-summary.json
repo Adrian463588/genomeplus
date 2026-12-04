@@ -1,0 +1,43 @@
+{
+  "region": "chr20:10100001-10200000",
+  "assembly": "GRCh38 chr20",
+  "truth_release": "NIST HG002 v5.0q draft",
+  "method": "Exact normalized allele concordance inside the clipped confidence BED. Complex, symbolic and MNV-only alleles excluded.",
+  "limitations": [
+    "Preselected reads and single chromosome remapping",
+    "Exact allele matches omit haplotype equivalence and genotype agreement"
+  ],
+  "tools": [
+    "samtools 1.13",
+    "bcftools 1.13",
+    "2.24-r1122"
+  ],
+  "filter": "QUAL >= 30 and FORMAT/DP >= 10",
+  "confident_bases": 98273,
+  "snv": {
+    "tp": 182,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "indel": {
+    "tp": 38,
+    "fp": 1,
+    "fn": 5,
+    "precision": 0.9743589743589743,
+    "recall": 0.8837209302325582,
+    "f1": 0.926829268292683
+  },
+  "sha256": {
+    "chr20.fa.gz": "271ca0ee4247c2fa30c8491764ad8acd4bdde8eb3cf314f0720235010ae85c9f",
+    "HG002.GRCh38.60x.1.bam.bai": "33e3f74ec299c035a7d9a6cce9f12591816056e2fb28682f9e3f2406866185b4",
+    "HG002_GRCh38_v5.0q_smvar.vcf.gz.tbi": "4d77f6eb74eebf676572c70d13a0b353e3e8c81468f250739c91ad1343102eb2",
+    "HG002_GRCh38_v5.0q_smvar.benchmark.bed": "ef7d898dd421ea357bb9db915894ab3e5c6c1689e36ccf619befda4bbf1cef5b",
+    "selected.bam": "bb4d1454f2052b290c9811d256d942e1658f3a5435fbfdf8741751b7e4d3d922",
+    "calls.vcf.gz": "9bad9c28f3425c69944b67125307e59ec65f6d83579d705e7ca21816fabd608a",
+    "truth.vcf.gz": "4c5647ce40be45eee314b16854faf8e80511355efb599d177a46db824d5c23cc",
+    "region.confident.bed": "ca075b30b93a72b554fa50875e4ada0bc7c5b656a75bb68aff410e2aadb848c8"
+  }
+}

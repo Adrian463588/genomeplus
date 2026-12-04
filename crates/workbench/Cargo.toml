@@ -1,0 +1,18 @@
+[package]
+name = "genomeplus-workbench"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+async-trait = "0.1"
+flate2 = "1"
+noodles = { version = "0.120", features = ["bgzf", "core", "tabix", "vcf"] }
+reqwest = { version = "0.13", default-features = false, features = ["json"] }
+sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "sqlx-sqlite", "runtime-tokio"] }
+sea-orm-migration = { version = "2.0.4", default-features = false, features = ["sqlx-sqlite", "runtime-tokio"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }

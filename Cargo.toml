@@ -1,0 +1,11 @@
+[workspace]
+members = ["crates/workbench", "apps/desktop/src-tauri"]
+default-members = ["crates/workbench"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[profile.release]
+strip = true

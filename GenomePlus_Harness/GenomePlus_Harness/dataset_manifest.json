@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "datasets": [
+    {
+      "id": "D01",
+      "source_url": "https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-control/tutorial.html",
+      "status": "not_downloaded",
+      "files": [],
+      "license_status": "verify_before_redistribution",
+      "assembly": null,
+      "version": null
+    },
+    {
+      "id": "D02",
+      "source_url": "https://www.nist.gov/programs-projects/genome-bottle",
+      "status": "not_downloaded",
+      "files": [],
+      "license_status": "verify_before_redistribution",
+      "assembly": null,
+      "version": null
+    },
+    {
+      "id": "D03",
+      "source_url": "https://learngenomics.dev/docs/from-reads-to-variants/setting-up/",
+      "status": "not_downloaded",
+      "files": [],
+      "license_status": "verify_before_redistribution",
+      "assembly": null,
+      "version": null
+    },
+    {
+      "id": "D04",
+      "source_url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/",
+      "status": "not_downloaded",
+      "files": [],
+      "license_status": "verify_before_redistribution",
+      "assembly": null,
+      "version": null
+    },
+    {
+      "id": "D05",
+      "source_url": "https://bioconductor.org/packages/release/data/experiment/html/pasilla.html",
+      "status": "not_downloaded",
+      "files": [],
+      "license_status": "verify_before_redistribution",
+      "assembly": null,
+      "version": null
+    },
+    {
+      "id": "D06",
+      "source_url": "https://zenodo.org/records/6457007",
+      "status": "not_downloaded",
+      "files": [],
+      "license_status": "verify_before_redistribution",
+      "assembly": null,
+      "version": null
+    },
+    {
+      "id": "D07",
+      "source_url": "https://github.com/igvteam/igv.js/tree/master/test",
+      "status": "not_downloaded",
+      "files": [],
+      "license_status": "verify_before_redistribution",
+      "assembly": null,
+      "version": null
+    },
+    {
+      "id": "D08",
+      "status": "included_synthetic",
+      "license_status": "original_fixture",
+      "files": [
+        {
+          "path": "fixtures/demo.fastq",
+          "sha256": "6fb643d413f85875c7800b97fe2dd42afc1d4eda24485201e41ea21acb43224c",
+          "bytes": 50
+        }
+      ]
+    }
+  ]
+}

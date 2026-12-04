@@ -1,0 +1,28 @@
+{
+  "engine": "PyDESeq2",
+  "engine_version": "0.5.4",
+  "design": "~ layout + condition",
+  "contrast": [
+    "condition",
+    "treated",
+    "untreated"
+  ],
+  "alpha": 0.05,
+  "samples": {
+    "untreated": 4,
+    "treated": 3
+  },
+  "input_genes": 14599,
+  "genes_after_prefilter": 9921,
+  "adjusted_p_values": 8382,
+  "adjusted_p_below_alpha": 1113,
+  "pca_variance_ratio": [
+    0.2913919432533567,
+    0.25614336789601316
+  ],
+  "visualization_transform": "log2(median-ratio-normalized count + 1)",
+  "input_sha256": {
+    "pasilla_gene_counts.tsv.gz": "4b5570008936786da365d110df1c83c8cffc646d6c667d6b15ecbfb3d9ee735d",
+    "pasilla_sample_annotation.csv": "1844f871ca5d750f41685c73b87bd7dda291ec0d52304c1afb46a17ae88db745"
+  }
+}

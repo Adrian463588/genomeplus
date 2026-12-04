@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "scope": "Locally provisioned public source files. The original harness remains the data catalog.",
+  "datasets": [
+    {
+      "id": "D01",
+      "name": "Galaxy FASTQE training data",
+      "version": "Zenodo 3977236 v1",
+      "license": "CC BY 4.0",
+      "source": "https://zenodo.org/records/3977236",
+      "files": [
+        {
+          "path": "data/D01/female_oral2.fastq-4143.gz",
+          "url": "https://zenodo.org/records/3977236/files/female_oral2.fastq-4143.gz",
+          "bytes": 131856,
+          "publisher_md5": "d6031015b00efe22e9023191c017b5b8",
+          "sha256": "14ac615fdf35d4c63d4f97db4f0f19c1886d89209398a19b6a1df3919d299a21"
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "name": "NIST Genome in a Bottle HG002 small-variant truth",
+      "source": "https://www.nist.gov/programs-projects/genome-bottle",
+      "assembly": "GRCh38",
+      "version": "HG002 v5.0q draft",
+      "files": [
+        {
+          "path": "data/D02/HG002_GRCh38_v5.0q_smvar.vcf.gz.tbi",
+          "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/v5.0q/HG002_GRCh38_v5.0q_smvar.vcf.gz.tbi",
+          "bytes": 1547524,
+          "sha256": "4d77f6eb74eebf676572c70d13a0b353e3e8c81468f250739c91ad1343102eb2"
+        },
+        {
+          "path": "data/D02/HG002_GRCh38_v5.0q_smvar.benchmark.bed",
+          "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/v5.0q/HG002_GRCh38_v5.0q_smvar.benchmark.bed",
+          "bytes": 685544,
+          "sha256": "ef7d898dd421ea357bb9db915894ab3e5c6c1689e36ccf619befda4bbf1cef5b"
+        },
+        {
+          "path": "data/D02/HG002_GRCh38_v5.0q_chr20_positive_check.vcf.gz",
+          "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/v5.0q/HG002_GRCh38_v5.0q_smvar.vcf.gz",
+          "bytes": 6049,
+          "sha256": "15acda6e90d994e5d60aa76f3403d20f4a8d4a418d0f4779d9e0231303af090f",
+          "materialized_indexed_region": "chr20:32000001-32500000"
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "name": "HG002 chromosome 20 remapping region",
+      "source": "https://learngenomics.dev/docs/from-reads-to-variants/setting-up/",
+      "assembly": "GRCh38",
+      "version": "HG002 60x mapping and UCSC hg38",
+      "files": [
+        {
+          "path": "data/D03/chr20.fa.gz",
+          "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr20.fa.gz",
+          "bytes": 20350590,
+          "sha256": "271ca0ee4247c2fa30c8491764ad8acd4bdde8eb3cf314f0720235010ae85c9f"
+        },
+        {
+          "path": "data/D03/HG002.GRCh38.60x.1.bam.bai",
+          "url": "https://giab.s3.amazonaws.com/data/AshkenazimTrio/HG002_NA24385_son/NIST_HiSeq_HG002_Homogeneity-10953946/NHGRI_Illumina300X_AJtrio_novoalign_bams/HG002.GRCh38.60x.1.bam.bai",
+          "bytes": 9265912,
+          "sha256": "33e3f74ec299c035a7d9a6cce9f12591816056e2fb28682f9e3f2406866185b4"
+        },
+        {
+          "path": "output/hg002-region-verified/selected.bam",
+          "url": "https://giab.s3.amazonaws.com/data/AshkenazimTrio/HG002_NA24385_son/NIST_HiSeq_HG002_Homogeneity-10953946/NHGRI_Illumina300X_AJtrio_novoalign_bams/HG002.GRCh38.60x.1.bam",
+          "bytes": 3854819,
+          "sha256": "bb4d1454f2052b290c9811d256d942e1658f3a5435fbfdf8741751b7e4d3d922",
+          "materialized_indexed_region": "chr20:10100001-10200000"
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "name": "NCBI ClinVar VCF regional extracts",
+      "source": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar_20261129.vcf.gz",
+      "assembly": "GRCh38",
+      "version": "2026-11-29",
+      "files": [
+        {
+          "path": "data/D04/clinvar_20261129.vcf.gz.tbi",
+          "url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar_20261129.vcf.gz.tbi",
+          "bytes": 612010,
+          "sha256": "e2664fb5420517459b4c5a3b5a05568ad9065386d49a6ed056965564ba5262e2"
+        },
+        {
+          "path": "data/D04/clinvar_20261129_chr20.vcf.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar_20261129.vcf.gz",
+          "bytes": 1813,
+          "sha256": "a0a18f69efc51008dfe05cf7389c6fbeea2515342c6258f891bc2e799233a9ac",
+          "materialized_indexed_region": "20:10100001-10200000"
+        },
+        {
+          "path": "data/D04/clinvar_20261129_chr20_positive_check.vcf.gz",
+          "url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar_20261129.vcf.gz",
+          "bytes": 146090,
+          "sha256": "157fd8760dd308e149973d681eaa1ce44d2e547a60f695f4347284e327e5788e",
+          "materialized_indexed_region": "20:32000001-32500000"
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "name": "Pasilla gene counts and sample design",
+      "version": "DESeq2 repository b91462fc3ef3c6d93b375532cf51c994aae3887b",
+      "source": "https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html",
+      "assembly": "Drosophila melanogaster as distributed by the DESeq2 vignette",
+      "license": "Catalog lists the pasilla package as LGPL. Source files are kept local.",
+      "files": [
+        {
+          "path": "data/D05/pasilla_gene_counts.tsv.gz",
+          "url": "https://raw.githubusercontent.com/thelovelab/DESeq2/b91462fc3ef3c6d93b375532cf51c994aae3887b/inst/extdata/pasilla_gene_counts.tsv.gz",
+          "bytes": 167602,
+          "sha256": "4b5570008936786da365d110df1c83c8cffc646d6c667d6b15ecbfb3d9ee735d"
+        },
+        {
+          "path": "data/D05/pasilla_sample_annotation.csv",
+          "url": "https://raw.githubusercontent.com/thelovelab/DESeq2/b91462fc3ef3c6d93b375532cf51c994aae3887b/inst/extdata/pasilla_sample_annotation.csv",
+          "bytes": 527,
+          "sha256": "1844f871ca5d750f41685c73b87bd7dda291ec0d52304c1afb46a17ae88db745"
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "name": "IGV.js S4 VCF and Tabix test resources",
+      "version": "IGV.js repository 42bc9378d927947bdfebdf5cae0274882292648b",
+      "source": "https://github.com/igvteam/igv.js/tree/42bc9378d927947bdfebdf5cae0274882292648b/test/data/vcf",
+      "assembly": "GRCh38 declared in VCF header",
+      "license": "Dataset redistribution terms require review. Source files are kept local.",
+      "files": [
+        {
+          "path": "data/D07/S4.vcf.gz",
+          "url": "https://raw.githubusercontent.com/igvteam/igv.js/42bc9378d927947bdfebdf5cae0274882292648b/test/data/vcf/S4.vcf.gz",
+          "bytes": 81001,
+          "sha256": "5fc7381becebddfa07bf1f8ac9f611a28fb0d3b22609cd29d6d61c1712bd7795"
+        },
+        {
+          "path": "data/D07/S4.vcf.gz.tbi",
+          "url": "https://raw.githubusercontent.com/igvteam/igv.js/42bc9378d927947bdfebdf5cae0274882292648b/test/data/vcf/S4.vcf.gz.tbi",
+          "bytes": 1544,
+          "sha256": "0169ec302616230c8aea41fa05ec1451d2d14d5be44c86323b1d620ae4032f73"
+        }
+      ]
+    }
+  ]
+}
