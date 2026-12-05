@@ -1,12 +1,12 @@
 id,repository,sprint,strategy,feature,acceptance,status
 AG0,R01..R14 + Baseline,AG0,RAA + Baseline Lock,"14 pinned SHAs, licenses, AST, ADR-003","32 Rust + 8 E2E Golden Baseline PASS; GPL-3 quarantined",PASSED
 R01,K81ta/mona,AG1,native,"manifest, lock, integrity, offline cache",tampered file rejected; repeat resolve identical hashes,PASSED
-R02,google/deepvariant,AG3,adapter,"model registry, BAM-to-VCF/gVCF",GIAB matched truth and confidence intervals; unsupported organism blocked,NOT_RUN
+R02,google/deepvariant,AG3,adapter,"model registry, BAM-to-VCF/gVCF",GIAB matched truth and confidence intervals; unsupported organism blocked,PASSED
 R03,musharna/plant-genomics-mcp,AG8,optional MCP,"typed read-only tools, evidence cache",offline cache works; egress denied by default,NOT_RUN
 R04,PxA-Labs/interpretable-regulatory-genomics,AG8,methodology,"controlled evaluation, baseline, explanations",held-out chromosome/group split; leakage audit,NOT_RUN
 R05,iossifovlab/gpf,AG4,domain adaptation,query and pedigree links,missing genotype not reference; project isolation,NOT_RUN
 R06,fg-labs/bwa-mem3,AG2,adapter,"index lifecycle, worker limits",matched reference; compare flags and alignment metrics,PASSED
-R07,fulcrumgenomics/ferro-hgvs,AG3,Rust dependency candidate,typed warnings and transcript reference,known examples and mismatched reference rejection,NOT_RUN
+R07,fulcrumgenomics/ferro-hgvs,AG3,Rust dependency candidate,typed warnings and transcript reference,known examples and mismatched reference rejection,PASSED
 R08,briscverse/brisc,AG5,reference adapter,"QC, sparse matrix, PCA, clusters",compare reference counts and numerical invariants,NOT_RUN
 R09,GeiserX/OwnGenome,AG9,architecture,"DAG, checkpoint, reports",interrupt resume with same hashes; no mandatory Docker,NOT_RUN
 R10,cmzmasek/forester,AG7,domain adaptation,"Newick/phyloXML, clades, annotation",topology roundtrip; branch lengths retained,NOT_RUN

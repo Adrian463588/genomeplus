@@ -4,8 +4,10 @@ pub mod benchmark;
 pub mod breeding;
 pub mod browser;
 pub mod dataset_hub;
+pub mod deepvariant;
 pub mod formats;
 pub mod genetics;
+pub mod hgvs;
 mod local_file;
 pub mod pangenome;
 pub mod pb;
@@ -30,9 +32,9 @@ pub use store::{
     sample::Model as Sample, trait_evidence::Model as TraitEvidence,
 };
 pub use workspace::{
-    BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest, DatasetReleaseView, GblupRequest,
-    GwasRequest, RegisterDatasetRequest, Run, TrimFastqResponse, WorkflowRunView, Workspace,
-    WorkspaceInfo,
+    BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest, DatasetReleaseView,
+    DeepVariantPreflightRequest, GblupRequest, GwasRequest, RegisterDatasetRequest, Run,
+    TrimFastqResponse, WorkflowRunView, Workspace, WorkspaceInfo,
 };
 
 #[derive(Debug, thiserror::Error)]

@@ -772,6 +772,118 @@ export const api = {
       preset,
       threads,
     }),
+
+  // AG3 — Variant Intelligence (R07 clean-room HGVS + R02 DeepVariant registry & gVCF inspector)
+  hgvsInspect: (
+    projectId: number,
+    expression: string,
+    referenceId: number | null,
+    contig: string | null,
+  ) =>
+    invoke<HgvsInspectResult>('hgvs_inspect', {
+      projectId,
+      expression,
+      referenceId,
+      contig,
+    }),
+  hgvsFromVcf: (
+    accessionOrChrom: string,
+    pos1Based: number,
+    refAllele: string,
+    altAllele: string,
+  ) =>
+    invoke<string>('hgvs_from_vcf', {
+      accessionOrChrom,
+      pos1Based,
+      refAllele,
+      altAllele,
+    }),
+  variantProbeDeepvariant: () => invoke<DeepVariantCapability>('variant_probe_deepvariant'),
+  variantListDeepvariantModels: () => invoke<DeepVariantModelProfile[]>('variant_list_deepvariant_models'),
+  variantValidateDeepvariantPreflight: (
+    projectId: number,
+    bamFileId: number,
+    referenceId: number,
+    modelType: string,
+    organism: string,
+    customCheckpoint: string | null,
+  ) =>
+    invoke<DeepVariantPreflightReport>('variant_validate_deepvariant_preflight', {
+      projectId,
+      bamFileId,
+      referenceId,
+      modelType,
+      organism,
+      customCheckpoint,
+    }),
+  variantInspectGvcf: (projectId: number, fileId: number) =>
+    invoke<GvcfBlockSummary>('variant_inspect_gvcf', { projectId, fileId }),
+};
+
+export type HgvsDiagnosticError = {
+  code: string;
+  message: string;
+  hint: string;
+};
+
+export type HgvsInspectResult = {
+  input: string;
+  valid: boolean;
+  parsed: {
+    accession: string;
+    coord_type: string;
+    canonical_syntax: string;
+  } | null;
+  normalized: string | null;
+  shifted_steps: number;
+  reference_checked: boolean;
+  warnings: string[];
+  error: HgvsDiagnosticError | null;
+};
+
+export type DeepVariantModelProfile = {
+  model_type: string;
+  version: string;
+  supported_species: string;
+  modality: string;
+  published_hg003_snp_f1: number | null;
+  published_hg003_indel_f1: number | null;
+  provenance_note: string;
+};
+
+export type DeepVariantCapability = {
+  available: boolean;
+  runtime: string;
+  docker_image: string | null;
+  binary_path: string | null;
+  hardware_warning: string;
+  prerequisite_note: string;
+};
+
+export type DeepVariantPreflightReport = {
+  ready_to_run: boolean;
+  model_type: string;
+  organism: string;
+  species_guard_passed: boolean;
+  custom_checkpoint_supplied: boolean;
+  runtime: string;
+  fai_present: boolean;
+  bai_present: boolean;
+  argv_preview: string[];
+  blocker_reason: string | null;
+};
+
+export type GvcfBlockSummary = {
+  file_name: string;
+  sample_names: string[];
+  has_unspecified_alt_header: boolean;
+  has_end_info_header: boolean;
+  total_records: number;
+  variant_records: number;
+  nonvariant_ref_blocks: number;
+  ref_block_span_bp: number;
+  missing_gt_records: number;
+  mean_gq: number | null;
 };
 
 export type AssemblyCurvePoint = {

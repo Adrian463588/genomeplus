@@ -1,6 +1,6 @@
 use genomeplus_workbench::{
     assistant::{AssistantContext, Ollama},
-    breeding, dataset_hub, pb, qc, quantgen,
+    breeding, dataset_hub, deepvariant, hgvs, pb, qc, quantgen,
     report::{Input, Report},
     seq_engine, serde_json, variants,
 };
@@ -336,8 +336,53 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 _ => Err("Unknown seq-engine subcommand".into()),
             }
         }
+        (Some("hgvs-check"), Some(subcmd)) => {
+            let sub = subcmd.to_string_lossy();
+            let next_str = |iter: &mut std::iter::Skip<std::env::ArgsOs>, msg: &str| {
+                iter.next()
+                    .and_then(|v| v.into_string().ok())
+                    .ok_or_else(|| msg.to_owned())
+            };
+            match sub.as_ref() {
+                "inspect" => {
+                    let expr = next_str(&mut args, "Missing HGVS expression")?;
+                    let seq_win = args.next().and_then(|v| v.into_string().ok());
+                    let start_1 = args
+                        .next()
+                        .and_then(|v| v.into_string().ok())
+                        .and_then(|s| s.parse::<u64>().ok())
+                        .unwrap_or(1);
+                    let res = hgvs::inspect_and_normalize_hgvs(
+                        &expr,
+                        seq_win.as_ref().map(|s| s.as_bytes()),
+                        start_1,
+                    );
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                "dv-probe" => {
+                    println!(
+                        "{}",
+                        serde_json::to_string(&deepvariant::detect_deepvariant())?
+                    );
+                    Ok(())
+                }
+                "gvcf-stats" => {
+                    let path = std::fs::canonicalize(PathBuf::from(next_str(
+                        &mut args,
+                        "Missing gVCF path",
+                    )?))?;
+                    println!(
+                        "{}",
+                        serde_json::to_string(&deepvariant::inspect_gvcf(&path)?)?
+                    );
+                    Ok(())
+                }
+                _ => Err("Unknown hgvs-check subcommand".into()),
+            }
+        }
         _ => Err(
-            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...>"
+            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...>"
                 .into(),
         ),
     }

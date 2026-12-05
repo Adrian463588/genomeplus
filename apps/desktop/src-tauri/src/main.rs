@@ -2,16 +2,21 @@
 
 use genomeplus_workbench::{
     Artifact, AuditEvent, BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest, ChatMessage,
-    DatasetReleaseView, DomainEvent, Error, GblupRequest, GwasRequest, PbModelCard,
-    PbSyntheticScenario, Project, ProjectFile, Reference, RegisterDatasetRequest, Run, Sample,
-    TrimFastqResponse, WorkflowRunView, Workspace, WorkspaceInfo,
+    DatasetReleaseView, DeepVariantPreflightRequest, DomainEvent, Error, GblupRequest, GwasRequest,
+    PbModelCard, PbSyntheticScenario, Project, ProjectFile, Reference, RegisterDatasetRequest, Run,
+    Sample, TrimFastqResponse, WorkflowRunView, Workspace, WorkspaceInfo,
     annotation::{self, ClinVarAnnotationResult},
     assistant::{Answer, AssistantContext, ContextMetric, Model, Ollama},
     benchmark::{self, ExternalToolStatus, GiabBenchmarkResult},
     breeding::{self, TrialEnvironmentComparison, WcrCatalog},
     browser::{self, TrackRegionResult},
     dataset_hub::DatasetVerificationReport,
+    deepvariant::{
+        self, DeepVariantCapability, DeepVariantModelProfile, DeepVariantPreflightReport,
+        GvcfBlockSummary,
+    },
     genetics::{self, PedigreeSimulation, PopulationAnalysisResult},
+    hgvs::{self, HgvsInspectResult},
     pangenome::{self, PangenomeGraphResult},
     pb::{
         self, CoffeeOriginCultivarSummary, CompatibilityResult, ModelCardResult,
@@ -2045,6 +2050,79 @@ async fn seq_run_bwa_mem3_align(
         .await?)
 }
 
+#[tauri::command]
+async fn hgvs_inspect(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    expression: String,
+    reference_id: Option<i64>,
+    contig: Option<String>,
+) -> Reply<HgvsInspectResult> {
+    Ok(workspace
+        .hgvs_inspect_and_normalize(project_id, expression, reference_id, contig)
+        .await?)
+}
+
+#[tauri::command]
+fn hgvs_from_vcf(
+    accession_or_chrom: String,
+    pos_1based: u64,
+    ref_allele: String,
+    alt_allele: String,
+) -> Reply<String> {
+    Ok(hgvs::vcf_allele_to_hgvs(
+        &accession_or_chrom,
+        pos_1based,
+        &ref_allele,
+        &alt_allele,
+    )?)
+}
+
+#[tauri::command]
+async fn variant_probe_deepvariant() -> Reply<DeepVariantCapability> {
+    Ok(tokio::task::spawn_blocking(deepvariant::detect_deepvariant)
+        .await
+        .map_err(|_| Error::Invalid("DeepVariant probe interrupted."))?)
+}
+
+#[tauri::command]
+fn variant_list_deepvariant_models() -> Vec<DeepVariantModelProfile> {
+    deepvariant::list_deepvariant_models()
+}
+
+#[tauri::command]
+async fn variant_validate_deepvariant_preflight(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    bam_file_id: i64,
+    reference_id: i64,
+    model_type: String,
+    organism: String,
+    custom_checkpoint: Option<String>,
+) -> Reply<DeepVariantPreflightReport> {
+    Ok(workspace
+        .variant_validate_deepvariant_preflight(
+            project_id,
+            DeepVariantPreflightRequest {
+                bam_file_id,
+                reference_id,
+                model_type,
+                organism,
+                custom_checkpoint,
+            },
+        )
+        .await?)
+}
+
+#[tauri::command]
+async fn variant_inspect_gvcf(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    file_id: i64,
+) -> Reply<GvcfBlockSummary> {
+    Ok(workspace.variant_inspect_gvcf(project_id, file_id).await?)
+}
+
 fn main() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -2145,7 +2223,13 @@ fn main() {
             seq_inspect_reference_index,
             seq_probe_bwa_mem3,
             seq_summarize_sam,
-            seq_run_bwa_mem3_align
+            seq_run_bwa_mem3_align,
+            hgvs_inspect,
+            hgvs_from_vcf,
+            variant_probe_deepvariant,
+            variant_list_deepvariant_models,
+            variant_validate_deepvariant_preflight,
+            variant_inspect_gvcf
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {

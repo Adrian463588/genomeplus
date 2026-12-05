@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api, explain } from './api';
 import type { ClinVarAnnotationResult, Format, ProjectFile, Reference, VariantPage, VariantRow, VariantSource } from './api';
+import { VariantIntelligencePanel } from './hgvs-panel';
 
 type Props = {
   projectId: number;
@@ -43,6 +44,7 @@ export function Variants({ projectId, files = [], references = [] }: Props) {
   const [annotClinvarId, setAnnotClinvarId] = useState<string>(clinvarFiles[0]?.id.toString() ?? '');
   const [annotPredId, setAnnotPredId] = useState<string>(predFiles[0]?.id.toString() ?? '');
   const [clinvarResult, setClinvarResult] = useState<ClinVarAnnotationResult | null>(null);
+  const [hgvsQuickExpr, setHgvsQuickExpr] = useState<string | undefined>(undefined);
 
   const [busy, setBusy] = useState('Checking selected files…');
   const [error, setError] = useState('');
@@ -271,18 +273,34 @@ export function Variants({ projectId, files = [], references = [] }: Props) {
                   {!selectedRow ? (
                     <p className="muted" style={{ marginTop: 8 }}>Click any variant row to inspect full alleles, INFO tags, and genotype semantics.</p>
                   ) : (
-                    <dl className="provenance" style={{ marginTop: 10 }}>
-                      <dt>Locus</dt><dd>{selectedRow.chromosome}:{selectedRow.position}</dd>
-                      <dt>ID</dt><dd>{selectedRow.id}</dd>
-                      <dt>REF / ALT</dt><dd className="mono">{selectedRow.reference} / {selectedRow.alternate}</dd>
-                      <dt>Multiallelic</dt><dd>{selectedRow.is_multiallelic ? 'Yes (preserve original ALT)' : 'No'}</dd>
-                      <dt>INFO</dt><dd className="mono">{selectedRow.info_summary || '—'}</dd>
-                      {selectedRow.expected_ref && (
-                        <>
-                          <dt>FASTA REF</dt><dd className="mono">{selectedRow.expected_ref}</dd>
-                        </>
-                      )}
-                    </dl>
+                    <>
+                      <dl className="provenance" style={{ marginTop: 10 }}>
+                        <dt>Locus</dt><dd>{selectedRow.chromosome}:{selectedRow.position}</dd>
+                        <dt>ID</dt><dd>{selectedRow.id}</dd>
+                        <dt>REF / ALT</dt><dd className="mono">{selectedRow.reference} / {selectedRow.alternate}</dd>
+                        <dt>Multiallelic</dt><dd>{selectedRow.is_multiallelic ? 'Yes (preserve original ALT)' : 'No'}</dd>
+                        <dt>INFO</dt><dd className="mono">{selectedRow.info_summary || '—'}</dd>
+                        {selectedRow.expected_ref && (
+                          <>
+                            <dt>FASTA REF</dt><dd className="mono">{selectedRow.expected_ref}</dd>
+                          </>
+                        )}
+                      </dl>
+                      <div className="actions">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const alt = selectedRow.alternate.split(',')[0] ?? selectedRow.alternate;
+                            void api
+                              .hgvsFromVcf(selectedRow.chromosome, selectedRow.position, selectedRow.reference, alt)
+                              .then((gExpr) => setHgvsQuickExpr(gExpr))
+                              .catch((e) => setError(explain(e)));
+                          }}
+                        >
+                          Derive g.HGVS
+                        </button>
+                      </div>
+                    </>
                   )}
                 </aside>
               </div>
@@ -401,6 +419,13 @@ export function Variants({ projectId, files = [], references = [] }: Props) {
           </>
         )}
       </section>
+
+      <VariantIntelligencePanel
+        projectId={projectId}
+        files={files}
+        references={references}
+        initialExpression={hgvsQuickExpr}
+      />
     </div>
   );
 }

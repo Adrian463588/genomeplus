@@ -34,9 +34,11 @@ mod breeding_exchange;
 mod dataset_hub;
 mod predictive_breeding;
 mod seq_engine;
+mod variant_intel;
 pub use breeding_exchange::BrapiImportSummary;
 pub use dataset_hub::{DatasetReleaseView, RegisterDatasetRequest};
 pub use seq_engine::{BwaMem3AlignRequest, TrimFastqResponse};
+pub use variant_intel::DeepVariantPreflightRequest;
 
 #[derive(Clone)]
 pub struct Workspace(Arc<Inner>);
