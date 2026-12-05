@@ -63,6 +63,12 @@ entity!(pb_model_card, "pb_model_cards", project_id: i64, trait_name: String, sp
         skill_score: String, bias: String, coverage_90: String, card_json: String, created_at: i64);
 entity!(domain_event, "domain_events", project_id: i64, correlation_id: String,
         event_type: String, aggregate_id: String, payload_json: String, occurred_at: i64);
+entity!(dataset_release, "dataset_releases", project_id: i64, name: String, version: String,
+        accession: String, source_uri: String, license: String, sha256: String, size_bytes: i64,
+        state: String, lock_json: String, created_at: i64);
+entity!(dataset_file, "dataset_files", release_id: i64, project_id: i64,
+        artifact_id: Option<i64>, relative_path: String, sha256: String, size_bytes: i64,
+        cached_path: String, status: String, created_at: i64);
 
 pub mod knowledge_entry {
     use sea_orm::entity::prelude::*;
@@ -98,6 +104,7 @@ impl MigratorTrait for Migrator {
             Box::new(FullWorkbenchSchema),
             Box::new(BreedingExpansionSchema),
             Box::new(PredictiveBreedingSchema),
+            Box::new(DatasetHubSchema),
         ]
     }
 }
@@ -473,6 +480,70 @@ impl MigrationTrait for PredictiveBreedingSchema {
             "DROP TABLE IF EXISTS domain_events",
             "DROP TABLE IF EXISTS pb_model_cards",
             "DROP TABLE IF EXISTS pb_synthetic_scenarios",
+        ] {
+            manager
+                .get_connection()
+                .execute_unprepared(statement)
+                .await?;
+        }
+        Ok(())
+    }
+}
+
+struct DatasetHubSchema;
+impl MigrationName for DatasetHubSchema {
+    fn name(&self) -> &str {
+        "m20261205_000005_ag1_dataset_hub"
+    }
+}
+
+#[async_trait::async_trait]
+impl MigrationTrait for DatasetHubSchema {
+    async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        use sea_orm::TransactionTrait;
+        let db = manager.get_connection().begin().await?;
+        for statement in [
+            "CREATE TABLE IF NOT EXISTS dataset_releases (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                name TEXT NOT NULL,
+                version TEXT NOT NULL,
+                accession TEXT NOT NULL DEFAULT '',
+                source_uri TEXT NOT NULL DEFAULT '',
+                license TEXT NOT NULL DEFAULT '',
+                sha256 TEXT NOT NULL,
+                size_bytes INTEGER NOT NULL CHECK(size_bytes >= 0),
+                state TEXT NOT NULL CHECK(state IN ('staged','verified','tampered','cancelled')),
+                lock_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                UNIQUE(project_id, name, version, sha256)
+            )",
+            "CREATE INDEX IF NOT EXISTS dataset_releases_project_id ON dataset_releases(project_id)",
+            "CREATE TABLE IF NOT EXISTS dataset_files (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                release_id INTEGER NOT NULL REFERENCES dataset_releases(id) ON DELETE CASCADE,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                artifact_id INTEGER REFERENCES artifacts(id) ON DELETE SET NULL,
+                relative_path TEXT NOT NULL,
+                sha256 TEXT NOT NULL,
+                size_bytes INTEGER NOT NULL CHECK(size_bytes >= 0),
+                cached_path TEXT NOT NULL,
+                status TEXT NOT NULL CHECK(status IN ('verified','tampered','missing')),
+                created_at INTEGER NOT NULL,
+                UNIQUE(release_id, relative_path)
+            )",
+            "CREATE INDEX IF NOT EXISTS dataset_files_release_id ON dataset_files(release_id)",
+            "CREATE INDEX IF NOT EXISTS dataset_files_project_id ON dataset_files(project_id)",
+        ] {
+            db.execute_unprepared(statement).await?;
+        }
+        db.commit().await
+    }
+
+    async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        for statement in [
+            "DROP TABLE IF EXISTS dataset_files",
+            "DROP TABLE IF EXISTS dataset_releases",
         ] {
             manager
                 .get_connection()

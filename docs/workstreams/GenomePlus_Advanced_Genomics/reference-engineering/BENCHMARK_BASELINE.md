@@ -1,0 +1,19 @@
+# Hardware & Performance Baseline — AG0 Source-Verified
+Generated directly from shallow-cloned upstream trees in `.research_cache/ag/` (gitignored).
+
+| Ref | SHA | Golden Baseline (GenomePlus v0.1.0) | Target Budget & Upstream Status | Status |
+|---|---|---|---|---|
+| R01 mona | `1fca6a35ca87` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R02 deepvariant | `45f2627504c5` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R03 plant-genomics-mcp | `ec36a73a29b6` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R04 interpretable-regulatory-genomics | `30e17e762a02` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R05 gpf | `53a48cdf5893` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R06 bwa-mem3 | `522b21899595` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R07 ferro-hgvs | `a553d5ce5bfc` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R08 brisc | `557ffc0d2d65` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R09 OwnGenome | `726474076e97` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R10 forester | `5c75ceed179f` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R11 BioKIT | `d2bc55b128c8` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R12 orthosnap | `887930877433` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R13 orthofisher | `4028d6f78474` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |
+| R14 MicrobeTrace | `72dc963e4e27` | GenomePlus 12 tabs / 72 IPC / 32 Rust tests + 8 Playwright E2E PASS (Windows 11 x64, 16 GB RAM) | Upstream runtime benchmark NOT_RUN; enforce <2 GB peak working RSS & <200 ms bounded metadata IPC. | NOT_RUN_UPSTREAM |

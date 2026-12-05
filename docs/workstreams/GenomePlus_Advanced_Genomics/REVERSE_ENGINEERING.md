@@ -1,0 +1,8 @@
+# Authorized reference engineering runbook
+Source-first, not binary decompilation by default. RA interpreted as rust-analyzer; REA ambiguous, do not install unidentified tools. Use Ghidra/Rizin only for authorized binaries when source is insufficient. Never bypass access controls.
+
+For every upstream: 1) fetch repository metadata and exact commit SHA using gh/git; 2) clone into separate quarantine directory without recursive submodules or executing code; 3) inspect LICENSE, dependency manifests, model/data terms and submodules; 4) enumerate tracked files, entrypoints, config schemas, UI routes and tests; 5) use rg, Tree-sitter/ast-grep for structure, rust-analyzer for Rust semantic navigation (disable build scripts/proc macros initially), CodeQL/Joern for supported languages only; 6) record file:line, symbol, SHA, call graph, inputs/outputs, error paths and complexity; 7) after review, run isolated upstream fixtures with network off and resource bounds; 8) compare against candidate native implementation or adapter; 9) write ADR and feature mapping.
+
+Example commands (run manually after reviewing tools): `git ls-remote https://github.com/OWNER/REPO.git HEAD`; `git clone --no-recurse-submodules https://github.com/OWNER/REPO.git`; `git rev-parse HEAD`; `git ls-files`; `git show HEAD:LICENSE` (path may differ); `rg --files`; `cargo metadata --no-deps --format-version 1` only for reviewed Rust repo. Do not execute unknown scripts or install dependencies automatically. Pin observed commit; validate license per component; record exact tool versions.
+
+Evidence status in this pack: landing pages inspected; git DNS failure; no AST, source-level mapping, execution or benchmark. Fill templates in reference-engineering/ before integration.

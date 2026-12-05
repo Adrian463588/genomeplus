@@ -31,8 +31,10 @@ use std::{
 use tokio::sync::Mutex;
 
 mod breeding_exchange;
+mod dataset_hub;
 mod predictive_breeding;
 pub use breeding_exchange::BrapiImportSummary;
+pub use dataset_hub::{DatasetReleaseView, RegisterDatasetRequest};
 
 #[derive(Clone)]
 pub struct Workspace(Arc<Inner>);

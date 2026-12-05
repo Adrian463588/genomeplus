@@ -659,6 +659,95 @@ export const api = {
     invoke<PbSyntheticScenario[]>('pb_scenarios', { projectId }),
   pbModelCards: (projectId: number) =>
     invoke<PbModelCard[]>('pb_model_cards', { projectId }),
+
+  // AG1 — Offline Dataset Hub
+  datasetHubList: (projectId: number) =>
+    invoke<DatasetReleaseView[]>('dataset_hub_list', { projectId }),
+  datasetHubPickManifest: () =>
+    invoke<string | null>('dataset_hub_pick_manifest'),
+  datasetHubPickFile: () =>
+    invoke<string | null>('dataset_hub_pick_file'),
+  datasetHubImportManifest: (projectId: number, manifestPath: string, offlineCacheOnly: boolean) =>
+    invoke<DatasetReleaseView>('dataset_hub_import_manifest', { projectId, manifestPath, offlineCacheOnly }),
+  datasetHubRegisterLocal: (
+    projectId: number,
+    name: string,
+    version: string,
+    accession: string,
+    sourceUri: string,
+    license: string,
+    sourcePath: string,
+    expectedSha256: string | null,
+  ) =>
+    invoke<DatasetReleaseView>('dataset_hub_register_local', {
+      projectId,
+      name,
+      version,
+      accession,
+      sourceUri,
+      license,
+      sourcePath,
+      expectedSha256,
+    }),
+  datasetHubVerifyRelease: (projectId: number, releaseId: number) =>
+    invoke<DatasetVerificationReport>('dataset_hub_verify_release', { projectId, releaseId }),
+  datasetHubExportLock: (projectId: number, releaseId: number) =>
+    invoke<boolean>('dataset_hub_export_lock', { projectId, releaseId }),
+  datasetHubProvisionDemo: (projectId: number) =>
+    invoke<DatasetReleaseView>('dataset_hub_provision_demo', { projectId }),
+};
+
+export type DatasetFileRecord = {
+  id: number;
+  release_id: number;
+  project_id: number;
+  artifact_id: number | null;
+  relative_path: string;
+  sha256: string;
+  size_bytes: number;
+  cached_path: string;
+  status: string;
+  created_at: number;
+};
+
+export type DatasetReleaseRecord = {
+  id: number;
+  project_id: number;
+  name: string;
+  version: string;
+  accession: string;
+  source_uri: string;
+  license: string;
+  sha256: string;
+  size_bytes: number;
+  state: string;
+  lock_json: string;
+  created_at: number;
+};
+
+export type DatasetReleaseView = {
+  release: DatasetReleaseRecord;
+  files: DatasetFileRecord[];
+};
+
+export type CachedFileCheck = {
+  relative_path: string;
+  expected_sha256: string;
+  observed_sha256: string | null;
+  expected_bytes: number;
+  observed_bytes: number | null;
+  status: string;
+};
+
+export type DatasetVerificationReport = {
+  release_id: number;
+  release_name: string;
+  release_version: string;
+  overall_state: string;
+  verified_count: number;
+  tampered_count: number;
+  missing_count: number;
+  files: CachedFileCheck[];
 };
 
 export type BreedingPanelOption = {

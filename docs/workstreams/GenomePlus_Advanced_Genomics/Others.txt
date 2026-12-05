@@ -1,0 +1,1326 @@
+Genome Plus — Advanced Genomics Engineering Harness 2026
+Workstream: AG0–AG10 | Advanced Genomics, Multi-Omics, Comparative Biology & Scientific Intelligence
+
+Pengembangan berikutnya akan memperluas Genome Plus menjadi Rust-powered computational biology research workstation, tanpa menghapus fitur genomics, predictive breeding, scientific AI, maupun workflow yang sudah direncanakan sebelumnya.
+
+Saya telah memeriksa ketiga paket dokumentasi yang Anda lampirkan:
+- GenomePlus_Breeding_RFC(2).zip
+- GenomePlus_Predictive_Breeding(1).zip
+- docsPRDPrompt(2).zip
+Berdasarkan PRD, RFC, arsitektur dan roadmap di dalamnya, terdapat beberapa keputusan penting yang harus dipertahankan. Workstream Advanced Genomics harus menjadi incremental extension, bukan pembangunan ulang aplikasi.
+GENOME PLUS · PROPOSED PRODUCT EVOLUTIONComputational Biology Research Workstation
+Offline-first · Rust-powered · Reproducible science
+Dataset Hub
+Reproducibility
+
+Sequencing
+Sequence analysis
+
+Variant Studio
+Variant intelligence
+
+Genotype & Phenotype
+Population research
+
+Single-Cell Omics
+Transcriptomics
+
+Comparative Genomics
+Orthology
+
+Evolutionary Biology
+Phylogenetics
+
+Breeding Research
+Existing workstream
+
+Regulatory Genomics
+Explainable ML
+
+Workflow Studio
+Pipeline execution
+
+Research Networks
+Scientific graphs
+
+Scientific Assistant
+Grounded local AI
+
+
+Proposed information architecture, not a screenshot of the implemented application.
+1. Product and architecture decisions
+Component	Engineering decision
+Desktop	Tauri 2, Windows x64
+Computational backend	Rust
+Frontend	React + TypeScript
+ORM	SeaORM
+Default storage	SQLite local
+Additional database	Optional local PostgreSQL
+Scientific AI	Existing local Ollama integration
+External knowledge	Optional, permission-controlled MCP
+Design identity	Existing Pastel Scientific Bento
+Development	Spec-Driven Agentic Engineering
+Validation	Independent scientific reference testing
+Deployment	Offline-capable Windows installer
+
+Keputusan penting: SQLite tetap menjadi database default karena arsitektur pada RFC dan paket sebelumnya sudah menetapkannya. PostgreSQL tetap tersedia sebagai opsi lokal, bukan layanan wajib.
+
+Targetnya adalah satu aplikasi desktop yang terintegrasi, bukan 14 aplikasi berbeda yang digabungkan secara paksa.
+2. Reference engineering — 14 repository
+Seluruh 14 alamat repository berhasil dibuka melalui GitHub. Berikut pemetaan antara fungsi upstream dan implementasi yang direkomendasikan untuk Genome Plus.
+Repository	Komponen yang diadopsi	Sprint	Strategi
+Mona  GitHub	Dataset manifests, reproducibility, integrity	AG1	Native Rust
+DeepVariant  GitHub	Variant calling pipeline	AG3	Validated adapter
+Plant Genomics MCP  GitHub	Scientific knowledge tools	AG8	MCP adapter
+Interpretable Regulatory Genomics  GitHub	Explainable ML, regulatory DNA analysis	AG8	Methodology
+GPF  GitHub	Genotype–phenotype relationships	AG4	Domain adaptation
+BWA-MEM3  GitHub	Alignment, shared indexes, performance	AG2	External adapter
+Ferro-HGVS  GitHub	Variant nomenclature and normalization	AG3	Rust dependency candidate
+Brisc  GitHub	Single-cell analytical workflow	AG5	Reference adapter
+OwnGenome  GitHub	Local genome workflow orchestration	AG9	Architectural reference
+Forester  GitHub	Phylogenetic tree explorer	AG7	Domain adaptation
+BioKIT  GitHub	Sequence processing toolbox	AG2	Incremental Rust implementation
+OrthoSnap  GitHub	Single-copy ortholog analysis	AG6	Reference adapter
+Orthofisher  GitHub	Gene identification and retrieval	AG6	Reference adapter
+MicrobeTrace  GitHub	Interactive scientific networks	AG7	Visualization reference
+
+Pemetaan tersebut membedakan antara menggunakan library, mengintegrasikan executable, mengadaptasi arsitektur, dan mengimplementasikan algoritma secara independen. Agent tidak diperbolehkan menyalin seluruh repository tanpa pemeriksaan lisensi, dependency, kompatibilitas, dan validasi ilmiah.
+3. Download — Complete Advanced Genomics Harness
+GenomePlus_Advanced_Genomics.zip
+42 files · Markdown, JSON and CSV · AG0–AG10Archive integrity verified
+
+
+ Download complete harness
+Paket tersebut sudah dibuat sebagai file aktual, bukan sekadar rancangan struktur folder.
+Dokumen utama
+File	Fungsi
+PRD.md⁠	Master product requirements
+EXECUTION_PROMPT.md⁠	Master prompt untuk coding agent
+AGENTS.md⁠	Agent engineering rules
+ARCHITECTURE.md⁠	System architecture
+DESIGN.md⁠	Professional UI/UX specification
+REFERENCES.md⁠	Pemetaan 14 repository
+REVERSE_ENGINEERING.md⁠	Source-code analysis procedure
+ROADMAP.md⁠	Roadmap seluruh sprint
+SKILL.md⁠	Reusable agentic engineering skill
+traceability.csv⁠	Requirements traceability matrix
+
+Struktur lengkap harness
+GenomePlus_Advanced_Genomics/
+
+README.md
+
+AGENTS.md
+
+PRD.md
+
+ARCHITECTURE.md
+
+DESIGN.md
+
+DATA_MODEL.md
+
+API_CONTRACT.md
+
+REFERENCES.md
+
+REVERSE_ENGINEERING.md
+
+LICENSE_COMPLIANCE.md
+
+MCP_INTEGRATION.md
+
+DATASETS.md
+
+SCIENTIFIC_VALIDATION.md
+
+PERFORMANCE_BENCHMARK.md
+
+SECURITY.md
+
+TEST_PLAN.md
+
+ROADMAP.md
+
+EXECUTION_PROMPT.md
+
+traceability.csv
+
+reference-engineering/
+
+SOURCE_INVENTORY.md
+
+LICENSE_MATRIX.md
+
+PINNED_COMMITS.md
+
+ARCHITECTURE_MAP.md
+
+AST_ANALYSIS.md
+
+FEATURE_MAPPING.md
+
+DEPENDENCY_GRAPH.md
+
+BENCHMARK_BASELINE.md
+
+RUST_REWRITE_DECISIONS.md
+
+SCIENTIFIC_VALIDATION.md
+
+repositories.json
+
+sprints/
+
+PRD_AG0.md
+
+PRD_AG1.md
+
+PRD_AG2.md
+
+PRD_AG3.md
+
+PRD_AG4.md
+
+PRD_AG5.md
+
+PRD_AG6.md
+
+PRD_AG7.md
+
+PRD_AG8.md
+
+PRD_AG9.md
+
+PRD_AG10.md
+
+skills/genomeplus-agentic-engineering/
+
+SKILL.md
+
+
+4. Development roadmap — AG0–AG10
+Setiap sprint memiliki PRD tersendiri, dependency, acceptance criteria, implementation checklist, scientific validation dan exit gate.
+AG0
+
+
+
+Reference Engineering
+Source audit, commit pinning, licensing, baseline regression.
+
+AG1
+
+
+
+Biological Dataset Manager
+Dataset manifest, integrity verification, local cache, provenance.
+
+AG2
+
+
+
+Sequence Processing Engine
+Rust sequence utilities, alignment adapter, index management.
+
+AG3
+
+
+
+Variant Intelligence
+DeepVariant adapter, HGVS normalization, VCF/gVCF analysis.
+
+AG4
+
+
+
+Genotype–Phenotype Workbench
+Cohort queries, trait records, pedigree and existing breeding integration.
+
+AG5
+
+
+
+Single-Cell & Transcriptomics
+Sparse matrices, expression QC, PCA and clustering.
+
+AG6
+
+
+
+Comparative Genomics
+Orthology, gene family records and gene evidence explorer.
+
+AG7
+
+
+
+Evolutionary Biology & Networks
+Phylogenetic trees, scientific graph visualization.
+
+AG8
+
+
+
+Explainable Scientific AI
+Regulatory genomics, grounded local AI, optional MCP.
+
+AG9
+
+
+
+End-to-End Workflow Studio
+Workflow DAG, checkpointing, cancellation, research reports.
+
+AG10
+
+
+Production Hardening
+Windows installer, scientific UAT, security and accessibility.
+
+
+Sprint PRD	Priority
+PRD_AG0.md⁠	P0 – Foundation
+PRD_AG1.md⁠	P0 – Foundation
+PRD_AG2.md⁠	P0 – Core engine
+PRD_AG3.md⁠	P0 – Core engine
+PRD_AG4.md⁠	P1 – Research
+PRD_AG5.md⁠	P1 – Research
+PRD_AG6.md⁠	P1 – Research
+PRD_AG7.md⁠	P1 – Research
+PRD_AG8.md⁠	P1 – AI
+PRD_AG9.md⁠	Mandatory integration
+PRD_AG10.md⁠	Mandatory release gate
+
+5. Modern agentic AI engineering methodology
+Saya menggunakan pendekatan Spec-Driven Development + Evidence-Driven Validation + Test-Driven Development, dengan prinsip harness engineering untuk menjaga konsistensi coding agent sepanjang pengembangan.
+
+GitHub Spec Kit juga menyediakan alur pengembangan terstruktur dari spesifikasi, perencanaan, implementasi hingga pemeriksaan kesesuaian implementasi dengan spesifikasi. 
+
+Spec Kit Documentation+1
+
+Agentic Software Development Lifecycle
+Setiap tahap memiliki verification gate sebelum melanjutkan pekerjaan yang bergantung padanya.
+Recommended skills, tools and MCP
+Tool / Skill	Kegunaan
+Spec Kit	Spec-driven engineering
+OpenSpec	Incremental specification changes
+Superpowers	Planning, TDD dan code review
+rust-analyzer	Semantic Rust source inspection
+ast-grep	Structural source analysis
+Tree-sitter	AST parsing
+CodeQL	Supported-language security analysis
+Joern	Code property graph
+Ghidra	Authorized binary analysis
+Rizin	Binary inspection
+Context7	Library documentation
+Playwright MCP	Frontend testing
+Figma MCP	Design-to-development workflow
+Impeccable	UI design review
+UI UX Pro Max	UI/UX engineering reference
+Custom SKILL.md	Genome Plus-specific engineering
+
+Tidak perlu memasang seluruh tools sekaligus. Gunakan satu framework spec-driven yang sudah tersedia di repository dan pilih tools berdasarkan kebutuhan tiap sprint. Daftar tersebut merupakan kandidat engineering tools, bukan klaim peringkat leaderboard terbaru.
+6. Reverse engineering strategy
+Untuk 14 repository open-source tersebut, pendekatan yang paling efektif adalah source-first reverse engineering.
+
+Rust Analyzer dapat digunakan untuk membangun pemahaman semantik terhadap source Rust, sedangkan Ghidra dan Rizin lebih relevan ketika yang diperiksa adalah binary executable. 
+
+GitHub
+
+Analysis stage	Expected evidence
+Repository discovery	URL, commit SHA, directory tree
+License inspection	SPDX, obligations, redistribution status
+Architecture extraction	Module map, dependency graph
+Static source analysis	AST, symbols, call relationships
+Feature extraction	Inputs, outputs, methods, errors
+Dynamic analysis	Actual test and execution logs
+Scientific comparison	Expected versus actual output
+Integration decision	Dependency, adapter, native implementation or defer
+
+Seluruh prosedur telah dimasukkan ke REVERSE_ENGINEERING.md, dengan 10 worksheet khusus untuk menyimpan bukti hasil analisis.
+
+Agent juga diwajibkan membedakan fitur yang tertulis di README, fitur yang ditemukan pada source code, dan fitur yang benar-benar berhasil dijalankan.
+7. System architecture
+Genome Plus — Proposed architecture
+
+Arsitektur menggunakan modular monolith yang sudah ditetapkan sebelumnya. Tidak menambahkan microservices, server Axum, database server wajib, atau runtime Python wajib tanpa alasan teknis yang tervalidasi.
+
+Library yang kompleks seperti DeepVariant tetap dapat diintegrasikan melalui adapter lokal. Apabila membutuhkan Linux, WSL atau Docker, aplikasi harus mendeteksi prerequisite tersebut dan tidak berpura-pura bahwa engine sudah berjalan secara native di Windows.
+8. Professional UI/UX Design System
+Desain mempertahankan identitas Pastel Scientific Bento dengan penggunaan neumorphism yang minimal. Fokus utamanya adalah keterbacaan data ilmiah, bukan dekorasi dashboard.
+Genome Plus — Color system
+
+Canvas
+#F7F5EF
+
+
+Surface
+#FFFFFF
+
+
+Primary
+#67569A
+
+
+Text
+#263444
+
+
+Lavender
+#DCD6F7
+
+
+Sage
+#D8EBDD
+
+
+Blue
+#DCEAF7
+
+
+Peach
+#F5DFD3
+
+
+
+Dark mode
+
+Canvas
+#20242D
+
+
+Surface
+#292F39
+
+
+Primary
+#C4B5FD
+
+
+Text
+#F0F2F6
+
+
+
+Typography hierarchy
+Genome analysis
+Page heading · 24/32 pxSequence quality
+Section heading · 18/26 pxReview the quality metrics before running analysis.
+Body · 14/21 px · Inter or Segoe UI
+Proposed desktop layout
+Genome Plus
+
+
+
+WORKSPACEResearch project
+
+Overview
+
+Datasets
+
+Sequences
+
+Variants
+
+Single-cell
+
+Comparative
+
+Evolution
+
+Workflows
+
+Reports
+
+
+Overview
+Research workspaceDatasets
+—
+
+
+Analysis jobs
+—
+
+
+
+Analysis results
+No analysis results yet
+
+
+Import a dataset to get started
+
+
+Import dataset
+
+
+
+
+
+Conceptual layout based on the inherited design system. No fabricated scientific metrics or implemented-screen claims.
+Design contract mencakup visual hierarchy, 12-column grid, consistent spacing, typography, color theory, keyboard accessibility, progressive disclosure, loading states, meaningful empty states, error recovery dan responsive desktop layout.
+
+Untuk halaman ilmiah seperti genome browser, variant explorer dan single-cell analysis, tabel dan visualisasi menjadi fokus utama. Bento grid hanya digunakan ketika memang membantu navigasi atau ringkasan penelitian.
+9. Scientific validation and quality gates
+Aplikasi bioinformatika tidak cukup dinyatakan berhasil hanya karena UI dapat dibuka dan tombol dapat diklik.
+Quality gate	Acceptance criteria
+Scientific correctness	Independent reference comparison
+Data integrity	SHA-256 and immutable provenance
+AI correctness	Valid evidence citations; no invented metrics
+Backend integration	Real Rust implementation
+Frontend integration	Real IPC and persisted results
+Security	Project isolation and bounded file processing
+Offline mode	No external egress after provisioning
+Accessibility	WCAG 2.2 AA target
+Performance	Measured CPU, RAM, throughput and latency
+Windows release	Packaged EXE tested on clean Windows environment
+Regression	Existing GP, B and PB features preserved
+
+Dengan konfigurasi laptop RAM 16 GB dan RTX 2060, harness memprioritaskan small public dataset, bounded processing, sparse matrices dan CPU-capable demonstration. Full-genome analysis dan penggunaan model besar harus melalui pengujian resource tersendiri, bukan sekadar asumsi dapat berjalan.
+
+Dokumen pendukung:
+Document	Download
+Scientific validation	SCIENTIFIC_VALIDATION.md⁠
+Performance benchmark	PERFORMANCE_BENCHMARK.md⁠
+Security specification	SECURITY.md⁠
+Test plan	TEST_PLAN.md⁠
+Dataset candidates	DATASETS.md⁠
+MCP specification	MCP_INTEGRATION.md⁠
+
+10. Master prompt untuk menjalankan seluruh sprint
+Setelah ZIP diekstrak, letakkan folder harness di dalam repository Genome Plus, misalnya:
+GenomePlus/
+├── apps/
+├── crates/
+├── docs/
+│   └── workstreams/
+│       └── GenomePlus_Advanced_Genomics/
+├── AGENTS.md
+└── README.md
+
+
+Kemudian gunakan prompt berikut pada Codex, Claude Code, Antigravity, Cursor, atau coding agent lainnya.
+Act as a Principal Software Engineer, Senior System Analyst, Senior Project Manager, Computational Bioinformatics Engineer, UI/UX Design Lead, and QA Engineering Lead.
+
+Continue the existing GenomePlus development using the specifications inside:
+
+docs/workstreams/GenomePlus_Advanced_Genomics/
+
+Read AGENTS.md, PRD.md, EXECUTION_PROMPT.md, ARCHITECTURE.md, DESIGN.md, REFERENCES.md, REVERSE_ENGINEERING.md, SCIENTIFIC_VALIDATION.md, SECURITY.md, TEST_PLAN.md, and ROADMAP.md before making changes.
+
+Execute the following:
+1. Audit the existing repository, approved specifications, implementation status, Git history, migrations, and regression tests. Preserve every existing approved GenomePlus, Breeding, and Predictive Breeding capability.
+2. Execute AG0 reference engineering across all 14 upstream GitHub repositories. Pin actual commits, verify licenses, inspect source architecture, extract relevant features, and record source-level evidence using appropriate reverse engineering tools.
+3. Continue AG1 through AG10 according to their dependencies and acceptance gates. Use the existing Spec-Driven Development framework, evidence-driven engineering, SOLID, DRY, KISS, YAGNI, and test-driven development.
+4. Implement backend functionality and scientific validation first. Establish real computational results and typed interfaces before implementing production UI.
+5. Design each workspace using the existing Pastel Scientific Bento design system. Apply professional visual hierarchy, typography, spacing, color theory, accessibility, and meaningful interaction states. Eliminate unnecessary AI-generated copy, decorative clutter, and nonfunctional controls.
+6. Implement frontend components and connect them to actual Rust application services through typed Tauri IPC. Do not substitute dummy data or simulated production success.
+7. Perform independent scientific validation, real-data UAT, integration testing, regression testing, performance benchmarking, accessibility testing, and security verification.
+8. Validate the packaged Windows application. Update documentation, traceability records, actual test evidence, and known limitations.
+Never fabricate source analysis, scientific results, test results, benchmark metrics, or release readiness. Record blocked prerequisites accurately and continue independent approved work where possible.
+
+Do not remove existing functionality, introduce mandatory cloud services, or rewrite mature scientific engines without a justified architectural decision.
+
+Start with AG0. Continue through subsequent approved sprints only when their dependencies and acceptance gates are satisfied.
+
+The required final outcome is a clean, secure, scientifically validated, offline-first, Rust-powered GenomePlus research workstation with working end-to-end functionality.
+
+
+
+
+11. Status pekerjaan
+Review ketiga paket dokumentasi existing
+
+Completed
+
+Membuka 14 repository GitHub
+
+Completed
+
+Reference-to-feature mapping
+
+Completed
+
+Master PRD dan execution prompt
+
+Completed
+
+11 individual sprint PRD
+
+Completed
+
+Architecture dan UI/UX specification
+
+Completed
+
+Reusable engineering skill
+
+Completed
+
+Pembuatan ZIP dan verifikasi integritas
+
+Completed
+
+Cloning dan pinned-commit source inspection
+
+Pending
+
+Actual AST dan reverse engineering execution
+
+Pending
+
+Implementasi, benchmark dan Windows E2E
+
+Pending
+
+
+Batasan pekerjaan: akses GitHub melalui web berhasil, tetapi percobaan git ls-remote dari environment eksekusi gagal karena DNS. Karena itu, saya tidak mengklaim sudah melakukan cloning, AST extraction, source-level reverse engineering maupun benchmarking. Dokumen analisis mendalam telah disiapkan sebagai worksheet AG0 dengan status yang sesuai. Ketiga paket existing juga berisi spesifikasi, bukan bukti bahwa seluruh fitur telah diimplementasikan.
+
+Keputusan penambahan workstream AG0–AG10, prioritas fitur, penggunaan adapter untuk scientific engines dan target performa tambahan merupakan rekomendasi yang perlu dikonfirmasi melalui audit repository aktual.
+
+# **Genome Plus — Benchmarking 14 GitHub Repositories**
+
+**Proposed next workstream: Advanced Genomics, Comparative Biology & Scientific Intelligence**
+
+Saya sudah membuka seluruh 14 repository GitHub yang Anda berikan. Referensi ini dapat memperluas Genome Plus dari sekadar genomic analysis dan predictive breeding menjadi **end-to-end computational biology research workstation**.
+
+Berbeda dengan workstream sebelumnya, repository ini mencakup teknologi yang lebih luas: variant calling berbasis deep learning, comparative genomics, single-cell analysis, phylogenetics, biological dataset management, gene identification, regulatory genomics, dan AI berbasis MCP.
+
+## **1. Executive summary**
+
+| Repository                                                                                                                | Fokus utama                         | Prioritas integrasi |
+| ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------- |
+| [Mona](https://github.com/K81ta/mona?utm_source=chatgpt.com)                                                              | Biological dataset management       | P0                  |
+| [DeepVariant](https://github.com/google/deepvariant?utm_source=chatgpt.com)                                               | AI-based variant calling            | P0                  |
+| [Plant Genomics MCP](https://github.com/musharna/plant-genomics-mcp?utm_source=chatgpt.com)                               | Biological knowledge integration    | P0                  |
+| [Interpretable Regulatory Genomics](https://github.com/PxA-Labs/interpretable-regulatory-genomics?utm_source=chatgpt.com) | Explainable machine learning        | P1                  |
+| [GPF](https://github.com/iossifovlab/gpf?utm_source=chatgpt.com)                                                          | Genotype–phenotype–family analysis  | P0                  |
+| [BWA-MEM3](https://github.com/fg-labs/bwa-mem3?utm_source=chatgpt.com)                                                    | High-performance sequence alignment | P0                  |
+| [Ferro-HGVS](https://github.com/fulcrumgenomics/ferro-hgvs?utm_source=chatgpt.com)                                        | Native Rust variant nomenclature    | P0                  |
+| [Brisc](https://github.com/briscverse/brisc?utm_source=chatgpt.com)                                                       | Single-cell analysis                | P1                  |
+| [OwnGenome](https://github.com/GeiserX/OwnGenome?utm_source=chatgpt.com)                                                  | Local whole-genome workflow         | P0                  |
+| [Forester](https://github.com/cmzmasek/forester?utm_source=chatgpt.com)                                                   | Phylogenetic analysis               | P1                  |
+| [BioKIT](https://github.com/JLSteenwyk/BioKIT?utm_source=chatgpt.com)                                                     | Biological sequence analysis        | P0                  |
+| [OrthoSnap](https://github.com/JLSteenwyk/orthosnap?utm_source=chatgpt.com)                                               | Single-copy ortholog identification | P1                  |
+| [Orthofisher](https://github.com/JLSteenwyk/orthofisher?utm_source=chatgpt.com)                                           | Gene identification and retrieval   | P1                  |
+| [MicrobeTrace](https://github.com/CDCgov/MicrobeTrace?utm_source=chatgpt.com)                                             | Scientific network visualization    | P2                  |
+
+Prioritas tersebut merupakan rekomendasi arsitektur untuk Genome Plus, bukan ranking popularitas GitHub.
+
+P0 adalah fondasi utama, P1 merupakan perluasan kemampuan penelitian, sedangkan P2 merupakan fitur tambahan setelah fondasi tervalidasi.
+
+## **2. Breakdown fitur dari setiap repository**
+
+### **2.1 Mona — Reproducible Biological Dataset Manager**
+
+[**K81ta/mona**](https://github.com/K81ta/mona?utm_source=chatgpt.com)
+
+Data engineering · Dataset provenance · Reproducibility
+
+Mona menerapkan konsep package manager pada dataset biologis. Dataset didefinisikan melalui `mona.toml`, sedangkan `mona.lock` menyimpan informasi sumber, ukuran file dan SHA-256. Pemeriksaan integritas dapat dilakukan secara offline.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+Fitur yang dapat diadopsi:
+
+| Reference feature    | Genome Plus implementation |
+| -------------------- | -------------------------- |
+| Dataset manifest     | `genome.toml`              |
+| Lockfile             | `genome.lock`              |
+| Dataset installation | Dataset Manager            |
+| SHA-256 verification | Data Integrity Checker     |
+| Offline verification | Offline Dataset Validator  |
+| Dataset provenance   | Research Data History      |
+
+**Rekomendasi:** implementasikan konsep ini secara native menggunakan Rust, `reqwest`, `serde`, `toml`, `sha2` dan SeaORM.
+
+Fitur ini menjadi fondasi penting untuk memastikan penelitian Genome Plus dapat direproduksi menggunakan dataset dan versi referensi yang sama.
+
+### **2.2 DeepVariant — AI-Based Variant Calling**
+
+[**google/deepvariant**](https://github.com/google/deepvariant?utm_source=chatgpt.com)
+
+Deep learning · DNA sequencing · Variant calling
+
+DeepVariant menggunakan neural network untuk mengidentifikasi variasi genetik dari hasil next-generation sequencing. Repository menyediakan model untuk WGS, WES, PacBio, Oxford Nanopore dan kombinasi teknologi sequencing tertentu.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+Fitur yang relevan:
+
+- Variant Calling Workbench.
+- VCF/gVCF result explorer.
+- Variant quality visualization.
+- Model registry.
+- Perbandingan hasil dengan variant caller lain.
+- Scientific model validation.
+
+### **Conceptual variant analysis**
+
+Illustrative visualization of sequencing reads and candidate variation, not actual variant-calling output.
+
+**Rekomendasi:** jangan langsung menulis ulang neural network DeepVariant. Integrasikan melalui validated adapter, kemudian evaluasi komponen preprocessing dan result processing yang dapat dikembangkan secara native menggunakan Rust.
+
+Model yang dilatih untuk genom manusia tidak boleh dianggap otomatis valid untuk padi, kopi atau hewan ternak.
+
+### **2.3 Plant Genomics MCP — Biological Research Assistant**
+
+[**musharna/plant-genomics-mcp**](https://github.com/musharna/plant-genomics-mcp?utm_source=chatgpt.com)
+
+MCP · AI agent · Biological databases
+
+Ini merupakan salah satu referensi yang paling relevan untuk pengembangan AI Genome Plus.
+
+Available tools
+
+# **50+**
+
+Biological backends
+
+# **23**
+
+Repository menghubungkan berbagai sumber pengetahuan biologis melalui MCP dan mendukung transport stdio serta Streamable HTTP.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+| Database       | Informasi                     |
+| -------------- | ----------------------------- |
+| Ensembl Plants | Plant genome annotation       |
+| Phytozome      | Plant comparative genomics    |
+| UniProt        | Protein knowledge             |
+| AlphaFold DB   | Predicted protein structures  |
+| InterPro       | Protein families and domains  |
+| OrthoDB        | Orthology                     |
+| AraGWAS        | Published association studies |
+| Gramene        | Plant genomic resources       |
+| KEGG           | Biological pathways           |
+| STRING         | Protein associations          |
+| NCBI BLAST     | Sequence similarity           |
+| BAR            | Plant research resources      |
+
+### **Proposed Genome Plus AI architecture**
+
+````
+```mermaid
+flowchart TD
+    A["Researcher Question"] --> B["Local AI Assistant"]
+    B --> C["Typed Tool Router"]
+    C --> D["Local Genomic Database"]
+    C --> E["Scientific Result Store"]
+    C --> F["Read-only MCP Adapters"]
+    F --> G["Public Biological Databases"]
+    G --> H["Verified Local Cache"]
+    H --> I["Evidence and Citation Engine"]
+    D --> I
+    E --> I
+    I --> B
+    B --> J["Grounded Research Response"]
+
+```
+````
+
+Karena Genome Plus sebelumnya dirancang sebagai aplikasi offline-first, MCP eksternal sebaiknya menjadi **optional connected research mode**. Dataset dan bukti yang telah diunduh dapat diperiksa secara lokal tanpa memerlukan koneksi internet setiap kali aplikasi digunakan.
+
+### **2.4 Interpretable Regulatory Genomics**
+
+[**PxA-Labs/interpretable-regulatory-genomics**](https://github.com/PxA-Labs/interpretable-regulatory-genomics?utm_source=chatgpt.com)
+
+Explainable AI · Regulatory DNA · Scientific machine learning
+
+Repository ini meneliti bagaimana model machine learning membedakan regulatory DNA dan non-regulatory DNA menggunakan data ENCODE.
+
+Metodenya membandingkan logistic regression, random forest, XGBoost dan CNN, sekaligus mengevaluasi pengaruh sequence composition terhadap performa model. Repository juga mendokumentasikan hasil negatif dan null results.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
+
+
+| Fitur referensi               | Genome Plus module           |
+| ----------------------------- | ---------------------------- |
+| Sequence composition analysis | Regulatory Sequence Explorer |
+| Model comparison              | Scientific ML Benchmark      |
+| Controlled test partitions    | Model Validation             |
+| Explainable results           | Model Interpretation         |
+| Experiment registry           | Reproducibility Workspace    |
+
+Bagian yang paling bernilai bukan sekadar AI model, melainkan metodologi scientific machine learning yang menghindari klaim akurasi berlebihan dan data leakage.
+
+Data ENCODE manusia yang digunakan dalam repository tersebut tidak otomatis dapat digeneralisasikan ke tanaman atau hewan ternak.
+
+### **2.5 GPF — Genotypes and Phenotypes in Families**
+
+[**iossifovlab/gpf**](https://github.com/iossifovlab/gpf?utm_source=chatgpt.com)
+
+Family genomics · Genotype · Phenotype · Pedigree
+
+GPF relevan sebagai referensi arsitektur pengelolaan informasi genetik dan fenotipe dalam keluarga.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
+
+
+Komponen yang dapat dipelajari untuk workstream predictive breeding sebelumnya:
+
+| Reference concept         | Genome Plus adaptation     |
+| ------------------------- | -------------------------- |
+| Family records            | Pedigree Registry          |
+| Individual records        | Germplasm Registry         |
+| Phenotype records         | Trait Observation Database |
+| Genotype records          | Genotype Explorer          |
+| Family relationships      | Multi-generation Timeline  |
+| Research dataset querying | Scientific Query Engine    |
+
+### **Genotype–phenotype relationship**
+
+Conceptual relationship model. Phenotypes may reflect genetic and environmental contributions.
+
+**Rekomendasi:** adaptasi domain model, metadata, provenance dan pencarian data keluarga. Jangan menganggap skema penelitian genetika manusia dapat diterapkan langsung pada setiap spesies.
+
+### **2.6 BWA-MEM3 — High-Performance Sequence Alignment**
+
+[**fg-labs/bwa-mem3**](https://github.com/fg-labs/bwa-mem3?utm_source=chatgpt.com)
+
+Systems engineering · Sequence alignment · Performance
+
+BWA-MEM3 dikembangkan dari BWA-MEM2 dengan fokus pada peningkatan performa, perbaikan correctness dan shared-memory indexing. Repository menyediakan benchmark performa antarversi.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+Bagian yang menarik untuk portofolio Rust adalah:
+
+| Engineering concept     | Implementation target           |
+| ----------------------- | ------------------------------- |
+| Memory-aware processing | Resource Budget Manager         |
+| Shared indexes          | Reference Index Cache           |
+| Parallel workload       | Rust Worker Pool                |
+| Correctness regression  | Scientific Differential Testing |
+| Performance profiling   | Benchmark Dashboard             |
+
+Gunakan BWA-MEM3 sebagai external alignment reference terlebih dahulu. Prioritaskan pengembangan native Rust pada pengelolaan data, index lifecycle, orchestration dan result processing.
+
+Klaim performa repository tidak boleh langsung dipakai sebagai klaim performa Genome Plus.
+
+### **2.7 Ferro-HGVS — Rust Native Variant Normalization**
+
+[**fulcrumgenomics/ferro-hgvs**](https://github.com/fulcrumgenomics/ferro-hgvs?utm_source=chatgpt.com)
+
+Rust · HGVS nomenclature · Variant parsing
+
+Ini adalah salah satu kandidat integrasi native paling menarik karena memang dikembangkan menggunakan Rust.
+
+Ferro-HGVS menyediakan parsing dan normalisasi nomenklatur varian, reference-aware processing, caching serta pelaporan warning.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+| Feature              | Genome Plus target             |
+| -------------------- | ------------------------------ |
+| HGVS parsing         | Variant Nomenclature Inspector |
+| Normalization        | Variant Normalization Engine   |
+| Reference validation | Reference Consistency Checker  |
+| Structured warnings  | Scientific Warning Panel       |
+| Transcript caching   | Performance optimization       |
+
+Contoh format nomenklatur yang dapat ditampilkan dalam Variant Explorer:
+
+| Format | Representasi      |
+| ------ | ----------------- |
+| `g.`   | Genomic DNA       |
+| `c.`   | Coding DNA        |
+| `n.`   | Non-coding DNA    |
+| `r.`   | RNA               |
+| `p.`   | Protein           |
+| `m.`   | Mitochondrial DNA |
+
+**Rekomendasi:** evaluasi Ferro-HGVS sebagai dependency langsung, bukan melakukan rewrite terhadap library Rust yang sudah tersedia. Dukungan reference assembly dan spesies tetap harus diperiksa.
+
+### **2.8 Brisc — Single-Cell Omics Workbench**
+
+[**briscverse/brisc**](https://github.com/briscverse/brisc?utm_source=chatgpt.com)
+
+Single-cell RNA analysis · Statistical computing
+
+Brisc menyediakan workflow single-cell analysis yang mencakup quality control, highly variable genes, normalization, PCA, nearest-neighbor analysis, clustering dan label transfer.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+### **Single-Cell Analysis Workspace**
+
+Cluster 1
+
+Cluster 2
+
+Cluster 3
+
+Cluster 4
+
+Synthetic embedding for proposed UI; not an actual biological dataset.
+
+Modul baru yang dapat dikembangkan adalah **Single-Cell & Transcriptomics Studio**, termasuk H5AD importer, sparse matrix processing, expression visualization, clustering, differential expression review dan export.
+
+Kandidat Rust library: `faer`, `ndarray`, `sprs`, HDF5 bindings dan Rayon. Untuk tahap awal, gunakan Brisc sebagai reference implementation sebelum membuat algoritma native.
+
+### **2.9 OwnGenome — End-to-End Offline Genome Pipeline**
+
+[**GeiserX/OwnGenome**](https://github.com/GeiserX/OwnGenome?utm_source=chatgpt.com)
+
+Whole-genome analysis · Local computing · Workflow automation
+
+OwnGenome adalah referensi yang paling mendekati visi Genome Plus sebagai platform end-to-end yang berjalan pada perangkat pengguna.
+
+Repository menggunakan Docker, Bash, Java dan Nextflow, serta menghasilkan HTML report dan MultiQC summary. Dokumentasinya menyebut RAM minimum 16 GB dan rekomendasi 32 GB.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+| Reference feature    | Genome Plus adaptation         |
+| -------------------- | ------------------------------ |
+| Local workflow       | Rust Workflow Orchestrator     |
+| Pipeline execution   | Workflow Studio                |
+| Version management   | Tool Registry                  |
+| Family visualization | Pedigree Explorer              |
+| MultiQC summary      | Unified Quality Dashboard      |
+| HTML reports         | Research Report Builder        |
+| Alternative callers  | Scientific Benchmark Workspace |
+
+Karena laptop pengembangan Anda menggunakan RTX 2060 dan RAM 16 GB, fitur workflow perlu memiliki resource budgeting, cancellation, checkpoint, resumability dan pemrosesan dataset bertahap. Tidak semua pipeline full-genome akan realistis dijalankan sekaligus.
+
+### **2.10 Forester — Evolutionary Biology & Phylogenetics**
+
+[**cmzmasek/forester**](https://github.com/cmzmasek/forester?utm_source=chatgpt.com)
+
+Evolutionary genomics · Phylogenetic tree
+
+Forester merupakan kumpulan library dan tools untuk evolutionary biology yang mencakup tree viewer Archaeopteryx. Implementasinya menyediakan aplikasi Java dan command-line tools.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+### **Phylogenetic Tree Explorer**
+
+Illustrative phylogenetic topology with fictional taxa; branch lengths are not empirical measurements.
+
+Fitur yang dapat diadaptasi: Newick dan phyloXML import, tree visualization, node annotation, clade comparison, search, filtering, collapse/expand node dan SVG/PDF export.
+
+Perlu dibedakan antara **phylogenetic tree** yang menggambarkan hubungan evolusioner dan **pedigree tree** yang menggambarkan hubungan orang tua serta keturunan.
+
+### **2.11 BioKIT — General Bioinformatics Toolkit**
+
+[**JLSteenwyk/BioKIT**](https://github.com/JLSteenwyk/BioKIT?utm_source=chatgpt.com)
+
+Sequence processing · Bioinformatics utilities
+
+BioKIT merupakan toolkit Python untuk pemrosesan dan analisis berbagai jenis sequence data. Repository mencantumkan lisensi MIT.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+Sangat relevan untuk membangun **Genome Plus Bioinformatics Toolbox**.
+
+Target pengembangan meliputi sequence statistics, format validation, sequence filtering, FASTA utilities, GC-content visualization, batch processing dan CLI-to-GUI workflow.
+
+Fitur yang sederhana, memiliki spesifikasi jelas dan dapat diuji secara independen merupakan kandidat terbaik untuk dikembangkan ulang dalam Rust.
+
+### **2.12 OrthoSnap — Comparative Genomics**
+
+[**JLSteenwyk/orthosnap**](https://github.com/JLSteenwyk/orthosnap?utm_source=chatgpt.com)
+
+Orthology · Gene family tree · Comparative biology
+
+OrthoSnap menggunakan tree splitting dan pruning untuk memperoleh single-copy orthologs dari gene family trees. Repository juga menyediakan visualisasi assignment dan export PNG, PDF serta SVG.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+Target modul Genome Plus adalah comparative genomics workspace untuk menampilkan gene family, ortholog records, evolutionary relationships dan comparative research results.
+
+### **2.13 Orthofisher — Gene Identification**
+
+[**JLSteenwyk/orthofisher**](https://github.com/JLSteenwyk/orthofisher?utm_source=chatgpt.com)
+
+Gene retrieval · Sequence research
+
+Orthofisher menyediakan automated gene identification dan retrieval untuk penelitian bioinformatika.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+Relevan untuk mempelajari bagaimana aplikasi mengelola gene datasets, query, hasil pencarian, metadata dan workflow comparative genomics.
+
+Komponen tersebut dapat dikembangkan menjadi **Gene Evidence Explorer**, dengan sumber data, batasan penelitian dan provenance yang jelas.
+
+### **2.14 MicrobeTrace — Interactive Scientific Networks**
+
+[**CDCgov/MicrobeTrace**](https://github.com/CDCgov/MicrobeTrace?utm_source=chatgpt.com)
+
+Network visualization · Molecular epidemiology
+
+MicrobeTrace merupakan visualization multitool untuk molecular epidemiology dan bioinformatics yang dikembangkan oleh CDC. Repository menyatakan penggunaan dedikasi public domain CC0.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+Untuk Genome Plus, ambil referensi desain visualisasi jaringan ilmiahnya, bukan menyalin seluruh epidemiological workflow.
+
+### **Biological Relationship Network**
+
+Synthetic example of a scientific network explorer.
+
+Gunakan Cytoscape.js atau Sigma.js untuk frontend dan Rust `petgraph` untuk pengolahan struktur graph yang sesuai.
+
+## **3. Proposed Genome Plus — Complete Feature Ecosystem**
+
+Dengan menggabungkan referensi baru dan workstream sebelumnya, Genome Plus dapat memiliki 12 research workspaces.
+
+# **Genome Plus**
+
+Computational Biology Research Workstation
+
+Dataset Hub
+
+Mona
+
+Sequencing Studio
+
+BWA-MEM3 · BioKIT
+
+Variant Intelligence
+
+DeepVariant · Ferro-HGVS
+
+Genotype–Phenotype
+
+GPF
+
+Regulatory Genomics
+
+Interpretable Genomics
+
+Single-Cell Omics
+
+Brisc
+
+Comparative Genomics
+
+OrthoSnap · Orthofisher
+
+Evolutionary Biology
+
+Forester
+
+Breeding Research
+
+Existing GP-PB workstream
+
+Workflow Automation
+
+OwnGenome
+
+Research Networks
+
+MicrobeTrace
+
+Scientific Assistant
+
+Plant Genomics MCP
+
+Proposed product information architecture, not an implemented application screenshot.
+
+## **4. Architecture recommendation**
+
+Arsitektur utama tetap menggunakan Rust + Tauri + React TypeScript + SeaORM, sesuai rancangan Genome Plus sebelumnya.
+
+````
+```mermaid
+flowchart TD
+    UI["Tauri + React TypeScript"] --> IPC["Typed IPC"]
+    CLI["Rust CLI"] --> APP
+    IPC --> APP["Application Services"]
+    APP --> ORCH["Workflow Orchestrator"]
+    ORCH --> DATA["Dataset Manager"]
+    ORCH --> SEQ["Sequence Engine"]
+    ORCH --> VAR["Variant Engine"]
+    ORCH --> OMICS["Omics Engine"]
+    ORCH --> COMP["Comparative Genomics"]
+    ORCH --> PHY["Phylogenetics"]
+    ORCH --> BR["Existing Breeding Research"]
+    SEQ --> EXT["Validated External Adapters"]
+    VAR --> EXT
+    OMICS --> EXT
+    DATA --> STORE["Local Dataset Storage"]
+    APP --> DB["SeaORM / SQLite"]
+    ORCH --> RES["Scientific Results and Provenance"]
+    RES --> GRAPH["Visualization Engine"]
+    RES --> REPORT["Reporting Engine"]
+    RES --> AI["Local Scientific AI"]
+    AI --> MCP["Optional Read-only MCP"]
+
+```
+````
+
+### **Native Rust vs external integration**
+
+| Repository                        | Proposed strategy                                 |
+| --------------------------------- | ------------------------------------------------- |
+| Mona                              | Native Rust implementation                        |
+| DeepVariant                       | Validated external adapter                        |
+| Plant Genomics MCP                | Optional MCP integration                          |
+| Interpretable Regulatory Genomics | Research methodology and evaluation reference     |
+| GPF                               | Adapt domain architecture                         |
+| BWA-MEM3                          | Native executable adapter                         |
+| Ferro-HGVS                        | Evaluate Rust dependency                          |
+| Brisc                             | Reference adapter, incremental Rust development   |
+| OwnGenome                         | Adapt workflow architecture                       |
+| Forester                          | Native tree data model and frontend visualization |
+| BioKIT                            | Incremental Rust rewrite                          |
+| OrthoSnap                         | Comparative analysis reference                    |
+| Orthofisher                       | Research data interoperability reference          |
+| MicrobeTrace                      | Scientific visualization reference                |
+
+**Tidak semua komponen perlu di-rewrite.** Genome Plus tetap bisa memiliki Rust-native computational core, sementara model dan algoritma eksternal yang matang digunakan melalui adapter yang tervalidasi. Ini lebih realistis daripada membangun ulang seluruh ekosistem bioinformatika dari nol.
+
+## **5. Proposed next sprint — AG0–AG10**
+
+Saya menyarankan workstream baru bernama **Advanced Genomics (AG)**, tanpa mengubah atau menghapus workstream GP, B dan PB sebelumnya.
+
+**AG0**
+
+**Reference Engineering**
+
+Audit 14 repository, source architecture, commit pinning dan licensing.
+
+**AG1**
+
+**Biological Dataset Manager**
+
+Mona-inspired manifests, lockfiles, integrity dan offline cache.
+
+**AG2**
+
+**Sequence Processing Engine**
+
+BioKIT utilities, alignment adapter dan resource management.
+
+**AG3**
+
+**Variant Intelligence**
+
+DeepVariant integration, Ferro-HGVS dan variant visualization.
+
+**AG4**
+
+**Genotype–Phenotype Workbench**
+
+GPF-inspired research data architecture dan pedigree integration.
+
+**AG5**
+
+**Single-Cell & Transcriptomics**
+
+Brisc-inspired workflow dan numerical validation.
+
+**AG6**
+
+**Comparative Genomics**
+
+Orthology records, gene family data dan evidence explorer.
+
+**AG7**
+
+**Evolutionary Biology**
+
+Phylogenetic trees dan scientific network visualization.
+
+**AG8**
+
+**Explainable Scientific AI**
+
+Regulatory genomics model evaluation dan MCP research tools.
+
+**AG9**
+
+**End-to-End Workflow Studio**
+
+OwnGenome-inspired orchestration, checkpoints dan report generation.
+
+**AG10**
+
+**Production Hardening**
+
+Native Windows E2E, benchmark, security, installer dan documentation.
+
+## **6. Reverse engineering tools and development harness**
+
+| Tools            | Purpose                                      |
+| ---------------- | -------------------------------------------- |
+| GitHub CLI       | Repository cloning dan version pinning       |
+| Tree-sitter      | AST extraction                               |
+| ast-grep         | Structural code inspection                   |
+| CodeQL           | Semantic dan data-flow analysis              |
+| Joern            | Code property graph                          |
+| Ghidra           | Authorized binary inspection bila diperlukan |
+| rust-analyzer    | Rust architecture analysis                   |
+| cargo-modules    | Module dependency analysis                   |
+| cargo-flamegraph | CPU profiling                                |
+| DHAT             | Memory profiling                             |
+| Criterion        | Rust benchmarking                            |
+| cargo-fuzz       | Parser robustness                            |
+| proptest         | Scientific property-based testing            |
+| Figma MCP        | Design specification                         |
+| Playwright MCP   | Frontend E2E                                 |
+| Context7 MCP     | Library documentation                        |
+
+Untuk setiap repository, coding agent harus menghasilkan dokumen reference engineering yang mencakup:
+
+```
+reference-engineering/
+├── SOURCE_INVENTORY.md
+├── LICENSE_MATRIX.md
+├── PINNED_COMMITS.md
+├── ARCHITECTURE_MAP.md
+├── AST_ANALYSIS.md
+├── FEATURE_MAPPING.md
+├── DEPENDENCY_GRAPH.md
+├── BENCHMARK_BASELINE.md
+├── RUST_REWRITE_DECISIONS.md
+└── SCIENTIFIC_VALIDATION.md
+```
+
+Status lisensi wajib diverifikasi pada commit yang benar-benar akan digunakan. Ketersediaan source code di GitHub bukan berarti semua kode, model, dataset dan dependency bebas didistribusikan kembali.
+
+## **7. Additional recommended Markdown harness**
+
+Workstream ini sebaiknya memiliki paket dokumentasi tersendiri.
+
+```
+GenomePlus_Advanced_Genomics/
+├── README.md
+├── AGENTS.md
+├── PRD.md
+├── ARCHITECTURE.md
+├── DESIGN.md
+├── DATA_MODEL.md
+├── API_CONTRACT.md
+├── REFERENCES.md
+├── REVERSE_ENGINEERING.md
+├── LICENSE_COMPLIANCE.md
+├── MCP_INTEGRATION.md
+├── DATASETS.md
+├── SCIENTIFIC_VALIDATION.md
+├── PERFORMANCE_BENCHMARK.md
+├── SECURITY.md
+├── TEST_PLAN.md
+├── ROADMAP.md
+├── EXECUTION_PROMPT.md
+└── sprints/
+    ├── PRD_AG0.md
+    ├── PRD_AG1.md
+    ├── PRD_AG2.md
+    ├── PRD_AG3.md
+    ├── PRD_AG4.md
+    ├── PRD_AG5.md
+    ├── PRD_AG6.md
+    ├── PRD_AG7.md
+    ├── PRD_AG8.md
+    ├── PRD_AG9.md
+    └── PRD_AG10.md
+```
+
+## **8. Prioritas terbaik untuk meningkatkan kualitas portofolio**
+
+### **Portfolio impact assessment**
+
+Penilaian arsitektural subjektif, bukan hasil benchmark repository.
+
+Rust Systems Engineering
+
+5/5
+
+Bioinformatics Engineering
+
+5/5
+
+Scientific Computing
+
+5/5
+
+AI / Machine Learning
+
+5/5
+
+Data Engineering
+
+5/5
+
+DevSecOps
+
+4/5
+
+Agricultural Informatics
+
+4/5
+
+Frontend & Visualization
+
+4/5
+
+Dari 14 repository tersebut, lima yang paling saya prioritaskan untuk implementasi awal adalah:
+
+| Rank | Repository         | Alasan                                  |
+| ---- | ------------------ | --------------------------------------- |
+| 1    | OwnGenome          | Referensi end-to-end product workflow   |
+| 2    | Ferro-HGVS         | Native Rust dan variant processing      |
+| 3    | Mona               | Reproducibility dan data engineering    |
+| 4    | Plant Genomics MCP | Scientific AI dan knowledge integration |
+| 5    | DeepVariant        | Advanced AI-based genomics              |
+
+Setelah fondasi tersebut berjalan, tambahkan Brisc untuk single-cell omics, Forester untuk evolutionary biology, serta GPF untuk genotype–phenotype research.
+
+Dengan demikian, positioning Genome Plus dapat ditingkatkan menjadi:
+
+**Genome Plus — Rust-Powered Computational Genomics, Multi-Omics, Comparative Biology & Predictive Breeding Research Workstation.**
+

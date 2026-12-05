@@ -1,0 +1,2 @@
+# Licensing gate
+All 14 licenses pending pinned-commit verification, including model weights, datasets, transitive dependencies and bundled binaries. Public GitHub does not imply reuse permission. Record SPDX identifier, license file hash/path, copyright notices, redistribution obligations, incompatibilities, decision (dependency/adapter/spec-only/defer), reviewer. No source copying or bundling until cleared. Maintain NOTICE, SBOM and installer manifest. Unknown terms block distribution; external adapter is not automatic license exemption.

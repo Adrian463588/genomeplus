@@ -181,6 +181,36 @@ small { display: block; color: var(--muted); font-size: 0.82rem; font-weight: 40
   display: grid;
   gap: 3px;
 }
+.nav-groups {
+  display: grid;
+  gap: 8px;
+}
+.nav-group {
+  display: grid;
+  gap: 3px;
+}
+.nav-group-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 4px 8px;
+  min-height: 28px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.nav-group-summary::-webkit-details-marker {
+  display: none;
+}
+.nav-group-summary:hover {
+  background: var(--canvas);
+  color: var(--ink);
+}
 .nav-item {
   width: 100%;
   justify-content: flex-start;

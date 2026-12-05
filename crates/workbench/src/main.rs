@@ -1,6 +1,6 @@
 use genomeplus_workbench::{
     assistant::{AssistantContext, Ollama},
-    breeding, pb, qc, quantgen,
+    breeding, dataset_hub, pb, qc, quantgen,
     report::{Input, Report},
     serde_json, variants,
 };
@@ -226,8 +226,41 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 _ => Err("Unknown pb-check subcommand".into()),
             }
         }
+        (Some("dataset-check"), Some(subcmd)) => {
+            let sub = subcmd.to_string_lossy();
+            let next_str = |iter: &mut std::iter::Skip<std::env::ArgsOs>, msg: &str| {
+                iter.next()
+                    .and_then(|v| v.into_string().ok())
+                    .ok_or_else(|| msg.to_owned())
+            };
+            match sub.as_ref() {
+                "verify-manifest" => {
+                    let mpath = PathBuf::from(next_str(&mut args, "Missing manifest path")?);
+                    let raw = std::fs::read_to_string(mpath)?;
+                    let parsed = dataset_hub::parse_manifest(&raw)?;
+                    println!("{}", serde_json::to_string(&parsed)?);
+                    Ok(())
+                }
+                "sanitize-uri" => {
+                    let raw = next_str(&mut args, "Missing URI")?;
+                    let clean = dataset_hub::sanitize_source_uri(&raw)?;
+                    println!("{}", serde_json::to_string(&clean)?);
+                    Ok(())
+                }
+                "offline-install" => {
+                    let lock_path = PathBuf::from(next_str(&mut args, "Missing lockfile JSON")?);
+                    let cache_dir = PathBuf::from(next_str(&mut args, "Missing cache directory")?);
+                    let raw = std::fs::read_to_string(lock_path)?;
+                    let lock: dataset_hub::GenomeLock = serde_json::from_str(&raw)?;
+                    let blobs = dataset_hub::install_from_lock_cache(&lock, &cache_dir, None)?;
+                    println!("{}", serde_json::to_string(&blobs)?);
+                    Ok(())
+                }
+                _ => Err("Unknown dataset-check subcommand".into()),
+            }
+        }
         _ => Err(
-            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...>"
+            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...>"
                 .into(),
         ),
     }

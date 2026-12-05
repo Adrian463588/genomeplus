@@ -1,14 +1,16 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use genomeplus_workbench::{
-    Artifact, AuditEvent, BrapiImportSummary, BreedingOverview, ChatMessage, DomainEvent, Error,
-    GblupRequest, GwasRequest, PbModelCard, PbSyntheticScenario, Project, ProjectFile, Reference,
-    Run, Sample, WorkflowRunView, Workspace, WorkspaceInfo,
+    Artifact, AuditEvent, BrapiImportSummary, BreedingOverview, ChatMessage, DatasetReleaseView,
+    DomainEvent, Error, GblupRequest, GwasRequest, PbModelCard, PbSyntheticScenario, Project,
+    ProjectFile, Reference, RegisterDatasetRequest, Run, Sample, WorkflowRunView, Workspace,
+    WorkspaceInfo,
     annotation::{self, ClinVarAnnotationResult},
     assistant::{Answer, AssistantContext, ContextMetric, Model, Ollama},
     benchmark::{self, ExternalToolStatus, GiabBenchmarkResult},
     breeding::{self, TrialEnvironmentComparison, WcrCatalog},
     browser::{self, TrackRegionResult},
+    dataset_hub::DatasetVerificationReport,
     genetics::{self, PedigreeSimulation, PopulationAnalysisResult},
     pangenome::{self, PangenomeGraphResult},
     pb::{
@@ -1804,6 +1806,130 @@ async fn pb_model_cards(
     Ok(workspace.list_pb_model_cards(project_id).await?)
 }
 
+#[tauri::command]
+async fn dataset_hub_list(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<Vec<DatasetReleaseView>> {
+    Ok(workspace.dataset_hub_list(project_id).await?)
+}
+
+#[tauri::command]
+async fn dataset_hub_pick_manifest(app: tauri::AppHandle) -> Reply<Option<String>> {
+    let picked = pick_file_filters(
+        &app,
+        "Choose genome manifest (.toml or .json)",
+        &[("Dataset manifest", &["toml", "json"])],
+    )
+    .await?;
+    Ok(picked.map(|p| p.to_string_lossy().into_owned()))
+}
+
+#[tauri::command]
+async fn dataset_hub_pick_file(app: tauri::AppHandle) -> Reply<Option<String>> {
+    let picked = pick_file_filters(
+        &app,
+        "Choose local dataset file",
+        &[(
+            "Genomic datasets",
+            &[
+                "fastq", "fq", "gz", "fasta", "fa", "vcf", "bcf", "bed", "gfa", "csv", "tsv",
+                "mtx", "h5ad", "nwk", "xml", "json", "txt",
+            ],
+        )],
+    )
+    .await?;
+    Ok(picked.map(|p| p.to_string_lossy().into_owned()))
+}
+
+#[tauri::command]
+async fn dataset_hub_import_manifest(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    manifest_path: String,
+    offline_cache_only: bool,
+) -> Reply<DatasetReleaseView> {
+    Ok(workspace
+        .dataset_hub_import_manifest(
+            project_id,
+            std::path::Path::new(&manifest_path),
+            offline_cache_only,
+            None,
+        )
+        .await?)
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+async fn dataset_hub_register_local(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    name: String,
+    version: String,
+    accession: String,
+    source_uri: String,
+    license: String,
+    source_path: String,
+    expected_sha256: Option<String>,
+) -> Reply<DatasetReleaseView> {
+    let req = RegisterDatasetRequest {
+        name,
+        version,
+        accession,
+        source_uri,
+        license,
+        source_paths: vec![PathBuf::from(source_path)],
+        expected_sha256: expected_sha256.filter(|s| !s.trim().is_empty()),
+    };
+    Ok(workspace
+        .dataset_hub_register_local(project_id, req, None)
+        .await?)
+}
+
+#[tauri::command]
+async fn dataset_hub_verify_release(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    release_id: i64,
+) -> Reply<DatasetVerificationReport> {
+    Ok(workspace
+        .dataset_hub_verify_release(project_id, release_id)
+        .await?)
+}
+
+#[tauri::command]
+async fn dataset_hub_export_lock(
+    app: tauri::AppHandle,
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    release_id: i64,
+) -> Reply<bool> {
+    let lock = workspace
+        .dataset_hub_export_lock(project_id, release_id)
+        .await?;
+    let body = genomeplus_workbench::serde_json::to_string_pretty(&lock)
+        .map_err(|e| Error::Invalid(Box::leak(e.to_string().into_boxed_str())))?;
+    save_text_via_dialog(
+        &app,
+        format!("{}-{}.genome-lock.json", lock.name, lock.version),
+        "GenomePlus Lockfile JSON",
+        "json",
+        body,
+    )
+    .await
+}
+
+#[tauri::command]
+async fn dataset_hub_provision_demo(
+    workspace: State<'_, Workspace>,
+    paths: State<'_, AppPaths>,
+    project_id: i64,
+) -> Reply<DatasetReleaseView> {
+    Ok(workspace
+        .dataset_hub_provision_demo(project_id, &paths.asset_root)
+        .await?)
+}
+
 fn main() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -1889,7 +2015,15 @@ fn main() {
             pb_coffee_origin_summary,
             pb_domain_events,
             pb_scenarios,
-            pb_model_cards
+            pb_model_cards,
+            dataset_hub_list,
+            dataset_hub_pick_manifest,
+            dataset_hub_pick_file,
+            dataset_hub_import_manifest,
+            dataset_hub_register_local,
+            dataset_hub_verify_release,
+            dataset_hub_export_lock,
+            dataset_hub_provision_demo
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {

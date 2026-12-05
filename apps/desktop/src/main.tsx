@@ -21,9 +21,15 @@ const PrecisionBreeding = lazy(async () => {
   return { default: PrecisionBreeding };
 });
 
+const DatasetHub = lazy(async () => {
+  const { DatasetHub } = await import('./dataset-hub');
+  return { default: DatasetHub };
+});
+
 export type Tab =
   | 'overview'
   | 'samples'
+  | 'dataset_hub'
   | 'qc'
   | 'browser'
   | 'variants'
@@ -37,23 +43,28 @@ export type Tab =
 
 const active = (run: Run) => run.state === 'queued' || run.state === 'running';
 
-const WORKSPACE_TABS: { id: Tab; label: string }[] = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'samples', label: 'Samples & files' },
-  { id: 'qc', label: 'Quality control' },
-  { id: 'browser', label: 'Genome browser' },
-  { id: 'variants', label: 'Variants' },
-  { id: 'expression', label: 'Gene expression' },
-  { id: 'advanced', label: 'Advanced genetics' },
-  { id: 'breeding', label: 'Precision breeding' },
-  { id: 'workflows', label: 'Workflows' },
-  { id: 'reports', label: 'Reports' },
+type NavGroupId = 'Data' | 'Analyze' | 'Research' | 'Workflows';
+
+const WORKSPACE_TABS: { id: Tab; label: string; group: NavGroupId }[] = [
+  { id: 'overview', label: 'Overview', group: 'Data' },
+  { id: 'samples', label: 'Samples & files', group: 'Data' },
+  { id: 'dataset_hub', label: 'Dataset Hub', group: 'Data' },
+  { id: 'qc', label: 'Quality control', group: 'Analyze' },
+  { id: 'browser', label: 'Genome browser', group: 'Analyze' },
+  { id: 'variants', label: 'Variants', group: 'Analyze' },
+  { id: 'expression', label: 'Gene expression', group: 'Research' },
+  { id: 'advanced', label: 'Advanced genetics', group: 'Research' },
+  { id: 'breeding', label: 'Precision breeding', group: 'Research' },
+  { id: 'workflows', label: 'Workflows', group: 'Workflows' },
+  { id: 'reports', label: 'Reports', group: 'Workflows' },
 ];
 
+const NAV_GROUPS: NavGroupId[] = ['Data', 'Analyze', 'Research', 'Workflows'];
+
 const ALL_TABS: { id: Tab; label: string; group: string }[] = [
-  ...WORKSPACE_TABS.map((t) => ({ ...t, group: 'Workspace' })),
-  { id: 'assistant', label: 'Research assistant', group: 'Workspace' },
-  { id: 'settings', label: 'Settings', group: 'Workspace' },
+  ...WORKSPACE_TABS,
+  { id: 'assistant', label: 'Research assistant', group: 'Assistant' },
+  { id: 'settings', label: 'Settings', group: 'Settings' },
 ];
 
 function NavIcon({ tab }: { tab: Tab }) {
@@ -63,6 +74,8 @@ function NavIcon({ tab }: { tab: Tab }) {
       return <svg {...props}><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>;
     case 'samples':
       return <svg {...props}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>;
+    case 'dataset_hub':
+      return <svg {...props}><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" /><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></svg>;
     case 'qc':
       return <svg {...props}><path d="M3 3v18h18" /><path d="M7 15l4-5 4 3 5-7" /></svg>;
     case 'browser':
@@ -304,19 +317,25 @@ function App() {
           )}
         </div>
 
-        <span className="nav-section-label">Workspace</span>
-        <nav className="nav-list" aria-label="Analysis screens">
-          {WORKSPACE_TABS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="nav-item"
-              aria-current={tab === item.id ? 'page' : undefined}
-              onClick={() => selectTab(item.id)}
-            >
-              <NavIcon tab={item.id} />
-              <span>{item.label}</span>
-            </button>
+        <nav className="nav-groups" aria-label="Analysis screens">
+          {NAV_GROUPS.map((group) => (
+            <details key={group} open className="nav-group">
+              <summary className="nav-group-summary">{group}</summary>
+              <div className="nav-list">
+                {WORKSPACE_TABS.filter((item) => item.group === group).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="nav-item"
+                    aria-current={tab === item.id ? 'page' : undefined}
+                    onClick={() => selectTab(item.id)}
+                  >
+                    <NavIcon tab={item.id} />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </details>
           ))}
         </nav>
 
@@ -653,6 +672,11 @@ function ProjectWorkspace({
         <SamplesAndFiles projectId={projectId} samples={samples} references={references} files={files} onChanged={load} />
       )}
 
+      {tab === 'dataset_hub' && (
+        <Suspense fallback={<p role="status">Opening Dataset Hub…</p>}>
+          <DatasetHub projectId={projectId} projectName={project.name} onChanged={load} />
+        </Suspense>
+      )}
       {tab === 'qc' && (
         <>
           {(busy || hasActive) && <p className="notice" role="status">{busy || 'Processing FASTQ records…'}</p>}

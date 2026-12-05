@@ -3,6 +3,7 @@ pub mod assistant;
 pub mod benchmark;
 pub mod breeding;
 pub mod browser;
+pub mod dataset_hub;
 pub mod formats;
 pub mod genetics;
 mod local_file;
@@ -28,8 +29,8 @@ pub use store::{
     sample::Model as Sample, trait_evidence::Model as TraitEvidence,
 };
 pub use workspace::{
-    BrapiImportSummary, BreedingOverview, GblupRequest, GwasRequest, Run, WorkflowRunView,
-    Workspace, WorkspaceInfo,
+    BrapiImportSummary, BreedingOverview, DatasetReleaseView, GblupRequest, GwasRequest,
+    RegisterDatasetRequest, Run, WorkflowRunView, Workspace, WorkspaceInfo,
 };
 
 #[derive(Debug, thiserror::Error)]

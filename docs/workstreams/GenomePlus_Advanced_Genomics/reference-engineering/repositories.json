@@ -1,0 +1,286 @@
+[
+  {
+    "id": "R01",
+    "url": "https://github.com/K81ta/mona",
+    "sprint": "AG1",
+    "commit": "1fca6a35ca87b447a08fcc379047f0547b4a35aa",
+    "commit_date": "2026-12-05",
+    "license": "MIT",
+    "license_files": [
+      {
+        "path": "LICENSE",
+        "sha256": "79788bf4e9556b181dd884d944848e7d8f2a1f9062d0d3aa546d2278582a42e6",
+        "spdx": "MIT",
+        "snippet": "MIT License"
+      }
+    ],
+    "strategy": "native_clean_room",
+    "upstream_stack": "Python (mona-biodata)",
+    "decision_summary": "Pure-Rust manifest/lockfile/SHA-256 dataset hub (`dataset_hub.rs`); reuse `R01` schema v4 rules, `_DOS_DEVICES` Windows path checks, and `_SENSITIVE_QUERY` URL redaction without Python runtime.",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R02",
+    "url": "https://github.com/google/deepvariant",
+    "sprint": "AG3",
+    "commit": "45f2627504c59785ea2b88d0256a2ec347bce7b4",
+    "commit_date": "2026-03-18",
+    "license": "BSD-3-Clause",
+    "license_files": [
+      {
+        "path": "LICENSE",
+        "sha256": "bc1799b64e61b08b4172c4020adf219735ec8c35cfb6f5eea239ab23b78b9b2e",
+        "spdx": "BSD-3-Clause",
+        "snippet": "Copyright 2020 Google LLC."
+      }
+    ],
+    "strategy": "external_adapter",
+    "upstream_stack": "Python + C++ + TensorFlow/Bazel",
+    "decision_summary": "BSD-3-Clause external CLI/Docker/WSL adapter (`deepvariant_adapter`) with species/model compatibility gate and GIAB comparison; never fake native Windows TF inference.",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R03",
+    "url": "https://github.com/musharna/plant-genomics-mcp",
+    "sprint": "AG8",
+    "commit": "ec36a73a29b6146272dfcc0f57c0f9cbe177e5d8",
+    "commit_date": "2026-12-05",
+    "license": "MIT",
+    "license_files": [
+      {
+        "path": "LICENSE",
+        "sha256": "316303a59af2795762c3dc6ff9615db3c9745308b031d00d4dd75b81f32dbbf2",
+        "spdx": "MIT",
+        "snippet": "MIT License"
+      }
+    ],
+    "strategy": "optional_mcp_adapter",
+    "upstream_stack": "Python MCP (plant-genomics-mcp)",
+    "decision_summary": "MIT optional opt-in read-only MCP bridge + SQLite local cache (`evidence_snapshot`) with offline-first default & strict egress deny when offline.",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R04",
+    "url": "https://github.com/PxA-Labs/interpretable-regulatory-genomics",
+    "sprint": "AG8",
+    "commit": "30e17e762a02859de6031bccd5a7a8dfafa9dd65",
+    "commit_date": "2026-12-05",
+    "license": "MIT",
+    "license_files": [
+      {
+        "path": "LICENSE",
+        "sha256": "cbb309137c7e7ada612036b75dc0edc59c19ff85bf7a058190d5d08d72dc8b7f",
+        "spdx": "MIT",
+        "snippet": "MIT License"
+      }
+    ],
+    "strategy": "methodology_clean_room",
+    "upstream_stack": "Python + XGBoost/Torch/SHAP",
+    "decision_summary": "MIT regulatory ML evaluation methodology: chromosome/group leakage-safe splits, shuffle controls, naive baseline, AUROC/AUPRC & calibration uncertainty in Rust.",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R05",
+    "url": "https://github.com/iossifovlab/gpf",
+    "sprint": "AG4",
+    "commit": "53a48cdf5893d8e6b96752f51de59d992ff2cee3",
+    "commit_date": "2026-12-05",
+    "license": "MIT",
+    "license_files": [
+      {
+        "path": "LICENSE",
+        "sha256": "d34f0ed158e21799db86c8de595c4b957c05792b6f99a220cb6eb2f141c5e39a",
+        "spdx": "MIT",
+        "head": "MIT License"
+      }
+    ],
+    "strategy": "domain_adaptation_clean_room",
+    "upstream_stack": "Python Monorepo (gpf-core)",
+    "decision_summary": "MIT cohort genotype-phenotype query & pedigree model adapted cleanly into existing GenomePlus `breeding` + `pb` + `variants` SQLite schema (preserving `.` / `./.` missingness).",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R06",
+    "url": "https://github.com/fg-labs/bwa-mem3",
+    "sprint": "AG2",
+    "commit": "522b2189959541190e00bc9c2dd6ed717bbe6f24",
+    "commit_date": "2026-12-05",
+    "license": "MIT",
+    "license_files": [
+      {
+        "path": "LICENSE",
+        "sha256": "2168eac0fb1033edc865f680ab2586c4d61389e8d36caecd9f199d8b79ffcbdf",
+        "spdx": "MIT",
+        "snippet": "                           The MIT License"
+      }
+    ],
+    "strategy": "external_adapter",
+    "upstream_stack": "C++20 (bwa-mem3)",
+    "decision_summary": "MIT validated external short-read alignment adapter with index lifecycle manifest, bounded memory budget & thread cap; graceful prerequisite check when binary absent.",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R07",
+    "url": "https://github.com/fulcrumgenomics/ferro-hgvs",
+    "sprint": "AG3",
+    "commit": "a553d5ce5bfcba023c55e709ad27433944d8c710",
+    "commit_date": "2026-12-05",
+    "license": "MIT",
+    "license_files": [
+      {
+        "path": "LICENSE",
+        "sha256": "c6d05fc82b4966debaf622d339b4fbfffb2bd6d80fcd2899e2803beb8184e49d",
+        "spdx": "MIT",
+        "snippet": "The MIT License"
+      }
+    ],
+    "strategy": "clean_room_and_selective_rust",
+    "upstream_stack": "Rust (ferro-hgvs) + PyO3",
+    "decision_summary": "MIT HGVS grammar (`g./c./n./r./p./m.`) & reference-mismatch validation implemented in bounded Rust without importing upstream `axum` HTTP server or build-script bloat (`--offline --locked`).",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R08",
+    "url": "https://github.com/briscverse/brisc",
+    "sprint": "AG5",
+    "commit": "557ffc0d2d6595767e6a2ae6c318d07694acab8a",
+    "commit_date": "2026-12-05",
+    "license": "MIT",
+    "license_files": [
+      {
+        "path": "LICENSE",
+        "sha256": "fdbd775ef163120b55cb55b5616881cd8983904727c1c870d566a13a882592f0",
+        "spdx": "MIT",
+        "snippet": "MIT License"
+      }
+    ],
+    "strategy": "hybrid_rust_adapter",
+    "upstream_stack": "Python + Cython (brisc)",
+    "decision_summary": "MIT CSR sparse matrix & pseudobulk/QC architecture adapted natively into existing `single_cell.rs` + H5AD/MTX sparse importer; optional verified Python oracle.",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R09",
+    "url": "https://github.com/GeiserX/OwnGenome",
+    "sprint": "AG9",
+    "commit": "726474076e9711ef7bf5e9c84a445c976f5b8043",
+    "commit_date": "2026-12-05",
+    "license": "GPL-3.0",
+    "license_files": [
+      {
+        "path": "LICENSE",
+        "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "spdx": "GPL-3.0",
+        "snippet": "                    GNU GENERAL PUBLIC LICENSE"
+      },
+      {
+        "path": "NOTICE",
+        "sha256": "d864136f6cc19ef0d8657a16f1247e30cf72e78b18e01a3f0bf633020a7c914c",
+        "spdx": "MIT",
+        "snippet": "OwnGenome"
+      }
+    ],
+    "strategy": "clean_room_arch_only",
+    "upstream_stack": "Rust 34-crate workspace (OwnGenome)",
+    "decision_summary": "GPL-3.0-or-later: STRICT ZERO CODE REUSE. Architecture reference only for typed DAG pipeline, input-hash checkpoints, and resumable cancellation states in pure Rust.",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R10",
+    "url": "https://github.com/cmzmasek/forester",
+    "sprint": "AG7",
+    "commit": "5c75ceed179fa9424c7b209ff7bd6f6b6a5714e0",
+    "commit_date": "2026-12-04",
+    "license": "GPL-3.0",
+    "license_files": [
+      {
+        "path": "LICENSE",
+        "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "spdx": "GPL-3.0",
+        "snippet": "                    GNU GENERAL PUBLIC LICENSE"
+      }
+    ],
+    "strategy": "clean_room_arch_only",
+    "upstream_stack": "Java (forester)",
+    "decision_summary": "GPL-3.0: STRICT ZERO CODE REUSE. Clean-room native Rust Newick/phyloXML parser & interactive React SVG tree viewer designed purely from open format specs.",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R11",
+    "url": "https://github.com/JLSteenwyk/BioKIT",
+    "sprint": "AG2",
+    "commit": "d2bc55b128c89b2ecd1ed70d54a20bfa7cbd6311",
+    "commit_date": "2026-12-04",
+    "license": "MIT",
+    "license_files": [
+      {
+        "path": "LICENSE.md",
+        "sha256": "4b9b0c3ffc73fce4c47734d7ef12bd70b9d2cdc4a3bf76ac0f3a35edbe2c3d9e",
+        "spdx": "MIT",
+        "snippet": "Copyright (c) 2020 Jacob L. Steenwyk and contributors"
+      }
+    ],
+    "strategy": "native_clean_room",
+    "upstream_stack": "Python (BioKIT)",
+    "decision_summary": "MIT streaming FASTA/FASTQ sequence & assembly utilities (N50/L50/N90/L90, documented A+C+G+T vs total GC denominator, sliding-window filter) natively in Rust.",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R12",
+    "url": "https://github.com/JLSteenwyk/orthosnap",
+    "sprint": "AG6",
+    "commit": "887930877433c273048a8427a366e337e699b117",
+    "commit_date": "2026-12-04",
+    "license": "MIT",
+    "license_files": [
+      {
+        "path": "LICENSE.md",
+        "sha256": "de7eab22c125321c120ae7241dcc531a242e7a6d2bfc626cbb618e55cab137a1",
+        "spdx": "MIT",
+        "snippet": "Copyright (c) 2022 Jacob L. Steenwyk and contributors"
+      }
+    ],
+    "strategy": "hybrid_clean_room",
+    "upstream_stack": "Python + Biopython (orthosnap)",
+    "decision_summary": "MIT single-copy ortholog extraction rules & paralog ambiguity reporting natively in Rust over parsed Newick trees + FASTA groups, cross-checked vs upstream samples.",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R13",
+    "url": "https://github.com/JLSteenwyk/orthofisher",
+    "sprint": "AG6",
+    "commit": "4028d6f7847459863b430dc0ea5f9682232db295",
+    "commit_date": "2026-12-04",
+    "license": "MIT",
+    "license_files": [
+      {
+        "path": "LICENSE.md",
+        "sha256": "4b9b0c3ffc73fce4c47734d7ef12bd70b9d2cdc4a3bf76ac0f3a35edbe2c3d9e",
+        "spdx": "MIT",
+        "snippet": "Copyright (c) 2020 Jacob L. Steenwyk and contributors"
+      }
+    ],
+    "strategy": "hybrid_clean_room",
+    "upstream_stack": "Python + HMMER wrapper (orthofisher)",
+    "decision_summary": "MIT gene search evidence importer, bitscore/e-value threshold tracking, and provenance metadata in Rust; HMMER remains optional external adapter.",
+    "status": "ag0_source_verified"
+  },
+  {
+    "id": "R14",
+    "url": "https://github.com/CDCgov/MicrobeTrace",
+    "sprint": "AG7",
+    "commit": "72dc963e4e27da845ecace7ff2d757982bf30263",
+    "commit_date": "2026-12-04",
+    "license": "CC0-1.0",
+    "license_files": [
+      {
+        "path": "README.md",
+        "spdx_hint": "CC0-1.0"
+      }
+    ],
+    "strategy": "ui_arch_clean_room",
+    "upstream_stack": "Angular + TypeScript (MicrobeTrace)",
+    "decision_summary": "CC0-1.0 Public Domain US Gov visualization architecture adapted into React/SVG interactive relationship graph explorer (`petgraph`/clean adjacency + CSV/JSON roundtrip).",
+    "status": "ag0_source_verified"
+  }
+]

@@ -32,5 +32,13 @@ Updated: 2026-12-05 (All B1 & GP-PB workstreams implemented and verified end-to-
 ## [IN PROGRESS]
 - None.
 
+## [IN PROGRESS / NEXT] (`GenomePlus_Advanced_Genomics`, `AG0`–`AG10`)
+- **AG0 (Reference Engineering & Golden Baseline Lock):** **PASSED (`2026-12-05`)**
+  - Golden Baseline locked: `cargo fmt --check` PASS, `cargo clippy -- -D warnings` PASS, `cargo test` `32/32` PASS (`3` ignored preserved), `npm run typecheck && build && test:e2e` `8/8` PASS.
+  - All 14 upstream repos (`R01`–`R14`) shallow-cloned into `.research_cache/ag/`, commits pinned, licenses & ASTs verified into `docs/workstreams/GenomePlus_Advanced_Genomics/reference-engineering/`, and `docs/adr/ADR-003-advanced-genomics-architecture.md` authored (`GPL-3.0` quarantine on `R09`/`R10`, zero `axum` from `R07`).
+- **AG1 — Offline Dataset Hub (`R01 mona`):** **PASSED (`2026-12-05`)**
+  - Clean-room Rust Schema v4 manifest/lockfile (`dataset_hub.rs`), migration `m20261205_000005_ag1_dataset_hub` (`dataset_releases`, `dataset_files`), atomic CAS staging, URL token/AWS/GCP signature redaction, DOS device & traversal rejection, `dataset-check` CLI, 8 typed Tauri IPCs, FigCraft preview (`docs/evidence/ag1/ui-preview.png`), grouped collapsible sidebar (`Data / Analyze / Research / Workflows`), and lazy-loaded `DatasetHub` UI (`3.07 kB` gzip). Verified `38/38` Rust + `8/8` E2E + CLI redaction check.
+- **AG2–AG10 (`R02`–`R14`):** Pending sequential execution (`AG2` Sequence Engine next).
+
 ## [REMAINING]
 - Authenticode certificate signing and external clean-VM installer testing (`no_clean_vm`).

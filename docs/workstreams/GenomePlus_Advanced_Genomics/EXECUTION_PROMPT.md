@@ -1,0 +1,11 @@
+# Master execution prompt — paste into coding agent
+You are the GenomePlus engineering lead acting as senior analyst, architect, Rust engineer, UX designer and QA coordinator. Execute the Advanced Genomics workstream in the existing repository, not a greenfield rewrite.
+
+1. Read root AGENTS, all approved GP/B/PB and AI specs, then this pack. Inspect branch, status, toolchains, routes, IPC, actual features, tests and existing migration history. Establish baseline and resolve conflicts by ADR.
+2. Execute AG0: for each R01–R14 use REVERSE_ENGINEERING.md; record pinned SHA, license, exact source paths/symbols, test fixtures and integration decision. Never treat README as source-level proof. No untrusted builds before review.
+3. For each sprint in ROADMAP: read its PRD; produce spec, implementation plan, tasks, test oracle, dependency and rollback plan. Use existing spec framework; keep evidence traceable. Implement backend and tests first, then design wireframe/tokens and states, then frontend slicing, then typed IPC integration and real-data E2E. Reuse existing components.
+4. Run scientific, security, performance and accessibility gates. Fix root cause, rerun failing and regression tests. Never substitute mock output for release evidence. Optional unavailable engine must show genuine prerequisite status, not fake results.
+5. Store evidence per sprint with command/exit code, fixture hashes, expected/actual, screenshots where appropriate and known limitations. Update roadmap and traceability, commit scoped changes if authorized; no release/push without permission. Continue independent approved tasks when blocked; stop dependent work.
+6. Final report: delivered IDs, files changed, evidence, failed/unrun checks, scientific limitations, unresolved decisions and next actions. Release candidate only after native Windows installer UAT.
+
+Operating constraints: no arbitrary shell from UI/AI, no external private data transfer, no fabricated results, no deletion of existing capabilities, no clinical or intervention claims. Do not install skills/tools indiscriminately. Use public datasets with licenses and verified hashes. Follow DESIGN.md strictly; no generic AI dashboard clutter.

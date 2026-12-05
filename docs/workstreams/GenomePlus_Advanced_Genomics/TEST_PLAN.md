@@ -1,0 +1,4 @@
+# Test and release strategy
+Unit: parser/property/fuzz, domain rules, migrations. Contract: serde/TS DTO, IPC errors, ACL. Integration: real fixtures, adapter capability, checkpoints, reports. Frontend: component states, keyboard, visual regression, table virtualization. Native: Tauri WebDriver where supported on Windows; Playwright web component tests do not replace packaged app tests. Scientific: independent comparisons in SCIENTIFIC_VALIDATION. Security: SECURITY threats. Release: clean Windows VM install/uninstall, offline run after provisioning, no critical regression GP/B/PB, actual reports and logs, SBOM/NOTICE, signed artifact if configured.
+
+Evidence record: requirement_id, sprint, command, exit_code, tool_version, input_sha256, expected, actual, tolerance, status PASS/FAIL/BLOCKED/NOT_RUN, artifact_path, reviewer, limitations. All tests currently NOT_RUN.
