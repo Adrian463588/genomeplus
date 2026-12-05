@@ -81,13 +81,9 @@ async fn reopening_marks_persisted_running_jobs_interrupted() {
 }
 
 #[tokio::test]
-async fn sample_crud_reference_compatibility_backup_and_delete() {
+async fn sample_crud_backup_and_delete() {
     let dir = tempfile::tempdir().unwrap();
     let workspace = Workspace::open(dir.path()).await.unwrap();
-    let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
-        .canonicalize()
-        .unwrap();
 
     // Sample CRUD + SQLi-safe strings
     let p = workspace
@@ -104,6 +100,34 @@ async fn sample_crud_reference_compatibility_backup_and_delete() {
         .unwrap();
     assert_eq!(s1_renamed.label, "S1-Renamed");
     assert_eq!(workspace.samples(p.id).await.unwrap().len(), 1);
+
+    // Backup test
+    let backup_path = dir.path().join("backup.sqlite");
+    let backup_bytes = workspace.backup_workspace(&backup_path).await.unwrap();
+    assert!(backup_bytes > 0);
+    assert!(workspace.backup_workspace(&backup_path).await.is_err());
+
+    // Delete sample and project
+    workspace.delete_sample(p.id, s1.id).await.unwrap();
+    assert!(workspace.samples(p.id).await.unwrap().is_empty());
+    workspace.delete_project(p.id).await.unwrap();
+    assert!(workspace.projects().await.unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn reference_assembly_mismatch_and_demo_provisioning() {
+    let dir = tempfile::tempdir().unwrap();
+    let workspace = Workspace::open(dir.path()).await.unwrap();
+    let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .unwrap();
+
+    let p = workspace.create_project("Assembly check").await.unwrap();
+    let s1 = workspace
+        .create_sample(p.id, "S1", "Homo sapiens", "")
+        .await
+        .unwrap();
 
     // Reference registration + assembly mismatch rejection
     let fa = repo_root.join("output/hg002-region-verified/chr20.fa");
@@ -128,18 +152,6 @@ async fn sample_crud_reference_compatibility_backup_and_delete() {
             .await
             .is_err()
     );
-
-    // Backup test
-    let backup_path = dir.path().join("backup.sqlite");
-    let backup_bytes = workspace.backup_workspace(&backup_path).await.unwrap();
-    assert!(backup_bytes > 0);
-    assert!(workspace.backup_workspace(&backup_path).await.is_err());
-
-    // Delete sample and project
-    workspace.delete_sample(p.id, s1.id).await.unwrap();
-    assert!(workspace.samples(p.id).await.unwrap().is_empty());
-    workspace.delete_project(p.id).await.unwrap();
-    assert!(workspace.projects().await.unwrap().is_empty());
 
     // Offline demo provisioning
     let demo = workspace.provision_demo_project(&repo_root).await.unwrap();

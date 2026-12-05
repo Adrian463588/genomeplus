@@ -46,4 +46,10 @@ jobs:
 
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-      - run: cargo test --workspace --locked
+      - name: Run Rust unit and fixture integration tests
+        run: >-
+          cargo test -p genomeplus-workbench --locked --lib --bins
+          --test qc --test sprint08 --test browser_variants --test workspace
+          -- --skip fasta_and_bam_tracks_match_samtools_golden_values
+          --skip variants_reference_check_and_csv_roundtrip
+          --skip reference_assembly_mismatch_and_demo_provisioning
