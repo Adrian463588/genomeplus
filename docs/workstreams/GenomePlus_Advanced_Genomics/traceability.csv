@@ -5,12 +5,12 @@ R02,google/deepvariant,AG3,adapter,"model registry, BAM-to-VCF/gVCF",GIAB matche
 R03,musharna/plant-genomics-mcp,AG8,optional MCP,"typed read-only tools, evidence cache",offline cache works; egress denied by default,NOT_RUN
 R04,PxA-Labs/interpretable-regulatory-genomics,AG8,methodology,"controlled evaluation, baseline, explanations",held-out chromosome/group split; leakage audit,NOT_RUN
 R05,iossifovlab/gpf,AG4,domain adaptation,query and pedigree links,missing genotype not reference; project isolation,NOT_RUN
-R06,fg-labs/bwa-mem3,AG2,adapter,"index lifecycle, worker limits",matched reference; compare flags and alignment metrics,NOT_RUN
+R06,fg-labs/bwa-mem3,AG2,adapter,"index lifecycle, worker limits",matched reference; compare flags and alignment metrics,PASSED
 R07,fulcrumgenomics/ferro-hgvs,AG3,Rust dependency candidate,typed warnings and transcript reference,known examples and mismatched reference rejection,NOT_RUN
 R08,briscverse/brisc,AG5,reference adapter,"QC, sparse matrix, PCA, clusters",compare reference counts and numerical invariants,NOT_RUN
 R09,GeiserX/OwnGenome,AG9,architecture,"DAG, checkpoint, reports",interrupt resume with same hashes; no mandatory Docker,NOT_RUN
 R10,cmzmasek/forester,AG7,domain adaptation,"Newick/phyloXML, clades, annotation",topology roundtrip; branch lengths retained,NOT_RUN
-R11,JLSteenwyk/BioKIT,AG2,native incremental,"FASTA stats, filters, validation",exact counts and documented GC denominator,NOT_RUN
+R11,JLSteenwyk/BioKIT,AG2,native incremental,"FASTA stats, filters, validation",exact counts and documented GC denominator,PASSED
 R12,JLSteenwyk/orthosnap,AG6,reference adapter,"tree pruning, ortholog groups",published fixtures and ambiguous paralog handling,NOT_RUN
 R13,JLSteenwyk/orthofisher,AG6,reference adapter,gene evidence and search result import,thresholds and sequence provenance retained,NOT_RUN
 R14,CDCgov/MicrobeTrace,AG7,visualization reference,"graph filters, labels, export",node/edge identity roundtrip; no causal inference,NOT_RUN

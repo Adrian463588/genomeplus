@@ -33,8 +33,10 @@ use tokio::sync::Mutex;
 mod breeding_exchange;
 mod dataset_hub;
 mod predictive_breeding;
+mod seq_engine;
 pub use breeding_exchange::BrapiImportSummary;
 pub use dataset_hub::{DatasetReleaseView, RegisterDatasetRequest};
+pub use seq_engine::{BwaMem3AlignRequest, TrimFastqResponse};
 
 #[derive(Clone)]
 pub struct Workspace(Arc<Inner>);

@@ -26,11 +26,17 @@ const DatasetHub = lazy(async () => {
   return { default: DatasetHub };
 });
 
+const SequenceEngine = lazy(async () => {
+  const { SequenceEngine } = await import('./seq-engine');
+  return { default: SequenceEngine };
+});
+
 export type Tab =
   | 'overview'
   | 'samples'
   | 'dataset_hub'
   | 'qc'
+  | 'seq_engine'
   | 'browser'
   | 'variants'
   | 'expression'
@@ -50,6 +56,7 @@ const WORKSPACE_TABS: { id: Tab; label: string; group: NavGroupId }[] = [
   { id: 'samples', label: 'Samples & files', group: 'Data' },
   { id: 'dataset_hub', label: 'Dataset Hub', group: 'Data' },
   { id: 'qc', label: 'Quality control', group: 'Analyze' },
+  { id: 'seq_engine', label: 'Sequence engine', group: 'Analyze' },
   { id: 'browser', label: 'Genome browser', group: 'Analyze' },
   { id: 'variants', label: 'Variants', group: 'Analyze' },
   { id: 'expression', label: 'Gene expression', group: 'Research' },
@@ -78,6 +85,8 @@ function NavIcon({ tab }: { tab: Tab }) {
       return <svg {...props}><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" /><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></svg>;
     case 'qc':
       return <svg {...props}><path d="M3 3v18h18" /><path d="M7 15l4-5 4 3 5-7" /></svg>;
+    case 'seq_engine':
+      return <svg {...props}><rect x="3" y="5" width="18" height="4" rx="1" /><rect x="3" y="15" width="12" height="4" rx="1" /><line x1="7" y1="9" x2="7" y2="15" /></svg>;
     case 'browser':
       return <svg {...props}><line x1="3" y1="6" x2="21" y2="6" /><rect x="5" y="10" width="9" height="4" rx="1" /><rect x="10" y="16" width="9" height="4" rx="1" /></svg>;
     case 'variants':
@@ -675,6 +684,18 @@ function ProjectWorkspace({
       {tab === 'dataset_hub' && (
         <Suspense fallback={<p role="status">Opening Dataset Hub…</p>}>
           <DatasetHub projectId={projectId} projectName={project.name} onChanged={load} />
+        </Suspense>
+      )}
+      {tab === 'seq_engine' && (
+        <Suspense fallback={<p role="status">Opening Sequence Engine…</p>}>
+          <SequenceEngine
+            projectId={projectId}
+            projectName={project.name}
+            references={references}
+            files={files}
+            datasets={datasets}
+            onChanged={load}
+          />
         </Suspense>
       )}
       {tab === 'qc' && (

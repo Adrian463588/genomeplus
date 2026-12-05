@@ -2,7 +2,7 @@ use genomeplus_workbench::{
     assistant::{AssistantContext, Ollama},
     breeding, dataset_hub, pb, qc, quantgen,
     report::{Input, Report},
-    serde_json, variants,
+    seq_engine, serde_json, variants,
 };
 use std::{fs::File, io::BufReader, path::PathBuf};
 
@@ -259,8 +259,85 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 _ => Err("Unknown dataset-check subcommand".into()),
             }
         }
+        (Some("seq-engine"), Some(subcmd)) => {
+            let sub = subcmd.to_string_lossy();
+            let next_str = |iter: &mut std::iter::Skip<std::env::ArgsOs>, msg: &str| {
+                iter.next()
+                    .and_then(|v| v.into_string().ok())
+                    .ok_or_else(|| msg.to_owned())
+            };
+            let abs_in = |raw: String| -> Result<PathBuf, Box<dyn std::error::Error>> {
+                Ok(std::fs::canonicalize(PathBuf::from(raw))?)
+            };
+            match sub.as_ref() {
+                "fasta-metrics" => {
+                    let fpath = abs_in(next_str(&mut args, "Missing FASTA path")?)?;
+                    let thresh: u64 = args
+                        .next()
+                        .and_then(|v| v.into_string().ok())
+                        .and_then(|s| s.parse().ok())
+                        .unwrap_or(500);
+                    let metrics = seq_engine::analyze_fasta(&fpath, thresh, None)?;
+                    println!("{}", serde_json::to_string(&metrics)?);
+                    Ok(())
+                }
+                "kmer-freq" => {
+                    let fpath = abs_in(next_str(&mut args, "Missing sequence path")?)?;
+                    let k: usize = next_str(&mut args, "Missing k")?.parse()?;
+                    let canonical = args
+                        .next()
+                        .and_then(|v| v.into_string().ok())
+                        .map(|s| s == "canonical" || s == "true")
+                        .unwrap_or(true);
+                    let summary = seq_engine::compute_kmer_frequency(&fpath, k, canonical, 50, None)?;
+                    println!("{}", serde_json::to_string(&summary)?);
+                    Ok(())
+                }
+                "trim-fastq" => {
+                    let in_path = abs_in(next_str(&mut args, "Missing FASTQ path")?)?;
+                    let out_raw = PathBuf::from(next_str(&mut args, "Missing output path")?);
+                    let out_path = if out_raw.is_absolute() {
+                        out_raw
+                    } else {
+                        std::env::current_dir()?.join(out_raw)
+                    };
+                    let min_phred: u8 = args
+                        .next()
+                        .and_then(|v| v.into_string().ok())
+                        .and_then(|s| s.parse().ok())
+                        .unwrap_or(20);
+                    let min_len: usize = args
+                        .next()
+                        .and_then(|v| v.into_string().ok())
+                        .and_then(|s| s.parse().ok())
+                        .unwrap_or(20);
+                    let res = seq_engine::trim_fastq_to_file(
+                        &in_path,
+                        &out_path,
+                        min_phred,
+                        min_len,
+                        seq_engine::TrimMode::FirstLowQualityBase,
+                        None,
+                    )?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                "sam-stats" => {
+                    let spath = abs_in(next_str(&mut args, "Missing SAM path")?)?;
+                    let summary = seq_engine::summarize_sam(&spath)?;
+                    println!("{}", serde_json::to_string(&summary)?);
+                    Ok(())
+                }
+                "bwa-probe" => {
+                    let cap = seq_engine::detect_bwa_mem3(&PathBuf::from("."));
+                    println!("{}", serde_json::to_string(&cap)?);
+                    Ok(())
+                }
+                _ => Err("Unknown seq-engine subcommand".into()),
+            }
+        }
         _ => Err(
-            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...>"
+            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...>"
                 .into(),
         ),
     }

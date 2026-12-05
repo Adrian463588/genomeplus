@@ -1,10 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use genomeplus_workbench::{
-    Artifact, AuditEvent, BrapiImportSummary, BreedingOverview, ChatMessage, DatasetReleaseView,
-    DomainEvent, Error, GblupRequest, GwasRequest, PbModelCard, PbSyntheticScenario, Project,
-    ProjectFile, Reference, RegisterDatasetRequest, Run, Sample, WorkflowRunView, Workspace,
-    WorkspaceInfo,
+    Artifact, AuditEvent, BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest, ChatMessage,
+    DatasetReleaseView, DomainEvent, Error, GblupRequest, GwasRequest, PbModelCard,
+    PbSyntheticScenario, Project, ProjectFile, Reference, RegisterDatasetRequest, Run, Sample,
+    TrimFastqResponse, WorkflowRunView, Workspace, WorkspaceInfo,
     annotation::{self, ClinVarAnnotationResult},
     assistant::{Answer, AssistantContext, ContextMetric, Model, Ollama},
     benchmark::{self, ExternalToolStatus, GiabBenchmarkResult},
@@ -23,6 +23,10 @@ use genomeplus_workbench::{
     },
     report::{self, Format, Report},
     rnaseq::{self, RnaDesignValidation, RnaSeqResult},
+    seq_engine::{
+        AlignmentPreset, AssemblyMetrics, BwaMem3Capability, KmerSummary, ReferenceIndexReport,
+        SamAlignmentSummary, TrimMode,
+    },
     serde_json,
     single_cell::{self, SingleCellResult},
     variants::{self, VariantFilter, VariantPage},
@@ -1930,6 +1934,117 @@ async fn dataset_hub_provision_demo(
         .await?)
 }
 
+#[tauri::command]
+async fn seq_analyze_fasta(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    source_kind: String,
+    source_id: i64,
+    large_scaffold_threshold_bp: u64,
+) -> Reply<AssemblyMetrics> {
+    Ok(workspace
+        .seq_analyze_fasta(
+            project_id,
+            &source_kind,
+            source_id,
+            large_scaffold_threshold_bp,
+        )
+        .await?)
+}
+
+#[tauri::command]
+async fn seq_kmer_frequency(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    source_kind: String,
+    source_id: i64,
+    k: usize,
+    canonical: bool,
+    top_limit: usize,
+) -> Reply<KmerSummary> {
+    Ok(workspace
+        .seq_kmer_frequency(project_id, &source_kind, source_id, k, canonical, top_limit)
+        .await?)
+}
+
+#[tauri::command]
+async fn seq_trim_fastq(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    source_kind: String,
+    source_id: i64,
+    min_phred: u8,
+    min_length: usize,
+    mode: TrimMode,
+) -> Reply<TrimFastqResponse> {
+    Ok(workspace
+        .seq_trim_fastq(
+            project_id,
+            &source_kind,
+            source_id,
+            min_phred,
+            min_length,
+            mode,
+        )
+        .await?)
+}
+
+#[tauri::command]
+async fn seq_inspect_reference_index(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    source_kind: String,
+    source_id: i64,
+) -> Reply<ReferenceIndexReport> {
+    Ok(workspace
+        .seq_inspect_reference_index(project_id, &source_kind, source_id)
+        .await?)
+}
+
+#[tauri::command]
+async fn seq_probe_bwa_mem3(workspace: State<'_, Workspace>) -> Reply<BwaMem3Capability> {
+    Ok(workspace.seq_probe_bwa_mem3().await)
+}
+
+#[tauri::command]
+async fn seq_summarize_sam(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    source_kind: String,
+    source_id: i64,
+) -> Reply<SamAlignmentSummary> {
+    Ok(workspace
+        .seq_summarize_sam(project_id, &source_kind, source_id)
+        .await?)
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+async fn seq_run_bwa_mem3_align(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    reference_kind: String,
+    reference_id: i64,
+    reads_kind: String,
+    reads_id: i64,
+    preset: AlignmentPreset,
+    threads: u8,
+) -> Reply<SamAlignmentSummary> {
+    Ok(workspace
+        .seq_run_bwa_mem3_align(
+            project_id,
+            BwaMem3AlignRequest {
+                reference_kind,
+                reference_id,
+                reads_kind,
+                reads_id,
+                preset,
+                threads,
+            },
+        )
+        .await?)
+}
+
 fn main() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -2023,7 +2138,14 @@ fn main() {
             dataset_hub_register_local,
             dataset_hub_verify_release,
             dataset_hub_export_lock,
-            dataset_hub_provision_demo
+            dataset_hub_provision_demo,
+            seq_analyze_fasta,
+            seq_kmer_frequency,
+            seq_trim_fastq,
+            seq_inspect_reference_index,
+            seq_probe_bwa_mem3,
+            seq_summarize_sam,
+            seq_run_bwa_mem3_align
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {

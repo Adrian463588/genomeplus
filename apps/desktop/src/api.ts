@@ -695,6 +695,202 @@ export const api = {
     invoke<boolean>('dataset_hub_export_lock', { projectId, releaseId }),
   datasetHubProvisionDemo: (projectId: number) =>
     invoke<DatasetReleaseView>('dataset_hub_provision_demo', { projectId }),
+
+  // AG2 — Sequence Engine (BioKIT-parity FASTA/FASTQ/k-mer + bwa-mem3 companion check)
+  seqAnalyzeFasta: (
+    projectId: number,
+    sourceKind: 'reference' | 'project_file',
+    sourceId: number,
+    largeScaffoldThresholdBp: number,
+  ) =>
+    invoke<AssemblyMetrics>('seq_analyze_fasta', {
+      projectId,
+      sourceKind,
+      sourceId,
+      largeScaffoldThresholdBp,
+    }),
+  seqKmerFrequency: (
+    projectId: number,
+    sourceKind: 'reference' | 'project_file' | 'dataset',
+    sourceId: number,
+    k: number,
+    canonical: boolean,
+    topLimit: number,
+  ) =>
+    invoke<KmerSummary>('seq_kmer_frequency', {
+      projectId,
+      sourceKind,
+      sourceId,
+      k,
+      canonical,
+      topLimit,
+    }),
+  seqTrimFastq: (
+    projectId: number,
+    sourceKind: 'dataset' | 'project_file',
+    sourceId: number,
+    minPhred: number,
+    minLength: number,
+    mode: TrimMode,
+  ) =>
+    invoke<TrimFastqResponse>('seq_trim_fastq', {
+      projectId,
+      sourceKind,
+      sourceId,
+      minPhred,
+      minLength,
+      mode,
+    }),
+  seqInspectReferenceIndex: (
+    projectId: number,
+    sourceKind: 'reference' | 'project_file',
+    sourceId: number,
+  ) =>
+    invoke<ReferenceIndexReport>('seq_inspect_reference_index', {
+      projectId,
+      sourceKind,
+      sourceId,
+    }),
+  seqProbeBwaMem3: () => invoke<BwaMem3Capability>('seq_probe_bwa_mem3'),
+  seqSummarizeSam: (projectId: number, sourceKind: 'project_file', sourceId: number) =>
+    invoke<SamAlignmentSummary>('seq_summarize_sam', { projectId, sourceKind, sourceId }),
+  seqRunBwaMem3Align: (
+    projectId: number,
+    referenceKind: 'reference' | 'project_file',
+    referenceId: number,
+    readsKind: 'dataset' | 'project_file',
+    readsId: number,
+    preset: AlignmentPreset,
+    threads: number,
+  ) =>
+    invoke<SamAlignmentSummary>('seq_run_bwa_mem3_align', {
+      projectId,
+      referenceKind,
+      referenceId,
+      readsKind,
+      readsId,
+      preset,
+      threads,
+    }),
+};
+
+export type AssemblyCurvePoint = {
+  rank: number;
+  scaffold_length: number;
+  cumulative_length: number;
+};
+
+export type AssemblyMetrics = {
+  input_name: string;
+  sha256: string;
+  bytes: number;
+  scaffold_count: number;
+  large_scaffold_threshold_bp: number;
+  large_scaffold_count: number;
+  large_scaffold_sum_bp: number;
+  assembly_size: number;
+  longest_scaffold: number;
+  shortest_scaffold: number;
+  mean_scaffold_length: number;
+  n50: number;
+  l50: number;
+  n90: number;
+  l90: number;
+  count_a: number;
+  count_t: number;
+  count_c: number;
+  count_g: number;
+  count_n: number;
+  other_ambiguous_count: number;
+  canonical_bases: number;
+  gc_fraction_canonical: number | null;
+  gc_fraction_total_bases: number | null;
+  a_freq_total: number;
+  t_freq_total: number;
+  c_freq_total: number;
+  g_freq_total: number;
+  gc_formula_note: string;
+  curve: AssemblyCurvePoint[];
+};
+
+export type KmerCount = {
+  kmer: string;
+  count: number;
+};
+
+export type KmerSummary = {
+  k: number;
+  canonical: boolean;
+  total_valid_kmers: number;
+  distinct_kmers: number;
+  truncated_to_limit: number;
+  entries: KmerCount[];
+};
+
+export type TrimMode = 'first_low_quality_base' | 'tail_window';
+
+export type FastqTrimResult = {
+  input_name: string;
+  output_path: string;
+  output_sha256: string;
+  output_bytes: number;
+  min_phred: number;
+  min_length: number;
+  mode: TrimMode;
+  reads_processed: number;
+  reads_kept: number;
+  reads_removed: number;
+  bases_in: number;
+  bases_kept: number;
+  mean_kept_length: number;
+  stdev_kept_length: number;
+};
+
+export type TrimFastqResponse = {
+  report: FastqTrimResult;
+  imported_dataset_id: number | null;
+};
+
+export type BwaMem3Capability = {
+  available: boolean;
+  runtime: string;
+  binary_path: string | null;
+  version: string | null;
+  required_index_suffixes: string[];
+  memory_budget_note: string;
+  prerequisite_note: string;
+};
+
+export type IndexCompanionStatus = {
+  suffix: string;
+  present: boolean;
+  bytes: number;
+};
+
+export type ReferenceIndexReport = {
+  fasta_path: string;
+  fasta_bytes: number;
+  index_ready: boolean;
+  fai_present: boolean;
+  estimated_mem_mb: number;
+  memory_warning: string | null;
+  companions: IndexCompanionStatus[];
+};
+
+export type AlignmentPreset = 'default' | 'compat_bwa_mem2' | 'compat_bwa_mem' | 'fast';
+
+export type SamAlignmentSummary = {
+  total_records: number;
+  primary_mapped: number;
+  unmapped: number;
+  secondary: number;
+  supplementary: number;
+  proper_pair: number;
+  mapq_ge_20: number;
+  mapq_0: number;
+  mean_mapq: number;
+  header_sq_count: number;
+  has_pg_header: boolean;
 };
 
 export type DatasetFileRecord = {

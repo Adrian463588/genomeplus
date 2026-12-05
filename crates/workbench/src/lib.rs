@@ -13,6 +13,7 @@ pub mod qc;
 pub mod quantgen;
 pub mod report;
 pub mod rnaseq;
+pub mod seq_engine;
 pub mod single_cell;
 pub mod store;
 pub mod variants;
@@ -29,8 +30,9 @@ pub use store::{
     sample::Model as Sample, trait_evidence::Model as TraitEvidence,
 };
 pub use workspace::{
-    BrapiImportSummary, BreedingOverview, DatasetReleaseView, GblupRequest, GwasRequest,
-    RegisterDatasetRequest, Run, WorkflowRunView, Workspace, WorkspaceInfo,
+    BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest, DatasetReleaseView, GblupRequest,
+    GwasRequest, RegisterDatasetRequest, Run, TrimFastqResponse, WorkflowRunView, Workspace,
+    WorkspaceInfo,
 };
 
 #[derive(Debug, thiserror::Error)]
