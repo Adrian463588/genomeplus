@@ -299,6 +299,26 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             expect(page.get_by_text("Variation graph topology", exact=True)).to_be_visible(timeout=15_000)
             page.screenshot(path=shots_dir / "pangenome-light-1280x800.png", full_page=True)
 
+            # Precision breeding (real CIMMYT wheat + CQI/WCR coffee + Mrode pedigree + QuantGen GRM + guard)
+            nav_click(page, "Precision breeding")
+            page.get_by_role("button", name="Load real breeding demo", exact=True).click()
+            expect(page.get_by_text("seed", exact=False).or_(page.get_by_text("germplasm accessions", exact=False))).to_be_visible(timeout=25_000)
+            page.get_by_role("button", name="Quantitative genetics", exact=True).click()
+            page.get_by_role("button", name="Compute VanRaden GRM", exact=True).click()
+            expect(page.get_by_text("VanRaden (2008) Method 1 GRM", exact=False)).to_be_visible(timeout=15_000)
+            page.wait_for_timeout(150)
+            page.screenshot(path=portfolio_shots / "precision-breeding.png", full_page=True)
+            # Verify polyploid guard if CIMMYT wheat is present
+            wheat_opt = page.locator("#panel-select option[value='wheat_cimmyt']")
+            if wheat_opt.count() > 0 and not wheat_opt.is_disabled():
+                page.locator("#panel-select").select_option("wheat_cimmyt")
+                page.get_by_role("button", name="Compute VanRaden GRM", exact=True).click()
+                expect(page.get_by_role("alert").filter(has_text="diploid")).to_be_visible(timeout=10_000)
+                page.locator("#panel-select").select_option("fixture_diploid")
+            page.get_by_role("button", name="Livestock pedigree", exact=True).click()
+            page.get_by_role("button", name="Compute A-Matrix & Inbreeding F", exact=True).click()
+            expect(page.get_by_text("Pedigree Numerator Relationship Matrix A", exact=False).first).to_be_visible(timeout=15_000)
+
             # Workflows (GIAB HG002 Benchmark)
             nav_click(page, "Workflows")
             page.get_by_role("button", name="Run GIAB benchmark").click()
@@ -358,12 +378,13 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
         "giab_hg002_benchmark": "PASS",
         "pasilla_rnaseq": "PASS",
         "advanced_genetics": "PASS",
+        "precision_breeding": "PASS",
         "reports_view": "PASS",
         "command_palette_switch": "PASS",
         "assistant_live_ollama": "PASS" if ollama_url else "SKIPPED",
         "ollama_cloud_guard": "PASS",
         "viewport_widths": [320, 375, 768, 854, 1024, 1280, 1440, 1920],
-        "screenshots_captured": 11,
+        "screenshots_captured": 12,
         "page_errors": errors,
     }
     print(json.dumps(summary, indent=2))

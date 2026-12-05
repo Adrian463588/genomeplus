@@ -38,6 +38,23 @@ entity!(chat_message, "chat_messages", project_id: i64, run_id: Option<i64>, rol
         evidence_json: String, model: String, digest: String, status: String, created_at: i64);
 entity!(audit_event, "audit_events", project_id: Option<i64>, event_type: String, occurred_at: i64,
         details_redacted: String);
+entity!(germplasm_accession, "germplasm_accessions", project_id: i64, accession_code: String,
+        name: String, species: String, ploidy: i64, origin: String, breeding_program: String,
+        catalog_source: String, metadata_json: String, created_at: i64);
+entity!(breeding_trial, "breeding_trials", project_id: i64, trial_code: String, name: String,
+        species: String, location: String, season: String, environment_label: String,
+        altitude_m: Option<String>, temp_c: Option<String>, rainfall_mm: Option<String>,
+        soil_type: String, design_type: String, miappe_json: String, created_at: i64);
+entity!(phenotype_observation, "phenotype_observations", project_id: i64, trial_id: Option<i64>,
+        accession_code: String, trial_code: String, environment_label: String, trait_name: String,
+        value: Option<String>, unit: String, replicate: String, observation_type: String,
+        provenance_note: String, created_at: i64);
+entity!(pedigree_edge, "pedigree_edges", project_id: i64, child_code: String, sire_code: String,
+        dam_code: String, species: String, sex: String, notes: String, created_at: i64);
+entity!(trait_evidence, "trait_evidence", project_id: i64, species: String, assembly: String,
+        locus: String, gene_or_qtl: String, trait_name: String, effect_summary: String,
+        method: String, population: String, citation_url: String, limitations: String,
+        created_at: i64);
 
 pub mod knowledge_entry {
     use sea_orm::entity::prelude::*;
@@ -68,7 +85,11 @@ pub struct Migrator;
 #[async_trait::async_trait]
 impl MigratorTrait for Migrator {
     fn migrations() -> Vec<Box<dyn MigrationTrait>> {
-        vec![Box::new(InitialSchema), Box::new(FullWorkbenchSchema)]
+        vec![
+            Box::new(InitialSchema),
+            Box::new(FullWorkbenchSchema),
+            Box::new(BreedingExpansionSchema),
+        ]
     }
 }
 
@@ -252,6 +273,121 @@ impl MigrationTrait for FullWorkbenchSchema {
             "DROP TABLE IF EXISTS project_files",
             "DROP TABLE IF EXISTS \"references\"",
             "DROP TABLE IF EXISTS samples",
+        ] {
+            manager
+                .get_connection()
+                .execute_unprepared(statement)
+                .await?;
+        }
+        Ok(())
+    }
+}
+
+struct BreedingExpansionSchema;
+impl MigrationName for BreedingExpansionSchema {
+    fn name(&self) -> &str {
+        "m20261205_000003_breeding_expansion"
+    }
+}
+
+#[async_trait::async_trait]
+impl MigrationTrait for BreedingExpansionSchema {
+    async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        use sea_orm::TransactionTrait;
+        let db = manager.get_connection().begin().await?;
+        for statement in [
+            "CREATE TABLE IF NOT EXISTS germplasm_accessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                accession_code TEXT NOT NULL,
+                name TEXT NOT NULL,
+                species TEXT NOT NULL,
+                ploidy INTEGER NOT NULL CHECK(ploidy >= 1),
+                origin TEXT NOT NULL DEFAULT '',
+                breeding_program TEXT NOT NULL DEFAULT '',
+                catalog_source TEXT NOT NULL DEFAULT '',
+                metadata_json TEXT NOT NULL DEFAULT '{}',
+                created_at INTEGER NOT NULL,
+                UNIQUE(project_id, accession_code)
+            )",
+            "CREATE INDEX IF NOT EXISTS germplasm_project_id ON germplasm_accessions(project_id)",
+            "CREATE TABLE IF NOT EXISTS breeding_trials (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                trial_code TEXT NOT NULL,
+                name TEXT NOT NULL,
+                species TEXT NOT NULL,
+                location TEXT NOT NULL DEFAULT '',
+                season TEXT NOT NULL DEFAULT '',
+                environment_label TEXT NOT NULL DEFAULT '',
+                altitude_m TEXT,
+                temp_c TEXT,
+                rainfall_mm TEXT,
+                soil_type TEXT NOT NULL DEFAULT '',
+                design_type TEXT NOT NULL DEFAULT '',
+                miappe_json TEXT NOT NULL DEFAULT '{}',
+                created_at INTEGER NOT NULL,
+                UNIQUE(project_id, trial_code)
+            )",
+            "CREATE INDEX IF NOT EXISTS trials_project_id ON breeding_trials(project_id)",
+            "CREATE TABLE IF NOT EXISTS phenotype_observations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                trial_id INTEGER REFERENCES breeding_trials(id) ON DELETE SET NULL,
+                accession_code TEXT NOT NULL,
+                trial_code TEXT NOT NULL DEFAULT '',
+                environment_label TEXT NOT NULL DEFAULT '',
+                trait_name TEXT NOT NULL,
+                value TEXT,
+                unit TEXT NOT NULL DEFAULT '',
+                replicate TEXT NOT NULL DEFAULT '1',
+                observation_type TEXT NOT NULL CHECK(observation_type IN ('observed','inferred','simulated')),
+                provenance_note TEXT NOT NULL DEFAULT '',
+                created_at INTEGER NOT NULL
+            )",
+            "CREATE INDEX IF NOT EXISTS pheno_project_trait ON phenotype_observations(project_id, trait_name)",
+            "CREATE TABLE IF NOT EXISTS pedigree_edges (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                child_code TEXT NOT NULL,
+                sire_code TEXT NOT NULL DEFAULT '',
+                dam_code TEXT NOT NULL DEFAULT '',
+                species TEXT NOT NULL DEFAULT '',
+                sex TEXT NOT NULL DEFAULT 'unknown',
+                notes TEXT NOT NULL DEFAULT '',
+                created_at INTEGER NOT NULL,
+                UNIQUE(project_id, child_code)
+            )",
+            "CREATE INDEX IF NOT EXISTS pedigree_project_id ON pedigree_edges(project_id)",
+            "CREATE TABLE IF NOT EXISTS trait_evidence (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                species TEXT NOT NULL,
+                assembly TEXT NOT NULL DEFAULT '',
+                locus TEXT NOT NULL DEFAULT '',
+                gene_or_qtl TEXT NOT NULL,
+                trait_name TEXT NOT NULL,
+                effect_summary TEXT NOT NULL,
+                method TEXT NOT NULL,
+                population TEXT NOT NULL DEFAULT '',
+                citation_url TEXT NOT NULL DEFAULT '',
+                limitations TEXT NOT NULL DEFAULT '',
+                created_at INTEGER NOT NULL
+            )",
+            "CREATE INDEX IF NOT EXISTS trait_evidence_project_id ON trait_evidence(project_id)",
+        ] {
+            db.execute_unprepared(statement).await?;
+        }
+        db.commit().await
+    }
+
+    async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        for statement in [
+            "DROP TABLE IF EXISTS trait_evidence",
+            "DROP TABLE IF EXISTS pedigree_edges",
+            "DROP TABLE IF EXISTS phenotype_observations",
+            "DROP TABLE IF EXISTS breeding_trials",
+            "DROP TABLE IF EXISTS germplasm_accessions",
         ] {
             manager
                 .get_connection()

@@ -1,12 +1,14 @@
 pub mod annotation;
 pub mod assistant;
 pub mod benchmark;
+pub mod breeding;
 pub mod browser;
 pub mod formats;
 pub mod genetics;
 mod local_file;
 pub mod pangenome;
 pub mod qc;
+pub mod quantgen;
 pub mod report;
 pub mod rnaseq;
 pub mod single_cell;
@@ -17,10 +19,15 @@ mod workspace;
 pub use serde_json;
 pub use store::{
     artifact::Model as Artifact, audit_event::Model as AuditEvent,
-    chat_message::Model as ChatMessage, project::Model as Project,
+    breeding_trial::Model as BreedingTrial, chat_message::Model as ChatMessage,
+    germplasm_accession::Model as GermplasmAccession, pedigree_edge::Model as PedigreeEdge,
+    phenotype_observation::Model as PhenotypeObservation, project::Model as Project,
     project_file::Model as ProjectFile, reference::Model as Reference, sample::Model as Sample,
+    trait_evidence::Model as TraitEvidence,
 };
-pub use workspace::{Run, WorkflowRunView, Workspace, WorkspaceInfo};
+pub use workspace::{
+    BreedingOverview, GblupRequest, GwasRequest, Run, WorkflowRunView, Workspace, WorkspaceInfo,
+};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {

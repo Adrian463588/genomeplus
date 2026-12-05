@@ -1,0 +1,7 @@
+child_code,sire_code,dam_code,species,sex,notes
+1,,,Bos taurus,male,Mrode (2005) founder sire
+2,,,Bos taurus,female,Mrode (2005) founder dam
+3,1,2,Bos taurus,male,Mrode (2005) F1 bull
+4,1,,Bos taurus,female,Mrode (2005) half-sib cow
+5,4,3,Bos taurus,female,Mrode (2005) inbred backcross
+6,5,2,Bos taurus,male,Mrode (2005) progeny

@@ -1,0 +1,95 @@
+{
+  "datasets": [
+    {
+      "id": "D-B05-MRODE",
+      "path": "data/breeding/cattle_pedigree_mrode.csv",
+      "sha256": "e7c9b6b4919fe59996892722ee1571b575a02235dbc75db493c1813199dcf50b",
+      "bytes": 515,
+      "species": "Bos taurus",
+      "ploidy": 2,
+      "source_url": "https://raw.githubusercontent.com/rramadeu/AGHmatrix/a6f563dcbf64/data/ped.mrode.rdata",
+      "license": "Public textbook benchmark (Mrode 2005) via AGHmatrix (GPL-3.0 package)",
+      "rows": 6
+    },
+    {
+      "id": "D-B02-GENO",
+      "path": "data/breeding/cimmyt_wheat_genotypes_120x400.csv",
+      "sha256": "89ea933a925a1b493cd47b4bba7bc0e696440168c3b00553ce16ce77a8fbfc4b",
+      "bytes": 100445,
+      "species": "Triticum aestivum",
+      "ploidy": 6,
+      "source_url": "https://raw.githubusercontent.com/gdlc/BGLR-R/cd9c8c1879b5/data/wheat.RData",
+      "license": "CIMMYT public benchmark via BGLR-R (GPL-3.0 package)",
+      "description": "CIMMYT Wheat 120 lines x 400 DArT markers (diploidized 0/1 scoring)",
+      "rows": 120
+    },
+    {
+      "id": "D-B02-PHENO",
+      "path": "data/breeding/cimmyt_wheat_phenotypes.csv",
+      "sha256": "440a81eae189cab065e04ab944ac0b0dd8d59797eb13296e322d8e150ff12978",
+      "bytes": 39182,
+      "species": "Triticum aestivum",
+      "ploidy": 6,
+      "source_url": "https://raw.githubusercontent.com/gdlc/BGLR-R/cd9c8c1879b5/data/wheat.RData",
+      "license": "CIMMYT public benchmark via BGLR-R (GPL-3.0 package)",
+      "description": "CIMMYT Wheat grain yield across 4 environments (480 observations)",
+      "rows": 480
+    },
+    {
+      "id": "D-B02-GERM",
+      "path": "data/breeding/cimmyt_wheat_germplasm.csv",
+      "sha256": "256441925ccbb749d9e962be7f2b55a37ac4b029db41910355b1191db4f2805c",
+      "bytes": 15893,
+      "species": "Triticum aestivum",
+      "ploidy": 6,
+      "source_url": "https://raw.githubusercontent.com/gdlc/BGLR-R/cd9c8c1879b5/data/wheat.RData",
+      "license": "CIMMYT public benchmark via BGLR-R (GPL-3.0 package)",
+      "description": "CIMMYT Wheat accession metadata (hexaploid 6x species preserved)",
+      "rows": 120
+    },
+    {
+      "id": "D-B04-WCR",
+      "path": "data/breeding/wcr_coffee_catalog.json",
+      "sha256": "909790146bba1300c0b85d713a8311a41c9a47cd330cf82286aee52aa5032c74",
+      "bytes": 45727,
+      "species": "Coffea arabica / Coffea canephora",
+      "source_url": "https://varieties.worldcoffeeresearch.org/",
+      "license": "WCR public cultivar catalog metadata",
+      "rows": 117
+    },
+    {
+      "id": "D-B03-CQI",
+      "path": "data/breeding/coffee_cqi_trials.csv",
+      "sha256": "15edb7a4057d21318639e4607bb803cb55a4948a64d8ad8bf787b1ec6c3be586",
+      "bytes": 144100,
+      "species": "Coffea arabica / Coffea canephora",
+      "source_url": "https://github.com/jldbc/coffee-quality-database",
+      "license": "Public Coffee Quality Institute review records (compiled MIT repo)",
+      "rows": 1338
+    },
+    {
+      "id": "D-B05-EQUUS",
+      "path": "data/breeding/dryad_equus_diploid_genotypes.csv",
+      "sha256": "0e5421ef7b15b2a2a0ab61f3320970132871963b8471765579617b1e7a95181c",
+      "bytes": 21123,
+      "species": "Equus caballus",
+      "ploidy": 2,
+      "source_url": "https://doi.org/10.5061/dryad.b6d0r",
+      "license": "CC0-1.0",
+      "description": "First 36 Study_herd diploid animals x first 250 SNP markers coded 0/1/2/NA",
+      "rows": 36
+    },
+    {
+      "id": "D-B01-RICE",
+      "path": "data/breeding/rice_sanchez_genotypes_220x200.csv",
+      "sha256": "28777a8c68ff65ce75186874441ba90db573d5f57239b12f10c2f5215843469a",
+      "bytes": 91949,
+      "species": "Oryza sativa",
+      "ploidy": 2,
+      "source_url": "https://doi.org/10.5061/dryad.4qrfj6qbs",
+      "license": "CC0-1.0",
+      "description": "220 Oryza sativa accessions x first 200 HapMap SNPs streamed cleanly",
+      "rows": 220
+    }
+  ]
+}

@@ -3,6 +3,9 @@
 /output/
 /GenomePlus_Harness.zip
 /GenomePlus_Harness/docsPRDPrompt/
+/GenomePlus_Harness/docsPRDPrompt.zip
+/GenomePlus_Harness/GenomePlus_Breeding_RFC/
+/GenomePlus_Harness/GenomePlus_Breeding_RFC.zip
 **/node_modules/
 **/dist/
 **/src-tauri/gen/schemas/

@@ -12,6 +12,7 @@ import { Expression } from './expression';
 import { Workflows } from './workflows';
 import { Reports } from './reports';
 import { AdvancedGenetics } from './advanced';
+import { PrecisionBreeding } from './breeding';
 import { Assistant } from './assistant';
 import { Settings } from './settings';
 import './style.css';
@@ -24,6 +25,7 @@ export type Tab =
   | 'variants'
   | 'expression'
   | 'advanced'
+  | 'breeding'
   | 'workflows'
   | 'reports'
   | 'assistant'
@@ -39,6 +41,7 @@ const WORKSPACE_TABS: { id: Tab; label: string }[] = [
   { id: 'variants', label: 'Variants' },
   { id: 'expression', label: 'Gene expression' },
   { id: 'advanced', label: 'Advanced genetics' },
+  { id: 'breeding', label: 'Precision breeding' },
   { id: 'workflows', label: 'Workflows' },
   { id: 'reports', label: 'Reports' },
 ];
@@ -66,6 +69,8 @@ function NavIcon({ tab }: { tab: Tab }) {
       return <svg {...props}><rect x="4" y="4" width="4" height="4" rx="1" /><rect x="10" y="4" width="4" height="4" rx="1" /><rect x="16" y="4" width="4" height="4" rx="1" /><rect x="4" y="10" width="4" height="4" rx="1" /><rect x="10" y="10" width="4" height="4" rx="1" /><rect x="16" y="10" width="4" height="4" rx="1" /></svg>;
     case 'advanced':
       return <svg {...props}><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><line x1="8.3" y1="11" x2="15.7" y2="7" /><line x1="8.3" y1="13" x2="15.7" y2="17" /></svg>;
+    case 'breeding':
+      return <svg {...props}><path d="M12 20V8" /><path d="M12 14c-4 0-6-3-6-6 3 0 6 2 6 6z" /><path d="M12 11c4 0 6-3 6-6-3 0-6 2-6 6z" /></svg>;
     case 'workflows':
       return <svg {...props}><polygon points="6 4 20 12 6 20 6 4" /></svg>;
     case 'reports':
@@ -730,6 +735,7 @@ function ProjectWorkspace({
       {tab === 'variants' && <Variants projectId={projectId} files={files} references={references} />}
       {tab === 'expression' && <Expression projectId={projectId} files={files} onWorkflowDone={load} />}
       {tab === 'advanced' && <AdvancedGenetics projectId={projectId} files={files} onWorkflowDone={load} />}
+      {tab === 'breeding' && <PrecisionBreeding projectId={projectId} projectName={project.name} />}
       {tab === 'workflows' && <Workflows projectId={projectId} files={files} workflowRuns={workflowRuns} onChanged={load} />}
       {tab === 'reports' && <Reports projectId={projectId} projectName={project.name} runs={runs} workflowRuns={workflowRuns} datasets={datasets} />}
       {tab === 'assistant' && <Assistant projectId={projectId} runId={completed} qcRuns={runs} workflowRuns={workflowRuns} />}

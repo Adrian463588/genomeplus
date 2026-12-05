@@ -299,6 +299,96 @@
       "source_url": "https://docs.ollama.com/api",
       "review_status": "reviewed_starter",
       "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-034",
+      "topic": "breeding",
+      "title": "VanRaden Method 1 GRM and ploidy guard",
+      "text": "VanRaden (2008) Method 1 computes the additive genomic relationship matrix G = Z Z^T / sum(2 p_j (1 - p_j)) from centered diploid biallelic dosages (0, 1, 2). Polyploid matrices (ploidy != 2, such as tetraploid coffee or hexaploid wheat) violate diploid 2pq scaling and are explicitly rejected unless a dedicated polyploid model is used.",
+      "source_url": "https://doi.org/10.3168/jds.2007-0980",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-035",
+      "topic": "breeding",
+      "title": "GBLUP cross-validation and leakage control",
+      "text": "Genomic Best Linear Unbiased Prediction (GBLUP) estimates breeding values by solving (G + lambda I)^-1 (y - mu). Grouped K-fold CV holds out entire accessions while Leave-One-Environment-Out (LOEO) holds out complete environments, computing allele frequencies and GRM centering strictly on training folds to prevent data leakage.",
+      "source_url": "https://doi.org/10.3168/jds.2007-0980",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-036",
+      "topic": "breeding",
+      "title": "GWAS population structure and lambda GC",
+      "text": "Single-marker OLS GWAS includes top genotype principal components as covariates to adjust for population stratification. Genomic inflation lambda_GC equals the median test chi-square divided by 0.4549, and multiple testing is reported with Bonferroni and Benjamini-Hochberg FDR q-values.",
+      "source_url": "https://doi.org/10.1038/ng1847",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-037",
+      "topic": "breeding",
+      "title": "Finlay-Wilkinson GxE stability",
+      "text": "Multi-environment trials (MET) evaluate genotype-by-environment interaction (GxE). Finlay-Wilkinson stability regresses each accession's observed trait value on the environmental mean index; a slope b near 1 indicates average stability, b > 1 indicates responsiveness to favorable environments, and b < 1 indicates above-average stability under stress.",
+      "source_url": "https://doi.org/10.1071/AR9630742",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-038",
+      "topic": "breeding",
+      "title": "Henderson tabular pedigree A-matrix and inbreeding",
+      "text": "Henderson (1976) tabular algorithm constructs the pedigree numerator relationship matrix A in topological order where every parent precedes its offspring. Diagonal elements A_ii equal 1 + F_i = 1 + 0.5 * A(sire, dam), measuring Wright inbreeding coefficient F_i relative to unrelated base founders (F=0).",
+      "source_url": "https://doi.org/10.2307/2529339",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-039",
+      "topic": "breeding",
+      "title": "BrAPI v2.1 and MIAPPE trial interoperability",
+      "text": "The Breeding API (BrAPI v2.1) standardizes JSON exchange of germplasm, study, and phenotype observation records, while MIAPPE specifies minimum plant phenotyping metadata including trial location, season, soil, weather, and experimental design so multi-site trials remain reproducible.",
+      "source_url": "https://brapi.org/",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-040",
+      "topic": "breeding",
+      "title": "Coffee allotetraploidy and World Coffee Research trials",
+      "text": "Coffea arabica is an allotetraploid (2n = 4x = 44, ploidy = 4) combining subgenomes from C. canephora and C. eugenioides, whereas Coffea canephora (Robusta) is diploid (ploidy = 2). WCR variety catalogs and CQI sensory evaluations track rust resistance (SH3), drought traits, and altitude-dependent cup quality.",
+      "source_url": "https://varieties.worldcoffeeresearch.org/",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-041",
+      "topic": "breeding",
+      "title": "Bread wheat hexaploidy and CIMMYT trials",
+      "text": "Bread wheat (Triticum aestivum) is allohexaploid (AABBDD, 2n = 6x = 42, ploidy = 6). Multi-environment CIMMYT nursery datasets provide real GxE grain yield variance across environments, but DArT presence/absence scores and hexaploid genomes must not be passed to diploid-only VanRaden GRM kernels.",
+      "source_url": "https://cran.r-project.org/package=BGLR",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-042",
+      "topic": "breeding",
+      "title": "Oryza sativa quantitative genetics and QTLs",
+      "text": "Oryza sativa (rice) is a diploid (ploidy = 2, IRGSP-1.0 reference) crop where major QTLs including sd1 (semi-dwarf GA20ox-2) and Sub1A (submergence tolerance) combine with genome-wide additive polygenic models (GRM/GBLUP) and LD decay mapping for yield and stress resilience.",
+      "source_url": "https://rapdb.dna.affrc.go.jp/",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-043",
+      "topic": "breeding",
+      "title": "Bos taurus genomic selection and inbreeding limits",
+      "text": "In dairy and beef cattle (Bos taurus, ARS-UCD1.3), major loci such as DGAT1 K232A (milk fat) and MSTN (muscularity) complement pedigree A-matrices and GBLUP selection, while Wright F tracking helps breeders cap co-ancestry and recessive disorder risks.",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/11919260/",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
     }
   ]
 }

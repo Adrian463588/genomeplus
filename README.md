@@ -89,6 +89,11 @@ Three specialized sub-modules behind progressive disclosure: Mendelian pedigree 
 
 ![Advanced genetics screen](docs/screenshots/advanced-genetics.png)
 
+### Precision breeding
+Offline computational genomics and precision breeding workbench: MIAPPE/BrAPI v2.1 germplasm and multi-environment trial management, diploid-guarded VanRaden Method 1 GRM heatmap, Jacobi PCA, pairwise LD $r^2$, OLS GWAS with PC covariates, leakage-free Grouped K-Fold / LOEO GBLUP cross-validation, Finlay-Wilkinson G×E stability across CIMMYT wheat and Coffee Quality Institute trials, 117 real World Coffee Research varieties, curated Rice/Wheat/Coffee/Cattle QTL evidence, and Henderson tabular pedigree $A$-matrix + Wright inbreeding $F$.
+
+![Precision breeding screen](docs/screenshots/precision-breeding.png)
+
 ### Workflows
 Run deterministic GIAB HG002 regional concordance benchmarks (`98,273` confident bases: SNV `F1 = 1.0000`, Indel `F1 = 0.9268`), monitor persisted job states, cancel running jobs, and inspect parameters and logs behind disclosure.
 
@@ -113,7 +118,7 @@ Light/Dark/System theme selector, Ollama local-only instructions, workspace SQLi
 
 ## Entity relationship diagram
 
-Derived directly from the SeaORM migrations (`m20261205_000001_workspace` and `m20261205_000002_full_workbench`) in [crates/workbench/src/store.rs](crates/workbench/src/store.rs):
+Derived directly from the SeaORM migrations (`m20261205_000001_workspace`, `m20261205_000002_full_workbench`, and `m20261205_000003_breeding_expansion`) in [crates/workbench/src/store.rs](crates/workbench/src/store.rs):
 
 ```mermaid
 erDiagram
@@ -124,6 +129,12 @@ erDiagram
     projects ||--o{ workflow_runs : executes
     projects ||--o{ chat_messages : logs
     projects ||--o{ audit_events : records
+    projects ||--o{ germplasm_accessions : catalogs
+    projects ||--o{ breeding_trials : runs
+    projects ||--o{ phenotype_observations : records
+    projects ||--o{ pedigree_edges : tracks
+    projects ||--o{ trait_evidence : annotates
+    breeding_trials ||--o{ phenotype_observations : measures
     artifacts ||--o{ runs : inputs
     samples ||--o{ project_files : associates
     references ||--o{ project_files : validates
@@ -231,6 +242,49 @@ erDiagram
         text source_checked_on
         text content_hash
     }
+    germplasm_accessions {
+        int id PK
+        int project_id FK
+        text accession_code
+        text name
+        text species
+        int ploidy
+        text origin
+        text breeding_program
+    }
+    breeding_trials {
+        int id PK
+        int project_id FK
+        text trial_code
+        text species
+        text environment_label
+        text design_type
+    }
+    phenotype_observations {
+        int id PK
+        int project_id FK
+        int trial_id FK
+        text accession_code
+        text trait_name
+        text value
+        text observation_type
+    }
+    pedigree_edges {
+        int id PK
+        int project_id FK
+        text child_code
+        text sire_code
+        text dam_code
+        text species
+    }
+    trait_evidence {
+        int id PK
+        int project_id FK
+        text species
+        text gene_or_qtl
+        text trait_name
+        text citation_url
+    }
 ```
 
 > `knowledge_entries` is additionally indexed into a SQLite virtual full-text table `knowledge_fts(id, topic, title, text)` for fast bilingual term retrieval.
@@ -266,6 +320,7 @@ flowchart TD
     Overview --> Variants[Variants: Filter VCF + REF check + ClinVar GRCh38 join]
     Overview --> Expr[Gene expression: Validate design + Run PyDESeq2]
     Overview --> Adv[Advanced genetics: Pedigree / HWE / Single-cell / Pangenome GFA]
+    Overview --> Breeding[Precision breeding: Germplasm / GRM / GBLUP / Coffee / Pedigree A]
     Overview --> Workflows[Workflows: GIAB benchmark + Job queue]
     Workflows --> Reports
 
@@ -320,8 +375,9 @@ npm --prefix apps/desktop run tauri -- build -- --offline --locked
 | GIAB Concordance Benchmark | HG002 `calls.vcf.gz` vs `truth.vcf.gz` in `region.confident.bed` | `98,273` confident bases; SNV `182/0/0` (`F1 = 1.0000`), Indel `38/1/5` (`F1 = 0.9268`) | Reproducible deterministic benchmark ([workflows_5_7.rs](crates/workbench/tests/workflows_5_7.rs)) |
 | RNA-seq Differential Expression | Bioconductor `pasilla` (7 samples, `~ layout + condition`) | `14,599` input genes -> `9,921` prefiltered -> `8,382` padj -> `1,113` `< 0.05` (`PyDESeq2 0.5.4`) | R DESeq2 optional (not installed locally) |
 | Advanced Genetics (Sprint 8) | Specified pedigree/HWE/SC/GFA fixtures (`fixtures/sprint08/`) | Exact Mendelian ratios, exact Wigginton HWE p, `Silhouette 0.952`, GFA bubble junctions | Cross-checked via [verify_sprint08.py](scripts/verify_sprint08.py) |
-| Held-out Bilingual AI Eval (40 cases EN/ID) | `KB-001`..`KB-033` + `galaxy-qc.json` (`OLLAMA_NO_CLOUD=1`) | `gemma4:e2b`: **39/40 (97.5%)**, **100% valid citations**, p50 `736.5 ms`; `qwen2.5-coder:3b`: **38/40 (95.0%)**, **100% valid citations** | [ai-eval.json](docs/evidence/sprint-10/ai-eval.json) |
-| Native WebView2 Desktop Smoke | Packaged `GenomePlus.exe` across Sprints 0–10 | All 11 menus, `Ctrl+K`, lollipop inspector, DPI 150%, `320–1920 px`, `page_errors: []` | [native-smoke.json](docs/evidence/sprint-10/native-smoke.json) |
+| Precision Breeding Kernels (`quantgen.rs`) | Mrode cattle pedigree, Dryad Equus (`36x250`), Rice (`220x200`), CIMMYT Wheat (`ploidy=6`), diploid GWAS & LOEO GBLUP | Henderson $A$ delta `0.0`; GRM max delta `<= 2.13e-14`; PCA cosine `>= 0.9999999999999998`; GWAS delta `5.33e-15`; GBLUP LOEO `r=0.8068` (`5.00e-16` RMSE delta); explicit `ploidy!=2` guard | Cross-checked via [verify_breeding.py](scripts/verify_breeding.py) ([python-crosscheck.json](docs/evidence/breeding/python-crosscheck.json)) |
+| Held-out Bilingual AI Eval (50 cases EN/ID) | `KB-001`..`KB-043` + `galaxy-qc.json` (`OLLAMA_NO_CLOUD=1`) | `gemma4:e2b`: **49/50 (98.0%)**, **100% valid citations**, p50 `840.5 ms`; `qwen2.5-coder:3b`: **48/50 (96.0%)**, **100% valid citations** | [ai-eval-50.json](docs/evidence/breeding/ai-eval-50.json) |
+| Native WebView2 Desktop Smoke | Packaged `GenomePlus.exe` across Sprints 0–10 + Precision breeding | All 12 menus, `Ctrl+K`, polyploid guard, Henderson $A$, DPI 150%, `320–1920 px`, `page_errors: []` | [native-smoke.json](docs/evidence/breeding/native-smoke.json) |
 
 ### Reference & provenance links
 

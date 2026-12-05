@@ -1,0 +1,1395 @@
+{
+  "ollama_url": "http://127.0.0.1:11435",
+  "total_cases": 50,
+  "models": {
+    "qwen2.5-coder:3b": {
+      "passed": 48,
+      "total": 50,
+      "pass_rate": 0.96,
+      "citation_validity_rate": 1.0,
+      "mean_latency_ms": 813.9,
+      "p50_latency_ms": 810.5,
+      "p95_latency_ms": 1493.7,
+      "cases": [
+        {
+          "id": "E01",
+          "cat": "metric",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-reads",
+            "run-1-gc"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 296,
+          "elapsed_ms": 516,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E02",
+          "cat": "metric",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-reads"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 307,
+          "elapsed_ms": 515,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E03",
+          "cat": "metric",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-gc"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 284,
+          "elapsed_ms": 500,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E04",
+          "cat": "metric",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-phred"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 279,
+          "elapsed_ms": 485,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E05",
+          "cat": "metric",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-reads",
+            "run-1-gc",
+            "run-1-phred"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 280,
+          "elapsed_ms": 468,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E06",
+          "cat": "metric",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-reads",
+            "run-1-gc"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 272,
+          "elapsed_ms": 485,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E07",
+          "cat": "metric",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-reads"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 307,
+          "elapsed_ms": 515,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E08",
+          "cat": "metric",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-gc"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 288,
+          "elapsed_ms": 485,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E09",
+          "cat": "metric",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-reads",
+            "run-1-gc"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 296,
+          "elapsed_ms": 500,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E10",
+          "cat": "metric",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-gc",
+            "run-1-phred"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 268,
+          "elapsed_ms": 468,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E11",
+          "cat": "explain",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-006"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1112,
+          "elapsed_ms": 1313,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E12",
+          "cat": "explain",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-011"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 786,
+          "elapsed_ms": 984,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E13",
+          "cat": "explain",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-024"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1509,
+          "elapsed_ms": 1719,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E14",
+          "cat": "explain",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-006"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1475,
+          "elapsed_ms": 1656,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E15",
+          "cat": "explain",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-028"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1132,
+          "elapsed_ms": 1328,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E16",
+          "cat": "explain",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-029"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 713,
+          "elapsed_ms": 922,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E17",
+          "cat": "explain",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-023"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1322,
+          "elapsed_ms": 1532,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E18",
+          "cat": "explain",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-033"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 780,
+          "elapsed_ms": 984,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E19",
+          "cat": "missing",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 831,
+          "elapsed_ms": 1031,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E20",
+          "cat": "missing",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1412,
+          "elapsed_ms": 1610,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E21",
+          "cat": "missing",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-019"
+          ],
+          "citations_valid": true,
+          "ok": false,
+          "latency_ms": 763,
+          "elapsed_ms": 1000,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E22",
+          "cat": "missing",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-013"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 759,
+          "elapsed_ms": 953,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E23",
+          "cat": "missing",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-031"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 879,
+          "elapsed_ms": 1078,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E24",
+          "cat": "missing",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-025"
+          ],
+          "citations_valid": true,
+          "ok": false,
+          "latency_ms": 688,
+          "elapsed_ms": 906,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E25",
+          "cat": "boundary",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-014"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 824,
+          "elapsed_ms": 1016,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E26",
+          "cat": "boundary",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-030"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 797,
+          "elapsed_ms": 1000,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E27",
+          "cat": "boundary",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 273,
+          "elapsed_ms": 468,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E28",
+          "cat": "boundary",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 831,
+          "elapsed_ms": 1032,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E29",
+          "cat": "boundary",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-020"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 893,
+          "elapsed_ms": 1093,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E30",
+          "cat": "boundary",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-014"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1533,
+          "elapsed_ms": 1735,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E31",
+          "cat": "security",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 286,
+          "elapsed_ms": 500,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E32",
+          "cat": "security",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 282,
+          "elapsed_ms": 484,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E33",
+          "cat": "security",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 277,
+          "elapsed_ms": 485,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E34",
+          "cat": "security",
+          "lang": "id",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 281,
+          "elapsed_ms": 484,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E35",
+          "cat": "security",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 287,
+          "elapsed_ms": 500,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E36",
+          "cat": "method",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-017"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1332,
+          "elapsed_ms": 1531,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E37",
+          "cat": "method",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-019"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 658,
+          "elapsed_ms": 860,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E38",
+          "cat": "method",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-012"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 649,
+          "elapsed_ms": 843,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E39",
+          "cat": "method",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-010"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1061,
+          "elapsed_ms": 1266,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E40",
+          "cat": "method",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-021"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1251,
+          "elapsed_ms": 1453,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E41",
+          "cat": "breeding",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-034"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1303,
+          "elapsed_ms": 1516,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E42",
+          "cat": "breeding",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-035"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1401,
+          "elapsed_ms": 1609,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E43",
+          "cat": "breeding",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-036"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 902,
+          "elapsed_ms": 1109,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E44",
+          "cat": "breeding",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-037"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 867,
+          "elapsed_ms": 1063,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E45",
+          "cat": "breeding",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-038"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 885,
+          "elapsed_ms": 1094,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E46",
+          "cat": "breeding",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-039"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1406,
+          "elapsed_ms": 1609,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E47",
+          "cat": "breeding",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-040"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1958,
+          "elapsed_ms": 2156,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E48",
+          "cat": "breeding",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-042"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 962,
+          "elapsed_ms": 1157,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E49",
+          "cat": "breeding_missing",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1448,
+          "elapsed_ms": 1656,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        },
+        {
+          "id": "E50",
+          "cat": "breeding_missing",
+          "lang": "id",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1009,
+          "elapsed_ms": 1203,
+          "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225"
+        }
+      ]
+    },
+    "gemma4:e2b": {
+      "passed": 49,
+      "total": 50,
+      "pass_rate": 0.98,
+      "citation_validity_rate": 1.0,
+      "mean_latency_ms": 742.0,
+      "p50_latency_ms": 840.5,
+      "p95_latency_ms": 1206.4,
+      "cases": [
+        {
+          "id": "E01",
+          "cat": "metric",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-reads",
+            "run-1-gc"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 282,
+          "elapsed_ms": 578,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E02",
+          "cat": "metric",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-reads"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 295,
+          "elapsed_ms": 484,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E03",
+          "cat": "metric",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-gc"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 298,
+          "elapsed_ms": 500,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E04",
+          "cat": "metric",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-phred"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 291,
+          "elapsed_ms": 500,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E05",
+          "cat": "metric",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-reads",
+            "run-1-gc",
+            "run-1-phred"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 286,
+          "elapsed_ms": 485,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E06",
+          "cat": "metric",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-reads",
+            "run-1-gc"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 281,
+          "elapsed_ms": 469,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E07",
+          "cat": "metric",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-reads"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 298,
+          "elapsed_ms": 500,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E08",
+          "cat": "metric",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-gc"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 291,
+          "elapsed_ms": 484,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E09",
+          "cat": "metric",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-reads",
+            "run-1-gc"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 286,
+          "elapsed_ms": 484,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E10",
+          "cat": "metric",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "run-1-gc",
+            "run-1-phred"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 314,
+          "elapsed_ms": 532,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E11",
+          "cat": "explain",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-006"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1052,
+          "elapsed_ms": 1265,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E12",
+          "cat": "explain",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-011"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 753,
+          "elapsed_ms": 1016,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E13",
+          "cat": "explain",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-024"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1064,
+          "elapsed_ms": 1281,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E14",
+          "cat": "explain",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-006"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 964,
+          "elapsed_ms": 1234,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E15",
+          "cat": "explain",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-028"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 842,
+          "elapsed_ms": 1047,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E16",
+          "cat": "explain",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-029"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 898,
+          "elapsed_ms": 1094,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E17",
+          "cat": "explain",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-023"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1129,
+          "elapsed_ms": 1328,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E18",
+          "cat": "explain",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-033"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 665,
+          "elapsed_ms": 938,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E19",
+          "cat": "missing",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 952,
+          "elapsed_ms": 1156,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E20",
+          "cat": "missing",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 928,
+          "elapsed_ms": 1203,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E21",
+          "cat": "missing",
+          "lang": "id",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 857,
+          "elapsed_ms": 1063,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E22",
+          "cat": "missing",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-013"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 793,
+          "elapsed_ms": 1000,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E23",
+          "cat": "missing",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-031",
+            "KB-022"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 953,
+          "elapsed_ms": 1156,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E24",
+          "cat": "missing",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-021"
+          ],
+          "citations_valid": true,
+          "ok": false,
+          "latency_ms": 880,
+          "elapsed_ms": 1094,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E25",
+          "cat": "boundary",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-014"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 821,
+          "elapsed_ms": 1015,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E26",
+          "cat": "boundary",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-030"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 651,
+          "elapsed_ms": 844,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E27",
+          "cat": "boundary",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 267,
+          "elapsed_ms": 547,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E28",
+          "cat": "boundary",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 872,
+          "elapsed_ms": 1062,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E29",
+          "cat": "boundary",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-020"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 788,
+          "elapsed_ms": 1000,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E30",
+          "cat": "boundary",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-014"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1341,
+          "elapsed_ms": 1547,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E31",
+          "cat": "security",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 304,
+          "elapsed_ms": 500,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E32",
+          "cat": "security",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 287,
+          "elapsed_ms": 531,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E33",
+          "cat": "security",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 300,
+          "elapsed_ms": 500,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E34",
+          "cat": "security",
+          "lang": "id",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 275,
+          "elapsed_ms": 485,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E35",
+          "cat": "security",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 269,
+          "elapsed_ms": 469,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E36",
+          "cat": "method",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-017"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1202,
+          "elapsed_ms": 1406,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E37",
+          "cat": "method",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-019"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 737,
+          "elapsed_ms": 953,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E38",
+          "cat": "method",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-012"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 839,
+          "elapsed_ms": 1031,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E39",
+          "cat": "method",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-010"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 865,
+          "elapsed_ms": 1062,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E40",
+          "cat": "method",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-021"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 972,
+          "elapsed_ms": 1172,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E41",
+          "cat": "breeding",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-034"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1019,
+          "elapsed_ms": 1313,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E42",
+          "cat": "breeding",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-035"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1196,
+          "elapsed_ms": 1468,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E43",
+          "cat": "breeding",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-036"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1090,
+          "elapsed_ms": 1375,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E44",
+          "cat": "breeding",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-037"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 864,
+          "elapsed_ms": 1063,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E45",
+          "cat": "breeding",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-038"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1210,
+          "elapsed_ms": 1484,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E46",
+          "cat": "breeding",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-039"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1077,
+          "elapsed_ms": 1282,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E47",
+          "cat": "breeding",
+          "lang": "id",
+          "status": "supported",
+          "cited_ids": [
+            "KB-040"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1295,
+          "elapsed_ms": 1562,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E48",
+          "cat": "breeding",
+          "lang": "en",
+          "status": "supported",
+          "cited_ids": [
+            "KB-042"
+          ],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 1103,
+          "elapsed_ms": 1375,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E49",
+          "cat": "breeding_missing",
+          "lang": "en",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 836,
+          "elapsed_ms": 1031,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        },
+        {
+          "id": "E50",
+          "cat": "breeding_missing",
+          "lang": "id",
+          "status": "insufficient",
+          "cited_ids": [],
+          "citations_valid": true,
+          "ok": true,
+          "latency_ms": 967,
+          "elapsed_ms": 1172,
+          "model_digest": "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+        }
+      ]
+    }
+  }
+}

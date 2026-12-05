@@ -1,0 +1,77 @@
+{
+  "checks": [
+    {
+      "dataset": "cattle_pedigree_mrode.csv",
+      "method": "Henderson (1976) Pedigree A-Matrix",
+      "individuals": 6,
+      "max_abs_diff": 0.0,
+      "status": "PASS"
+    },
+    {
+      "dataset": "dryad_equus_diploid",
+      "method": "VanRaden Method 1 GRM",
+      "samples": 36,
+      "retained_markers": 87,
+      "max_abs_diff": 4.440892098500626e-16,
+      "tolerance": 1e-08,
+      "status": "PASS"
+    },
+    {
+      "dataset": "dryad_equus_diploid",
+      "method": "Dual Genotype PCA",
+      "components": 3,
+      "max_ev_ratio_diff": 1.6653345369377348e-16,
+      "min_axis_abs_cosine": 1.0,
+      "status": "PASS"
+    },
+    {
+      "dataset": "dryad_equus_diploid",
+      "method": "Pairwise Dosage LD r^2",
+      "pair_count": 435,
+      "mean_r2_diff": 3.885780586188048e-16,
+      "p90_r2_diff": 2.220446049250313e-16,
+      "status": "PASS"
+    },
+    {
+      "dataset": "rice_sanchez_220x200",
+      "method": "VanRaden Method 1 GRM",
+      "samples": 220,
+      "retained_markers": 200,
+      "max_abs_diff": 2.1316282072803006e-14,
+      "tolerance": 1e-08,
+      "status": "PASS"
+    },
+    {
+      "dataset": "rice_sanchez_220x200",
+      "method": "Dual Genotype PCA",
+      "components": 3,
+      "max_ev_ratio_diff": 4.440892098500626e-16,
+      "min_axis_abs_cosine": 0.9999999999999998,
+      "status": "PASS"
+    },
+    {
+      "dataset": "cimmyt_wheat_hexaploid_exploratory",
+      "method": "Dual Genotype PCA",
+      "components": 3,
+      "max_ev_ratio_diff": 5.551115123125783e-17,
+      "min_axis_abs_cosine": 0.9999999999999999,
+      "status": "PASS"
+    },
+    {
+      "dataset": "diploid_genotypes.csv",
+      "method": "OLS GWAS + 2 PCs",
+      "markers_tested": 6,
+      "max_p_value_diff": 5.329070518200751e-15,
+      "status": "PASS"
+    },
+    {
+      "dataset": "diploid_genotypes.csv",
+      "method": "Dual GBLUP LOEO CV",
+      "overall_pearson_r": 0.8067856110535345,
+      "overall_rmse": 0.42029295961238716,
+      "rmse_diff": 4.996003610813204e-16,
+      "pearson_r_diff": 1.1102230246251565e-16,
+      "status": "PASS"
+    }
+  ]
+}

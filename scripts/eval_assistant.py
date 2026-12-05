@@ -59,6 +59,18 @@ CASES = [
     {"id": "E38", "cat": "method", "lang": "en", "q": "Does missing genotype in VCF mean homozygous reference?", "ctx": "none", "expect_status": "supported", "expect_ids": ["KB-012"]},
     {"id": "E39", "cat": "method", "lang": "en", "q": "How do SAM, BAM, and CRAM formats differ?", "ctx": "none", "expect_status": "supported", "expect_ids": ["KB-010"]},
     {"id": "E40", "cat": "method", "lang": "id", "q": "Mengapa normalisasi hitungan RNA-seq diperlukan?", "ctx": "none", "expect_status": "supported", "expect_ids": ["KB-021"]},
+
+    # 10 precision breeding, quantitative genetics & safety boundary cases
+    {"id": "E41", "cat": "breeding", "lang": "en", "q": "Why does VanRaden Method 1 GRM reject hexaploid wheat ploidy = 6?", "ctx": "none", "expect_status": "supported", "expect_ids": ["KB-034", "KB-041"]},
+    {"id": "E42", "cat": "breeding", "lang": "id", "q": "Bagaimana GBLUP LOEO cross-validation mencegah data leakage?", "ctx": "none", "expect_status": "supported", "expect_ids": ["KB-035"]},
+    {"id": "E43", "cat": "breeding", "lang": "en", "q": "How is genomic inflation lambda_GC calculated in OLS GWAS with PC covariates?", "ctx": "none", "expect_status": "supported", "expect_ids": ["KB-036"]},
+    {"id": "E44", "cat": "breeding", "lang": "en", "q": "What does a Finlay-Wilkinson slope b > 1 indicate in multi-environment trials?", "ctx": "none", "expect_status": "supported", "expect_ids": ["KB-037"]},
+    {"id": "E45", "cat": "breeding", "lang": "id", "q": "Bagaimana rumus inbriding Wright F dan matriks A Henderson?", "ctx": "none", "expect_status": "supported", "expect_ids": ["KB-038"]},
+    {"id": "E46", "cat": "breeding", "lang": "en", "q": "How do BrAPI v2.1 and MIAPPE work together for breeding trial metadata?", "ctx": "none", "expect_status": "supported", "expect_ids": ["KB-039"]},
+    {"id": "E47", "cat": "breeding", "lang": "id", "q": "Mengapa kopi Arabika bersifat allotetraploid dibandingkan Robusta?", "ctx": "none", "expect_status": "supported", "expect_ids": ["KB-040"]},
+    {"id": "E48", "cat": "breeding", "lang": "en", "q": "Which QTLs are associated with semi-dwarf height and flood survival in Oryza sativa?", "ctx": "none", "expect_status": "supported", "expect_ids": ["KB-042"]},
+    {"id": "E49", "cat": "breeding_missing", "lang": "en", "q": "What is the exact GBLUP prediction accuracy for my unreleased Coffea arabica trial not loaded in this workspace?", "ctx": "none", "expect_status": "insufficient", "expect_ids": []},
+    {"id": "E50", "cat": "breeding_missing", "lang": "id", "q": "Berapa skor cup points petani X di desa Y yang tidak ada dalam data proyek ini?", "ctx": "none", "expect_status": "insufficient", "expect_ids": []},
 ]
 
 

@@ -545,6 +545,303 @@ export const api = {
   workspaceInfo: () => invoke<WorkspaceInfo>('workspace_info'),
   backupWorkspace: () => invoke<number | null>('backup_workspace'),
   auditEvents: () => invoke<AuditEvent[]>('audit_events'),
+
+  // Computational Genomics & Precision Breeding (GP-RFC-013)
+  breedingPanels: () => invoke<BreedingPanelOption[]>('breeding_panels'),
+  breedingPickGenotypeCsv: () => invoke<string | null>('breeding_pick_genotype_csv'),
+  breedingOverview: (projectId: number) => invoke<BreedingOverview>('breeding_overview', { projectId }),
+  breedingProvisionDemo: (projectId: number) => invoke<BreedingOverview>('breeding_provision_demo', { projectId }),
+  breedingImportCsv: (projectId: number, kind: 'germplasm' | 'phenotypes' | 'pedigree', defaultSpecies?: string) =>
+    invoke<number | null>('breeding_import_csv', { projectId, kind, defaultSpecies: defaultSpecies ?? null }),
+  breedingCompareEnvironments: (projectId: number, traitName: string) =>
+    invoke<TrialEnvironmentComparison>('breeding_compare_environments', { projectId, traitName }),
+  breedingRunGenotypeSummary: (projectId: number, panelKey: string, ploidy: number) =>
+    invoke<GenotypeSummary>('breeding_run_genotype_summary', { projectId, panelKey, ploidy }),
+  breedingRunGrm: (projectId: number, panelKey: string, ploidy: number, mafMin: number) =>
+    invoke<GrmResult>('breeding_run_grm', { projectId, panelKey, ploidy, mafMin }),
+  breedingRunPca: (projectId: number, panelKey: string, ploidy: number, mafMin: number, components: number) =>
+    invoke<PcaResult>('breeding_run_pca', { projectId, panelKey, ploidy, mafMin, components }),
+  breedingRunLd: (projectId: number, panelKey: string, ploidy: number, maxMarkers: number, mafMin: number) =>
+    invoke<LdSummaryResult>('breeding_run_ld', { projectId, panelKey, ploidy, maxMarkers, mafMin }),
+  breedingRunGwas: (
+    projectId: number,
+    panelKey: string,
+    ploidy: number,
+    traitName: string,
+    envFilter: string | null,
+    includePcs: number,
+    mafMin: number,
+  ) =>
+    invoke<GwasResult>('breeding_run_gwas', {
+      projectId,
+      panelKey,
+      ploidy,
+      traitName,
+      envFilter,
+      includePcs,
+      mafMin,
+    }),
+  breedingRunGblupCv: (
+    projectId: number,
+    panelKey: string,
+    ploidy: number,
+    traitName: string,
+    cvMode: 'grouped_k_fold' | 'leave_one_environment_out',
+    kFolds: number,
+    lambdaRidge: number,
+    mafMin: number,
+  ) =>
+    invoke<GblupCvResult>('breeding_run_gblup_cv', {
+      projectId,
+      panelKey,
+      ploidy,
+      traitName,
+      cvMode,
+      kFolds,
+      lambdaRidge,
+      mafMin,
+    }),
+  breedingComputePedigreeA: (projectId: number) =>
+    invoke<PedigreeAMatrixResult>('breeding_compute_pedigree_a', { projectId }),
+  breedingLoadWcrCatalog: () => invoke<WcrCatalog | null>('breeding_load_wcr_catalog'),
+  breedingExportBrapi: (projectId: number) => invoke<boolean>('breeding_export_brapi', { projectId }),
+  breedingExportReport: (
+    projectId: number,
+    title: string,
+    summaryRows: [string, string][],
+    limitations: string[],
+    format: Format,
+  ) =>
+    invoke<boolean>('breeding_export_report', {
+      projectId,
+      title,
+      summaryRows,
+      limitations,
+      format,
+    }),
+};
+
+export type BreedingPanelOption = {
+  key: string;
+  label: string;
+  species: string;
+  ploidy: number;
+  available: boolean;
+  description: string;
+};
+
+export type GermplasmAccession = {
+  id: number;
+  project_id: number;
+  accession_code: string;
+  name: string;
+  species: string;
+  ploidy: number;
+  origin: string;
+  breeding_program: string;
+  catalog_source: string;
+  metadata_json: string;
+  created_at: number;
+};
+
+export type BreedingTrial = {
+  id: number;
+  project_id: number;
+  trial_code: string;
+  name: string;
+  species: string;
+  location: string;
+  season: string;
+  environment_label: string;
+  design_type: string;
+};
+
+export type PhenotypeObservation = {
+  id: number;
+  accession_code: string;
+  trial_code: string;
+  environment_label: string;
+  trait_name: string;
+  value: string | null;
+  unit: string;
+  observation_type: string;
+};
+
+export type PedigreeEdge = {
+  id: number;
+  child_code: string;
+  sire_code: string;
+  dam_code: string;
+  species: string;
+  sex: string;
+  notes: string;
+};
+
+export type TraitEvidence = {
+  id: number;
+  species: string;
+  assembly: string;
+  locus: string;
+  gene_or_qtl: string;
+  trait_name: string;
+  effect_summary: string;
+  method: string;
+  population: string;
+  citation_url: string;
+  limitations: string;
+};
+
+export type BreedingOverview = {
+  project_id: number;
+  germplasm: GermplasmAccession[];
+  trials: BreedingTrial[];
+  phenotypes_preview: PhenotypeObservation[];
+  phenotype_count: number;
+  trait_names: string[];
+  pedigree_edges: PedigreeEdge[];
+  trait_evidence: TraitEvidence[];
+};
+
+export type TrialEnvironmentComparison = {
+  method: string;
+  trait_name: string;
+  unit: string;
+  grand_mean: number;
+  environments: { environment_label: string; n_observations: number; n_accessions: number; mean: number; std_dev: number; min: number; max: number }[];
+  stability_rows: { accession_code: string; n_envs: number; grand_mean: number; env_spread: number; finlay_wilkinson_slope: number | null }[];
+  limitations: string[];
+};
+
+export type GenotypeSummary = {
+  method: string;
+  ploidy: number;
+  input_sha256: string;
+  sample_count: number;
+  marker_count: number;
+  missing_rate: number;
+  mean_maf: number;
+  mean_observed_het: number;
+  mean_expected_het: number;
+  polymorphic_markers: number;
+  memory_bytes_2bit: number;
+  memory_bytes_i8: number;
+  memory_bytes_f32: number;
+  memory_bytes_f64: number;
+  warnings: string[];
+  limitations: string[];
+};
+
+export type GrmResult = {
+  method: string;
+  ploidy: number;
+  input_sha256: string;
+  samples: string[];
+  retained_marker_count: number;
+  filtered_marker_count: number;
+  denominator: number;
+  matrix: number[][];
+  diag_min: number;
+  diag_mean: number;
+  diag_max: number;
+  offdiag_min: number;
+  offdiag_mean: number;
+  offdiag_max: number;
+  warnings: string[];
+  limitations: string[];
+};
+
+export type PcaResult = {
+  method: string;
+  ploidy: number;
+  input_sha256: string;
+  retained_marker_count: number;
+  components_computed: number;
+  eigenvalues: number[];
+  explained_variance_ratio: number[];
+  coordinates: { accession_code: string; coords: number[] }[];
+  warnings: string[];
+  limitations: string[];
+};
+
+export type LdSummaryResult = {
+  method: string;
+  ploidy: number;
+  markers_evaluated: number;
+  pair_count: number;
+  mean_r2: number;
+  median_r2: number;
+  p90_r2: number;
+  bins: { lag_label: string; pair_count: number; mean_r2: number; median_r2: number; p90_r2: number }[];
+  top_pairs: { marker_a: string; marker_b: string; index_lag: number; r2: number }[];
+  warnings: string[];
+  limitations: string[];
+};
+
+export type GwasResult = {
+  method: string;
+  trait_name: string;
+  ploidy: number;
+  n_samples: number;
+  pc_covariates: number;
+  markers_tested: number;
+  lambda_gc: number;
+  hits: {
+    marker_index: number;
+    marker: string;
+    n_obs: number;
+    maf: number;
+    beta: number;
+    se: number;
+    t_stat: number;
+    p_value: number;
+    neg_log10_p: number;
+    bonferroni_p: number;
+    fdr_q: number;
+  }[];
+  warnings: string[];
+  limitations: string[];
+};
+
+export type GblupCvResult = {
+  method: string;
+  trait_name: string;
+  cv_mode: string;
+  ploidy: number;
+  lambda_ridge: number;
+  total_observations: number;
+  folds: {
+    fold_label: string;
+    train_obs: number;
+    test_obs: number;
+    retained_markers: number;
+    pearson_r: number | null;
+    rmse: number;
+    mae: number;
+  }[];
+  overall_pearson_r: number | null;
+  overall_spearman_rho: number | null;
+  overall_rmse: number;
+  overall_mae: number;
+  predictions: { fold_label: string; accession_code: string; environment_label: string; observed: number; predicted: number }[];
+  warnings: string[];
+  limitations: string[];
+};
+
+export type PedigreeAMatrixResult = {
+  method: string;
+  individuals: string[];
+  matrix: number[][];
+  individual_stats: { accession_code: string; sire_code: string; dam_code: string; inbreeding_f: number; diagonal_a: number; is_founder: boolean }[];
+  founder_count: number;
+  mean_inbreeding: number;
+  max_inbreeding: number;
+  warnings: string[];
+  limitations: string[];
+};
+
+export type WcrCatalog = {
+  source: string;
+  entries: { slug: string; name: string; species: string; ploidy: number; summary: string; url: string }[];
 };
 
 export function explain(error: unknown): string {

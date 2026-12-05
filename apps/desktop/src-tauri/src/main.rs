@@ -1,14 +1,19 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use genomeplus_workbench::{
-    Artifact, AuditEvent, ChatMessage, Error, Project, ProjectFile, Reference, Run, Sample,
-    WorkflowRunView, Workspace, WorkspaceInfo,
+    Artifact, AuditEvent, BreedingOverview, ChatMessage, Error, GblupRequest, GwasRequest, Project,
+    ProjectFile, Reference, Run, Sample, WorkflowRunView, Workspace, WorkspaceInfo,
     annotation::{self, ClinVarAnnotationResult},
     assistant::{Answer, AssistantContext, ContextMetric, Model, Ollama},
     benchmark::{self, ExternalToolStatus, GiabBenchmarkResult},
+    breeding::{self, TrialEnvironmentComparison, WcrCatalog},
     browser::{self, TrackRegionResult},
     genetics::{self, PedigreeSimulation, PopulationAnalysisResult},
     pangenome::{self, PangenomeGraphResult},
+    quantgen::{
+        CvMode, GblupCvResult, GenotypeSummary, GrmResult, GwasResult, LdSummaryResult, PcaResult,
+        PedigreeAMatrixResult,
+    },
     report::{self, Format, Report},
     rnaseq::{self, RnaDesignValidation, RnaSeqResult},
     serde_json,
@@ -1317,6 +1322,352 @@ async fn assistant_clear_history(workspace: State<'_, Workspace>, project_id: i6
     Ok(workspace.clear_chat_history(project_id).await?)
 }
 
+#[derive(Serialize)]
+struct BreedingPanelOption {
+    key: String,
+    label: String,
+    species: String,
+    ploidy: i64,
+    available: bool,
+    description: String,
+}
+
+fn resolve_breeding_panel_path(asset_root: &Path, key: &str) -> Result<PathBuf, Error> {
+    let rel = match key {
+        "equus_diploid" => "data/breeding/dryad_equus_diploid_genotypes.csv",
+        "rice_sanchez" => "data/breeding/rice_sanchez_genotypes_220x200.csv",
+        "wheat_cimmyt" => "data/breeding/cimmyt_wheat_genotypes_120x400.csv",
+        "fixture_diploid" => "fixtures/breeding/diploid_genotypes.csv",
+        _ => {
+            let candidate = PathBuf::from(key);
+            if candidate.is_absolute()
+                && candidate.is_file()
+                && candidate.extension().and_then(|e| e.to_str()) == Some("csv")
+            {
+                return Ok(candidate);
+            }
+            return Err(Error::Invalid(
+                "Unknown or inaccessible genotype panel key.",
+            ));
+        }
+    };
+    let path = asset_root.join(rel);
+    if !path.is_file() {
+        return Err(Error::Invalid(
+            "Requested bundled genotype panel is missing on disk.",
+        ));
+    }
+    Ok(path)
+}
+
+#[tauri::command]
+async fn breeding_panels(paths: State<'_, AppPaths>) -> Reply<Vec<BreedingPanelOption>> {
+    let defs = [
+        (
+            "fixture_diploid",
+            "Diploid Reference Panel (12 x 6 + Phenotypes)",
+            "Diploid Reference",
+            2,
+            "fixtures/breeding/diploid_genotypes.csv",
+            "Checked-in multi-environment diploid benchmark for VanRaden GRM, GWAS & GBLUP LOEO.",
+        ),
+        (
+            "equus_diploid",
+            "Dryad Equus Diploid SNPs (36 x 250)",
+            "Equus caballus",
+            2,
+            "data/breeding/dryad_equus_diploid_genotypes.csv",
+            "Real CC0 diploid SNP dosages (Dryad doi:10.5061/dryad.b6d0r / Zenodo 4951007).",
+        ),
+        (
+            "rice_sanchez",
+            "Oryza sativa Rice Panel (220 x 200)",
+            "Oryza sativa",
+            2,
+            "data/breeding/rice_sanchez_genotypes_220x200.csv",
+            "Real CC0 diploid rice accessions (Zenodo 5842795 / Dryad 10.5061/dryad.4qrfj6qbs).",
+        ),
+        (
+            "wheat_cimmyt",
+            "CIMMYT Hexaploid Wheat (120 x 400)",
+            "Triticum aestivum",
+            6,
+            "data/breeding/cimmyt_wheat_genotypes_120x400.csv",
+            "Real hexaploid DArT panel (ploidy=6; blocks diploid-only VanRaden GRM by guard).",
+        ),
+    ];
+    Ok(defs
+        .into_iter()
+        .map(|(k, lbl, sp, pl, rel, desc)| BreedingPanelOption {
+            key: k.to_owned(),
+            label: lbl.to_owned(),
+            species: sp.to_owned(),
+            ploidy: pl,
+            available: paths.asset_root.join(rel).is_file(),
+            description: desc.to_owned(),
+        })
+        .collect())
+}
+
+#[tauri::command]
+async fn breeding_pick_genotype_csv(app: tauri::AppHandle) -> Reply<Option<String>> {
+    let picked = pick_file(&app, "Choose dosage genotype CSV", "csv").await?;
+    Ok(picked.map(|p| p.to_string_lossy().into_owned()))
+}
+
+#[tauri::command]
+async fn breeding_overview(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<BreedingOverview> {
+    Ok(workspace.breeding_overview(project_id).await?)
+}
+
+#[tauri::command]
+async fn breeding_provision_demo(
+    workspace: State<'_, Workspace>,
+    paths: State<'_, AppPaths>,
+    project_id: i64,
+) -> Reply<BreedingOverview> {
+    Ok(workspace
+        .provision_breeding_demo(project_id, &paths.asset_root)
+        .await?)
+}
+
+#[tauri::command]
+async fn breeding_import_csv(
+    app: tauri::AppHandle,
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    kind: String,
+    default_species: Option<String>,
+) -> Reply<Option<usize>> {
+    let label = match kind.as_str() {
+        "germplasm" => "Choose germplasm accessions CSV",
+        "phenotypes" => "Choose phenotype trial observations CSV",
+        "pedigree" => "Choose pedigree edges CSV",
+        _ => return Err(Error::Invalid("Unsupported breeding CSV kind.").into()),
+    };
+    let Some(path) = pick_file(&app, label, "csv").await? else {
+        return Ok(None);
+    };
+    let count = match kind.as_str() {
+        "germplasm" => workspace.import_germplasm_csv(project_id, &path).await?,
+        "phenotypes" => {
+            let sp = default_species.as_deref().unwrap_or("Mixed Species");
+            workspace
+                .import_phenotypes_csv(project_id, &path, sp)
+                .await?
+        }
+        "pedigree" => workspace.import_pedigree_csv(project_id, &path).await?,
+        _ => unreachable!(),
+    };
+    Ok(Some(count))
+}
+
+#[tauri::command]
+async fn breeding_compare_environments(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    trait_name: String,
+) -> Reply<TrialEnvironmentComparison> {
+    Ok(workspace
+        .compare_breeding_environments(project_id, &trait_name)
+        .await?)
+}
+
+#[tauri::command]
+async fn breeding_run_genotype_summary(
+    workspace: State<'_, Workspace>,
+    paths: State<'_, AppPaths>,
+    project_id: i64,
+    panel_key: String,
+    ploidy: i64,
+) -> Reply<GenotypeSummary> {
+    let path = resolve_breeding_panel_path(&paths.asset_root, &panel_key)?;
+    Ok(workspace
+        .run_genotype_summary(project_id, &path, ploidy)
+        .await?)
+}
+
+#[tauri::command]
+async fn breeding_run_grm(
+    workspace: State<'_, Workspace>,
+    paths: State<'_, AppPaths>,
+    project_id: i64,
+    panel_key: String,
+    ploidy: i64,
+    maf_min: f64,
+) -> Reply<GrmResult> {
+    let path = resolve_breeding_panel_path(&paths.asset_root, &panel_key)?;
+    Ok(workspace
+        .run_breeding_grm(project_id, &path, ploidy, maf_min)
+        .await?)
+}
+
+#[tauri::command]
+async fn breeding_run_pca(
+    workspace: State<'_, Workspace>,
+    paths: State<'_, AppPaths>,
+    project_id: i64,
+    panel_key: String,
+    ploidy: i64,
+    maf_min: f64,
+    components: usize,
+) -> Reply<PcaResult> {
+    let path = resolve_breeding_panel_path(&paths.asset_root, &panel_key)?;
+    Ok(workspace
+        .run_breeding_pca(project_id, &path, ploidy, maf_min, components)
+        .await?)
+}
+
+#[tauri::command]
+async fn breeding_run_ld(
+    workspace: State<'_, Workspace>,
+    paths: State<'_, AppPaths>,
+    project_id: i64,
+    panel_key: String,
+    ploidy: i64,
+    max_markers: usize,
+    maf_min: f64,
+) -> Reply<LdSummaryResult> {
+    let path = resolve_breeding_panel_path(&paths.asset_root, &panel_key)?;
+    Ok(workspace
+        .run_breeding_ld(project_id, &path, ploidy, max_markers, maf_min)
+        .await?)
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+async fn breeding_run_gwas(
+    workspace: State<'_, Workspace>,
+    paths: State<'_, AppPaths>,
+    project_id: i64,
+    panel_key: String,
+    ploidy: i64,
+    trait_name: String,
+    env_filter: Option<String>,
+    include_pcs: usize,
+    maf_min: f64,
+) -> Reply<GwasResult> {
+    let path = resolve_breeding_panel_path(&paths.asset_root, &panel_key)?;
+    Ok(workspace
+        .run_breeding_gwas(
+            project_id,
+            GwasRequest {
+                path,
+                ploidy,
+                trait_name,
+                env_filter,
+                include_pcs,
+                maf_min,
+            },
+        )
+        .await?)
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+async fn breeding_run_gblup_cv(
+    workspace: State<'_, Workspace>,
+    paths: State<'_, AppPaths>,
+    project_id: i64,
+    panel_key: String,
+    ploidy: i64,
+    trait_name: String,
+    cv_mode: CvMode,
+    k_folds: usize,
+    lambda_ridge: f64,
+    maf_min: f64,
+) -> Reply<GblupCvResult> {
+    let path = resolve_breeding_panel_path(&paths.asset_root, &panel_key)?;
+    Ok(workspace
+        .run_breeding_gblup(
+            project_id,
+            GblupRequest {
+                path,
+                ploidy,
+                trait_name,
+                cv_mode,
+                k_folds,
+                lambda_ridge,
+                maf_min,
+            },
+        )
+        .await?)
+}
+
+#[tauri::command]
+async fn breeding_compute_pedigree_a(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<PedigreeAMatrixResult> {
+    Ok(workspace.compute_project_pedigree_a(project_id).await?)
+}
+
+#[tauri::command]
+async fn breeding_load_wcr_catalog(paths: State<'_, AppPaths>) -> Reply<Option<WcrCatalog>> {
+    let wcr_path = paths
+        .asset_root
+        .join("data/breeding/wcr_coffee_catalog.json");
+    if !wcr_path.is_file() {
+        return Ok(None);
+    }
+    let cat = tauri::async_runtime::spawn_blocking(move || breeding::load_wcr_catalog(&wcr_path))
+        .await
+        .map_err(|_| Error::Invalid("WCR catalog reader stopped."))??;
+    Ok(Some(cat))
+}
+
+#[tauri::command]
+async fn breeding_export_brapi(
+    app: tauri::AppHandle,
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<bool> {
+    let body = workspace.export_project_brapi(project_id).await?;
+    save_text_via_dialog(
+        &app,
+        format!("genomeplus-breeding-project-{project_id}.brapi.json"),
+        "BrAPI v2.1 JSON",
+        "json",
+        body,
+    )
+    .await
+}
+
+#[tauri::command]
+async fn breeding_export_report(
+    app: tauri::AppHandle,
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    title: String,
+    summary_rows: Vec<(String, String)>,
+    limitations: Vec<String>,
+    format: Format,
+) -> Reply<bool> {
+    let project = workspace.project(project_id).await?;
+    let refs: Vec<(&str, String)> = summary_rows
+        .iter()
+        .map(|(k, v)| (k.as_str(), v.clone()))
+        .collect();
+    let body =
+        breeding::render_breeding_report(&project.name, &title, &refs, &limitations, format)?;
+    let (ext, filter_name) = match format {
+        Format::Html => ("html", "HTML Breeding Report"),
+        Format::Json => ("json", "JSON Breeding Report"),
+        Format::Csv => ("csv", "CSV Breeding Report"),
+    };
+    save_text_via_dialog(
+        &app,
+        format!("genomeplus-breeding-report-{project_id}.{ext}"),
+        filter_name,
+        ext,
+        body,
+    )
+    .await
+}
+
 fn main() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -1376,7 +1727,23 @@ fn main() {
             simulate_pedigree,
             run_population_stats,
             run_single_cell,
-            inspect_pangenome_gfa
+            inspect_pangenome_gfa,
+            breeding_panels,
+            breeding_pick_genotype_csv,
+            breeding_overview,
+            breeding_provision_demo,
+            breeding_import_csv,
+            breeding_compare_environments,
+            breeding_run_genotype_summary,
+            breeding_run_grm,
+            breeding_run_pca,
+            breeding_run_ld,
+            breeding_run_gwas,
+            breeding_run_gblup_cv,
+            breeding_compute_pedigree_a,
+            breeding_load_wcr_catalog,
+            breeding_export_brapi,
+            breeding_export_report
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {

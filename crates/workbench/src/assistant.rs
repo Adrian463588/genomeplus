@@ -637,6 +637,35 @@ fn expand_bilingual_tokens(text: &str) -> HashSet<String> {
         ("rag", &["retrieval", "fts5", "json"][..]),
         ("padj", &["adjusted", "missing", "multiple"][..]),
         ("na", &["adjusted", "missing"][..]),
+        ("pemuliaan", &["breeding", "gblup", "grm"][..]),
+        (
+            "kekerabatan",
+            &["relationship", "grm", "pedigree", "matrix"][..],
+        ),
+        (
+            "inbriding",
+            &["inbreeding", "wright", "henderson", "pedigree"][..],
+        ),
+        ("kopi", &["coffea", "arabica", "canephora", "coffee"][..]),
+        ("padi", &["oryza", "sativa", "rice", "sd1", "sub1a"][..]),
+        (
+            "gandum",
+            &["triticum", "aestivum", "wheat", "hexaploid"][..],
+        ),
+        ("sapi", &["bos", "taurus", "cattle", "dgat1"][..]),
+        ("seleksi", &["selection", "genomic", "gblup"][..]),
+        (
+            "poliploid",
+            &["polyploid", "tetraploid", "hexaploid", "ploidy"][..],
+        ),
+        (
+            "ploidy",
+            &["ploidy", "diploid", "polyploid", "vanraden"][..],
+        ),
+        ("vanraden", &["vanraden", "grm", "diploid", "ploidy"][..]),
+        ("gblup", &["gblup", "ridge", "loeo", "leakage"][..]),
+        ("henderson", &["henderson", "pedigree", "inbreeding"][..]),
+        ("brapi", &["brapi", "miappe", "interoperability"][..]),
     ];
 
     let snapshot: Vec<String> = set.iter().cloned().collect();
@@ -917,7 +946,7 @@ mod tests {
     #[test]
     fn retrieves_bilingual_entries_across_full_catalog() {
         let catalog = parse_and_validate_catalog().unwrap();
-        assert_eq!(catalog.entries.len(), 33);
+        assert_eq!(catalog.entries.len(), 43);
         let ctx = AssistantContext::default();
         let coord = retrieve_from_context("Convert VCF POS 10 to BED", &ctx).unwrap();
         assert!(coord.iter().any(|e| e.id == "KB-011"));
@@ -933,6 +962,13 @@ mod tests {
             retrieve_from_context("Is loading JSON into SQLite FTS5 model fine-tuning?", &ctx)
                 .unwrap();
         assert!(fts.iter().any(|e| e.id == "KB-033"));
+        let grm = retrieve_from_context("Why does VanRaden GRM reject hexaploid ploidy = 6?", &ctx)
+            .unwrap();
+        assert!(grm.iter().any(|e| e.id == "KB-034" || e.id == "KB-041"));
+        let ped_id =
+            retrieve_from_context("Bagaimana rumus inbriding Wright F dan Henderson?", &ctx)
+                .unwrap();
+        assert!(ped_id.iter().any(|e| e.id == "KB-038"));
         let disallowed = retrieve_from_context("Is this patient sick?", &ctx).unwrap();
         assert!(disallowed.is_empty());
     }

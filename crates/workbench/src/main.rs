@@ -1,6 +1,6 @@
 use genomeplus_workbench::{
     assistant::{AssistantContext, Ollama},
-    qc,
+    breeding, qc, quantgen,
     report::{Input, Report},
     serde_json, variants,
 };
@@ -73,8 +73,104 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("{}", serde_json::to_string(&answer)?);
             Ok(())
         }
+        (Some("breeding-check"), Some(subcmd)) => {
+            let sub = subcmd.to_string_lossy();
+            let next_str = |iter: &mut std::iter::Skip<std::env::ArgsOs>, msg: &str| {
+                iter.next()
+                    .and_then(|v| v.into_string().ok())
+                    .ok_or_else(|| msg.to_owned())
+            };
+            match sub.as_ref() {
+                "grm" => {
+                    let gpath = PathBuf::from(next_str(&mut args, "Missing genotype CSV")?);
+                    let ploidy: i64 = next_str(&mut args, "Missing ploidy")?.parse()?;
+                    let maf: f64 = next_str(&mut args, "Missing maf_min")?.parse()?;
+                    let mat = quantgen::load_dosage_csv(&gpath, ploidy)?;
+                    let res = quantgen::compute_vanraden_grm(&mat, maf)?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                "pca" => {
+                    let gpath = PathBuf::from(next_str(&mut args, "Missing genotype CSV")?);
+                    let ploidy: i64 = next_str(&mut args, "Missing ploidy")?.parse()?;
+                    let maf: f64 = next_str(&mut args, "Missing maf_min")?.parse()?;
+                    let comps: usize = next_str(&mut args, "Missing components")?.parse()?;
+                    let mat = quantgen::load_dosage_csv(&gpath, ploidy)?;
+                    let res = quantgen::compute_population_pca(&mat, maf, comps)?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                "ld" => {
+                    let gpath = PathBuf::from(next_str(&mut args, "Missing genotype CSV")?);
+                    let ploidy: i64 = next_str(&mut args, "Missing ploidy")?.parse()?;
+                    let max_m: usize = next_str(&mut args, "Missing max_markers")?.parse()?;
+                    let maf: f64 = next_str(&mut args, "Missing maf_min")?.parse()?;
+                    let mat = quantgen::load_dosage_csv(&gpath, ploidy)?;
+                    let res = quantgen::compute_ld_r2(&mat, max_m, maf)?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                "gwas" => {
+                    let gpath = PathBuf::from(next_str(&mut args, "Missing genotype CSV")?);
+                    let ploidy: i64 = next_str(&mut args, "Missing ploidy")?.parse()?;
+                    let ppath = PathBuf::from(next_str(&mut args, "Missing phenotype CSV")?);
+                    let trait_name = next_str(&mut args, "Missing trait")?;
+                    let pcs: usize = next_str(&mut args, "Missing include_pcs")?.parse()?;
+                    let maf: f64 = next_str(&mut args, "Missing maf_min")?.parse()?;
+                    let mat = quantgen::load_dosage_csv(&gpath, ploidy)?;
+                    let (phenos, _) = breeding::parse_phenotype_csv(&ppath)?;
+                    let res = quantgen::run_gwas_ols(&mat, &phenos, &trait_name, None, pcs, maf)?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                "gblup" => {
+                    let gpath = PathBuf::from(next_str(&mut args, "Missing genotype CSV")?);
+                    let ploidy: i64 = next_str(&mut args, "Missing ploidy")?.parse()?;
+                    let ppath = PathBuf::from(next_str(&mut args, "Missing phenotype CSV")?);
+                    let trait_name = next_str(&mut args, "Missing trait")?;
+                    let mode_str = next_str(&mut args, "Missing mode (kfold|loeo)")?;
+                    let k: usize = next_str(&mut args, "Missing k_folds")?.parse()?;
+                    let lambda: f64 = next_str(&mut args, "Missing lambda")?.parse()?;
+                    let maf: f64 = next_str(&mut args, "Missing maf_min")?.parse()?;
+                    let mode = match mode_str.as_str() {
+                        "loeo" => quantgen::CvMode::LeaveOneEnvironmentOut,
+                        "kfold" => quantgen::CvMode::GroupedKFold,
+                        _ => return Err("Mode must be kfold or loeo".into()),
+                    };
+                    let mat = quantgen::load_dosage_csv(&gpath, ploidy)?;
+                    let (phenos, _) = breeding::parse_phenotype_csv(&ppath)?;
+                    let res = quantgen::evaluate_gblup_cv(
+                        &mat,
+                        &phenos,
+                        &trait_name,
+                        mode,
+                        k,
+                        lambda,
+                        maf,
+                    )?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                "pedigree" => {
+                    let ppath = PathBuf::from(next_str(&mut args, "Missing pedigree CSV")?);
+                    let (edges, _) = breeding::parse_pedigree_csv(&ppath)?;
+                    let res = quantgen::compute_pedigree_a_matrix(&edges)?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                "env-stability" => {
+                    let ppath = PathBuf::from(next_str(&mut args, "Missing phenotype CSV")?);
+                    let trait_name = next_str(&mut args, "Missing trait")?;
+                    let (phenos, _) = breeding::parse_phenotype_csv(&ppath)?;
+                    let res = breeding::compare_trial_environments(&phenos, &trait_name)?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                _ => Err("Unknown breeding-check subcommand".into()),
+            }
+        }
         _ => Err(
-            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json]"
+            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <subcommand> ..."
                 .into(),
         ),
     }
