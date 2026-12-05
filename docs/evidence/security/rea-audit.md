@@ -1,23 +1,24 @@
-# REA Security & Binary Hardening Audit — GenomePlus.exe
+# REA Security, Binary Hardening & Database Audit — GenomePlus.exe
 
-Audited using the authorized local `rea` MCP toolchain (`inspect_binary_hardening`, `audit_release_exposure`, `inspect_pe_imports`).
+Audited against `output/release-0.1.0/GenomePlus.exe` (`24,518,656` bytes) using the local `rea` MCP toolchain (`inspect_binary_hardening`, `audit_release_exposure`, `inspect_pe_imports`, `inspect_sqlite_database`).
 
-## Before vs. After Hardening
+## Binary Hardening & Exposure Verification
 
-| Check / Property | Baseline (`5aeab529...`, 21,112,832 B) | Hardened Release (`98ca1dfb...`, 21,216,768 B) | Remediation Applied |
-|---|---|---|---|
-| `dynamic_base` (ASLR) | `enabled` (`0x40`) | `enabled` (`0x40`) | Maintained |
-| `high_entropy_va` (64-bit ASLR) | `enabled` (`0x20`) | `enabled` (`0x20`) | Maintained |
-| `nx_compat` (DEP/NX) | `enabled` (`0x100`) | `enabled` (`0x100`) | Maintained |
-| `guard_cf` (Control Flow Guard `0x4000`) | `disabled` | **`enabled`** (`DllCharacteristics 0x4000`) | Built with `RUSTFLAGS="-C control-flow-guard -C link-arg=/DEBUG:NONE"` |
-| `cfg_instrumented` (`IMAGE_GUARD_CF_INSTRUMENTED`) | `enabled` | `enabled` | Verified |
-| `native.pdb_path` (CodeView PDB exposure) | `exposed` (`genomeplus.pdb`, low) | **`not_observed`** | `debug = false` in `Cargo.toml` + `/DEBUG:NONE` |
-| `native.debug_companions` in `output/release-0.1.0/` | `not_observed` | **`not_observed`** (0 companions) | Only `.exe`, NSIS setup, SBOM, checksums staged |
-| `authenticode_present` | `disabled` | `disabled` | Unsigned portfolio release; SHA-256 documented |
+| Check / Property | Baseline (`5aeab529...`, 21,112,832 B) | Latest Hardened Release (`763907c1...`, 24,518,656 B) | Control / Remediation |
+| --- | --- | --- | --- |
+| `dynamic_base` (ASLR) | `enabled` (`0x40`) | `enabled` (`0x40`) | MSVC default ASLR |
+| `high_entropy_va` (64-bit ASLR) | `enabled` (`0x20`) | `enabled` (`0x20`) | 64-bit PE header |
+| `nx_compat` (DEP/NX) | `enabled` (`0x100`) | `enabled` (`0x100`) | MSVC DEP |
+| `guard_cf` (Control Flow Guard `0x4000`) | `disabled` | **`enabled`** (`0x4000`) | `RUSTFLAGS="-C control-flow-guard -C link-arg=/DEBUG:NONE"` |
+| `cfg_instrumented` (`IMAGE_GUARD_CF_INSTRUMENTED`) | `enabled` | `enabled` | Verified in PE GuardFlags |
+| `native.pdb_path` | `exposed` (`genomeplus.pdb`) | **`not_observed`** | `[profile.release] debug = false`, `strip = true`, `/DEBUG:NONE` |
+| `native.debug_companions` in `output/release-0.1.0/` | `not_observed` | **`not_observed`** (`0` companions) | Only `.exe`, NSIS setup, CycloneDX SBOM, checksums staged |
+| `authenticode_present` | `disabled` | `disabled` | Unsigned local release; SHA-256 published in `SHA256SUMS.txt` |
 
-## Summary of Hardened Artifact (`output/release-0.1.0/GenomePlus.exe`)
+## Additional Static & Runtime Artifact Checks
 
-- **SHA-256**: `98ca1dfbfe8725750b14271f9a81370de1a034e0978b4f9f6f9d854382ac8800`
-- **Release Exposure Summary (`audit_release_exposure`)**: `exposed: 0`, `not_observed: 3` (`packaging.extractable_payload`, `native.debug_companions`, `native.pdb_path`), `no_exposure_observed_in_assessed_checks: true`.
-- **PE Import Table (`inspect_pe_imports`)**: 30 standard Windows system & UCRT DLL descriptors (`kernel32.dll`, `ole32.dll`, `shlwapi.dll`, `comctl32.dll`, `combase.dll`, `shell32.dll`, `bcryptprimitives.dll`, `advapi32.dll`, `ntdll.dll`, `user32.dll`, `gdi32.dll`, `dwmapi.dll`, `imm32.dll`, `msimg32.dll`, `oleaut32.dll`, `ws2_32.dll`, API sets), 0 delay-load imports; `imphash` (pefile md5): `869b1fe8210e2998d40c015c02feab3d`.
-- **Frontend Bundle (`apps/desktop/dist/`)**: Verified production Vite build contains `index.html`, single CSS chunk, and single JS chunk with zero `.map` source-map artifacts.
+- **SHA-256 (`GenomePlus.exe`)**: `763907c1e16d9bc34b1c48351247819017965bdae4d4d557c2e309c567a9736f`
+- **Release Exposure (`audit_release_exposure`)**: `exposed: 0`, `not_observed: 3` (`packaging.extractable_payload`, `native.debug_companions`, `native.pdb_path`), `no_exposure_observed_in_assessed_checks: true`.
+- **PE Import Table (`inspect_pe_imports`)**: 30 standard DLL import descriptors (`0` delay-load imports); `imphash` (pefile md5): `1d82975e4ffd0ff1f88da54379151848`.
+- **SQLite Database (`inspect_sqlite_database`)**: Verified live `workspace.sqlite` schema inventory (`18` domain tables across `000001`–`000004` + `knowledge_fts` virtual FTS5 + `seaql_migrations`, `26` tables and `25` indexes total).
+- **Frontend Production Bundle (`apps/desktop/dist/`)**: `index.html`, `index-C7S1FXio.css`, `index-rrYPSYGe.js`, and lazy `breeding-BasQBxhr.js` chunk (`11.19 kB` gzip) with zero `.map` source-map artifacts.
