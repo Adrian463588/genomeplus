@@ -554,8 +554,62 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 _ => Err("Unknown sci-ai-check subcommand".into()),
             }
         }
+        (Some("dag-check"), Some(subcmd)) => {
+            let sub = subcmd.to_string_lossy();
+            let next_str = |iter: &mut std::iter::Skip<std::env::ArgsOs>, msg: &str| {
+                iter.next()
+                    .and_then(|v| v.into_string().ok())
+                    .ok_or_else(|| msg.to_owned())
+            };
+            match sub.as_ref() {
+                "validate" => {
+                    let jpath = std::fs::canonicalize(PathBuf::from(next_str(
+                        &mut args,
+                        "Missing DAG spec JSON path",
+                    )?))?;
+                    let txt = std::fs::read_to_string(&jpath)?;
+                    let spec: genomeplus_workbench::dag_workflow::DagSpec =
+                        serde_json::from_str(&txt)?;
+                    let rep = genomeplus_workbench::dag_workflow::validate_dag(&spec)?;
+                    println!("{}", serde_json::to_string(&rep)?);
+                    Ok(())
+                }
+                "run-demo" => {
+                    let spec = genomeplus_workbench::dag_workflow::DagSpec {
+                        dag_run_id: "demo-ag9".into(),
+                        title: "Demo Genomics DAG".into(),
+                        nodes: vec![
+                            genomeplus_workbench::dag_workflow::DagNodeSpec {
+                                id: "qc".into(),
+                                kind: "fastq_qc".into(),
+                                depends_on: vec![],
+                                params: std::collections::BTreeMap::from([(
+                                    "min_q".into(),
+                                    "20".into(),
+                                )]),
+                                simulate_cancel: false,
+                            },
+                            genomeplus_workbench::dag_workflow::DagNodeSpec {
+                                id: "multiqc".into(),
+                                kind: "aggregate_report".into(),
+                                depends_on: vec!["qc".into()],
+                                params: std::collections::BTreeMap::new(),
+                                simulate_cancel: false,
+                            },
+                        ],
+                    };
+                    let res = genomeplus_workbench::dag_workflow::execute_dag_with_checkpoints(
+                        &spec,
+                        &std::collections::HashMap::new(),
+                    )?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                _ => Err("Unknown dag-check subcommand".into()),
+            }
+        }
         _ => Err(
-            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...> | cohort-check <...> | sc-check <...> | comparative-check <...> | evo-check <...> | sci-ai-check <...>"
+            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...> | cohort-check <...> | sc-check <...> | comparative-check <...> | evo-check <...> | sci-ai-check <...> | dag-check <...>"
                 .into(),
         ),
     }

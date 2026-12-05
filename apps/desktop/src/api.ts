@@ -941,6 +941,74 @@ export const api = {
       allowNetworkEgress,
       targetHost,
     }),
+
+  // AG9 — Typed DAG Workflow Studio & MultiQC (`R09 OwnGenome` clean-room + schema 000009)
+  dagValidateSpec: (spec: DagSpec) =>
+    invoke<DagValidationReport>('dag_validate_spec', { spec }),
+  dagExecuteOrResume: (projectId: number, spec: DagSpec) =>
+    invoke<DagExecutionResult>('dag_execute_or_resume', { projectId, spec }),
+  dagListCheckpoints: (projectId: number) =>
+    invoke<WorkflowCheckpoint[]>('dag_list_checkpoints', { projectId }),
+  dagExportMultiqcReport: (projectId: number, format: 'html' | 'json' | 'csv') =>
+    invoke<MultiQcReportPayload>('dag_export_multiqc_report', { projectId, format }),
+};
+
+export type DagNodeSpec = {
+  id: string;
+  kind: string;
+  depends_on: string[];
+  params: Record<string, string>;
+  simulate_cancel: boolean;
+};
+
+export type DagSpec = {
+  dag_run_id: string;
+  title: string;
+  nodes: DagNodeSpec[];
+};
+
+export type DagValidationReport = {
+  valid: boolean;
+  node_count: number;
+  topological_order: string[];
+};
+
+export type DagNodeExecution = {
+  node_id: string;
+  kind: string;
+  status: string;
+  reused_from_checkpoint: boolean;
+  input_digest: string;
+  output_digest: string;
+  output_json: string;
+};
+
+export type DagExecutionResult = {
+  dag_run_id: string;
+  title: string;
+  topological_order: string[];
+  completed_count: number;
+  reused_count: number;
+  cancelled_count: number;
+  executions: DagNodeExecution[];
+};
+
+export type WorkflowCheckpoint = {
+  id: number;
+  project_id: number;
+  dag_run_id: string;
+  node_id: string;
+  status: string;
+  input_digest: string;
+  output_json: string;
+  output_digest: string;
+  created_at: number;
+};
+
+export type MultiQcReportPayload = {
+  format: string;
+  node_count: number;
+  content: string;
 };
 
 export type RegulatoryAttribution = {

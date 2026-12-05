@@ -5,6 +5,7 @@ pub mod breeding;
 pub mod browser;
 pub mod cohort_query;
 pub mod comparative;
+pub mod dag_workflow;
 pub mod dataset_hub;
 pub mod deepvariant;
 pub mod formats;
@@ -38,12 +39,13 @@ pub use store::{
     pedigree_edge::Model as PedigreeEdge, phenotype_observation::Model as PhenotypeObservation,
     project::Model as Project, project_file::Model as ProjectFile, reference::Model as Reference,
     sample::Model as Sample, trait_evidence::Model as TraitEvidence,
+    workflow_checkpoint::Model as WorkflowCheckpoint,
 };
 pub use workspace::{
     BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest, CachedMcpQueryResponse,
     DatasetReleaseView, DeepVariantPreflightRequest, GblupRequest, GwasRequest,
-    NetworkExportPayload, OrthologGroupView, RegisterDatasetRequest, Run, TrimFastqResponse,
-    WorkflowRunView, Workspace, WorkspaceInfo,
+    MultiQcReportPayload, NetworkExportPayload, OrthologGroupView, RegisterDatasetRequest, Run,
+    TrimFastqResponse, WorkflowRunView, Workspace, WorkspaceInfo,
 };
 
 #[derive(Debug, thiserror::Error)]

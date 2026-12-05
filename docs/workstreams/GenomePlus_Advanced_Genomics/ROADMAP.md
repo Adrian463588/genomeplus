@@ -12,7 +12,7 @@ Proposed identifiers, not actual repository sprint status. Reconcile with Git an
 | AG6 | Comparative genomics | AG2 | Orthology import, gene search result explorer, ortholog reference adapter | Published examples, paralog ambiguity, source sequence hashes | **PASSED (2026-12-05)** |
 | AG7 | Evolution and networks | AG6 | Newick/phyloXML tree explorer, interactive graph with evidence-linked edges | Roundtrip topology, branch lengths, node identity, keyboard navigation | **PASSED (2026-12-05)** |
 | AG8 | Scientific AI | AG3, AG4 | Regulatory model evaluation and optional read-only plant MCP tools; local evidence assistant | No leakage, baseline metrics, citation validity, offline and injection tests | **PASSED (2026-12-05)** |
-| AG9 | Workflow studio | AG2–AG8 as enabled | Typed DAG, checkpoint/recovery, unified scientific reports | Cycle rejection, cancel descendants, resume hashes, export consistency |
+| AG9 | Workflow studio | AG2–AG8 as enabled | Typed DAG, checkpoint/recovery, unified scientific reports | Cycle rejection, cancel descendants, resume hashes, export consistency | **PASSED (2026-12-05)** |
 | AG10 | Production hardening | AG9 | Windows native E2E, installer, accessibility, security and documentation | Clean VM, offline UAT, regression suite, SBOM, actual benchmark evidence |
 
 Release only after mandatory gates pass. No date or completion claims without evidence.

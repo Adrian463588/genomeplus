@@ -52,7 +52,9 @@ Updated: 2026-12-05 (All B1 & GP-PB workstreams implemented and verified end-to-
   - Clean-room `phylo.rs` + `network.rs`, migration `m20261205_000007_ag7_networks` (`graph_edges`), `workspace/evo_network.rs`, CLI `evo-check`, 4 typed Tauri IPCs (`evo_*`), FigCraft preview (`docs/evidence/ag7/ui-preview.png`), and keyboard-navigable `EvoNetworks` UI (`2.90 kB` gzip). Verified `61/61` Rust (`ag7_evo_networks` 3/3 + `tol_156.xml` `573` leaves) + `8/8` Playwright E2E.
 - **AG8 — Scientific AI (`R04` Regulatory + `R03` Offline-First MCP Cache):** **PASSED (`2026-12-05`)**
   - Clean-room `regulatory.rs` + `mcp_cache.rs`, migration `m20261205_000008_ag8_mcp_evidence` (`evidence_snapshots`, 50-KB untouched), `workspace/sci_ai.rs`, CLI `sci-ai-check`, 5 typed Tauri IPCs (`sci_*`), FigCraft preview (`docs/evidence/ag8/ui-preview.png`), and lazy `ScientificAi` UI (`2.23 kB` gzip). Verified `63/63` Rust (`ag8_scientific_ai` 2/2) + `8/8` Playwright E2E.
-- **AG9–AG10 (`R09` Workflow Studio + Hardening):** Pending sequential execution (`AG9` next).
+- **AG9 — Workflow Studio & Unified MultiQC (`R09 OwnGenome` Clean-Room):** **PASSED (`2026-12-05`)**
+  - Clean-room `dag_workflow.rs`, migration `m20261205_000009_ag9_workflow_checkpoints` (`workflow_checkpoints`), `workspace/dag_studio.rs`, CLI `dag-check`, 4 typed Tauri IPCs (`dag_*`), FigCraft preview (`docs/evidence/ag9/ui-preview.png`), and `dag-studio-panel.tsx` + `multiqc-panel.tsx`. Verified `65/65` Rust (`ag9_workflow_dag` 2/2) + `8/8` Playwright E2E.
+- **AG10 (Production Hardening, Security/REA Audit, Benchmarks & Release Docs):** In progress.
 
 ## [REMAINING]
 - Authenticode certificate signing and external clean-VM installer testing (`no_clean_vm`).

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api, explain } from './api';
+import { MultiQcPanel } from './multiqc-panel';
 import type { Dataset, Format, Report, Run, WorkflowRun } from './api';
 
 type Props = {
@@ -168,6 +169,8 @@ export function Reports({ projectId, projectName, runs, workflowRuns, datasets }
           </dl>
         </section>
       )}
+
+      <MultiQcPanel projectId={projectId} />
     </div>
   );
 }

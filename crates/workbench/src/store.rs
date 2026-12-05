@@ -81,6 +81,9 @@ entity!(graph_edge, "graph_edges", project_id: i64, graph_name: String, source_n
 entity!(evidence_snapshot, "evidence_snapshots", project_id: i64, source: String,
         query_key: String, content_json: String, content_hash: String, license: String,
         retrieved_at: i64);
+entity!(workflow_checkpoint, "workflow_checkpoints", project_id: i64, dag_run_id: String,
+        node_id: String, status: String, input_digest: String, output_json: String,
+        output_digest: String, created_at: i64);
 
 pub mod knowledge_entry {
     use sea_orm::entity::prelude::*;
@@ -120,6 +123,7 @@ impl MigratorTrait for Migrator {
             Box::new(ComparativeSchema),
             Box::new(NetworksSchema),
             Box::new(McpEvidenceSchema),
+            Box::new(WorkflowCheckpointSchema),
         ]
     }
 }
@@ -704,6 +708,47 @@ impl MigrationTrait for McpEvidenceSchema {
         manager
             .get_connection()
             .execute_unprepared("DROP TABLE IF EXISTS evidence_snapshots")
+            .await?;
+        Ok(())
+    }
+}
+
+struct WorkflowCheckpointSchema;
+impl MigrationName for WorkflowCheckpointSchema {
+    fn name(&self) -> &str {
+        "m20261205_000009_ag9_workflow_checkpoints"
+    }
+}
+
+#[async_trait::async_trait]
+impl MigrationTrait for WorkflowCheckpointSchema {
+    async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        use sea_orm::TransactionTrait;
+        let db = manager.get_connection().begin().await?;
+        for statement in [
+            "CREATE TABLE IF NOT EXISTS workflow_checkpoints (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                dag_run_id TEXT NOT NULL,
+                node_id TEXT NOT NULL,
+                status TEXT NOT NULL CHECK(status IN ('completed','cancelled','failed')),
+                input_digest TEXT NOT NULL,
+                output_json TEXT NOT NULL DEFAULT '',
+                output_digest TEXT NOT NULL DEFAULT '',
+                created_at INTEGER NOT NULL,
+                UNIQUE(dag_run_id, node_id)
+            )",
+            "CREATE INDEX IF NOT EXISTS workflow_checkpoints_project_id ON workflow_checkpoints(project_id)",
+        ] {
+            db.execute_unprepared(statement).await?;
+        }
+        db.commit().await
+    }
+
+    async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        manager
+            .get_connection()
+            .execute_unprepared("DROP TABLE IF EXISTS workflow_checkpoints")
             .await?;
         Ok(())
     }

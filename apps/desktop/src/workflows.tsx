@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, explain } from './api';
+import { DagStudioPanel } from './dag-studio-panel';
 import type { ExternalToolStatus, Format, GiabBenchmarkResult, ProjectFile, StratifiedMetrics, WorkflowRun } from './api';
 
 type Props = {
@@ -231,6 +232,8 @@ export function Workflows({ projectId, files, workflowRuns, onChanged }: Props) 
           </div>
         )}
       </section>
+
+      <DagStudioPanel projectId={projectId} />
     </div>
   );
 }

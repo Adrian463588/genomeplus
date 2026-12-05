@@ -4,9 +4,9 @@ use genomeplus_workbench::{
     Artifact, AuditEvent, BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest,
     CachedMcpQueryResponse, ChatMessage, DatasetReleaseView, DeepVariantPreflightRequest,
     DomainEvent, Error, EvidenceSnapshot, GblupRequest, GraphEdge, GwasRequest,
-    NetworkExportPayload, OrthologGroupView, PbModelCard, PbSyntheticScenario, Project,
-    ProjectFile, Reference, RegisterDatasetRequest, Run, Sample, TrimFastqResponse,
-    WorkflowRunView, Workspace, WorkspaceInfo,
+    MultiQcReportPayload, NetworkExportPayload, OrthologGroupView, PbModelCard,
+    PbSyntheticScenario, Project, ProjectFile, Reference, RegisterDatasetRequest, Run, Sample,
+    TrimFastqResponse, WorkflowCheckpoint, WorkflowRunView, Workspace, WorkspaceInfo,
     annotation::{self, ClinVarAnnotationResult},
     assistant::{Answer, AssistantContext, ContextMetric, Model, Ollama},
     benchmark::{self, ExternalToolStatus, GiabBenchmarkResult},
@@ -16,6 +16,7 @@ use genomeplus_workbench::{
         CohortPhenotypeFilter, CohortPhenotypeReport, CohortTrioGenotypeReport, PedigreeAuditReport,
     },
     comparative::{HmmerCapability, OrthofisherImportResult, OrthosnapRunResult},
+    dag_workflow::{DagExecutionResult, DagSpec, DagValidationReport},
     dataset_hub::DatasetVerificationReport,
     deepvariant::{
         self, DeepVariantCapability, DeepVariantModelProfile, DeepVariantPreflightReport,
@@ -2337,6 +2338,42 @@ async fn sci_mcp_query_cached(
         .await?)
 }
 
+#[tauri::command]
+async fn dag_validate_spec(
+    workspace: State<'_, Workspace>,
+    spec: DagSpec,
+) -> Reply<DagValidationReport> {
+    Ok(workspace.dag_validate_spec(spec)?)
+}
+
+#[tauri::command]
+async fn dag_execute_or_resume(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    spec: DagSpec,
+) -> Reply<DagExecutionResult> {
+    Ok(workspace.dag_execute_or_resume(project_id, spec).await?)
+}
+
+#[tauri::command]
+async fn dag_list_checkpoints(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<Vec<WorkflowCheckpoint>> {
+    Ok(workspace.dag_list_checkpoints(project_id).await?)
+}
+
+#[tauri::command]
+async fn dag_export_multiqc_report(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    format: String,
+) -> Reply<MultiQcReportPayload> {
+    Ok(workspace
+        .dag_export_multiqc_report(project_id, format)
+        .await?)
+}
+
 fn main() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -2461,7 +2498,11 @@ fn main() {
             sci_mcp_status,
             sci_mcp_store_snapshot,
             sci_mcp_list_snapshots,
-            sci_mcp_query_cached
+            sci_mcp_query_cached,
+            dag_validate_spec,
+            dag_execute_or_resume,
+            dag_list_checkpoints,
+            dag_export_multiqc_report
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {
