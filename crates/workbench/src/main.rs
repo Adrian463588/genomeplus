@@ -1,6 +1,6 @@
 use genomeplus_workbench::{
     assistant::{AssistantContext, Ollama},
-    breeding, dataset_hub, deepvariant, hgvs, pb, qc, quantgen,
+    breeding, cohort_query, dataset_hub, deepvariant, hgvs, pb, qc, quantgen,
     report::{Input, Report},
     seq_engine, serde_json, variants,
 };
@@ -381,8 +381,45 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 _ => Err("Unknown hgvs-check subcommand".into()),
             }
         }
+        (Some("cohort-check"), Some(subcmd)) => {
+            let sub = subcmd.to_string_lossy();
+            let next_str = |iter: &mut std::iter::Skip<std::env::ArgsOs>, msg: &str| {
+                iter.next()
+                    .and_then(|v| v.into_string().ok())
+                    .ok_or_else(|| msg.to_owned())
+            };
+            match sub.as_ref() {
+                "trio-vcf" => {
+                    let vpath = std::fs::canonicalize(PathBuf::from(next_str(
+                        &mut args,
+                        "Missing VCF path",
+                    )?))?;
+                    let ppath = PathBuf::from(next_str(&mut args, "Missing pedigree CSV")?);
+                    let (ped_inputs, _) = breeding::parse_pedigree_csv(&ppath)?;
+                    let edges: Vec<genomeplus_workbench::PedigreeEdge> = ped_inputs
+                        .into_iter()
+                        .enumerate()
+                        .map(|(i, p)| genomeplus_workbench::PedigreeEdge {
+                            id: i as i64 + 1,
+                            project_id: 1,
+                            child_code: p.child_code,
+                            sire_code: p.sire_code,
+                            dam_code: p.dam_code,
+                            species: p.species,
+                            sex: p.sex,
+                            notes: p.notes,
+                            created_at: 0,
+                        })
+                        .collect();
+                    let rep = cohort_query::query_cohort_trio_genotypes(&vpath, &edges, None, 200)?;
+                    println!("{}", serde_json::to_string(&rep)?);
+                    Ok(())
+                }
+                _ => Err("Unknown cohort-check subcommand".into()),
+            }
+        }
         _ => Err(
-            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...>"
+            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...> | cohort-check <...>"
                 .into(),
         ),
     }

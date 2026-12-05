@@ -3,6 +3,7 @@ pub mod assistant;
 pub mod benchmark;
 pub mod breeding;
 pub mod browser;
+pub mod cohort_query;
 pub mod dataset_hub;
 pub mod deepvariant;
 pub mod formats;

@@ -818,6 +818,108 @@ export const api = {
     }),
   variantInspectGvcf: (projectId: number, fileId: number) =>
     invoke<GvcfBlockSummary>('variant_inspect_gvcf', { projectId, fileId }),
+
+  // AG4 — Cohort Genotype–Phenotype Explorer (`R05 gpf` clean-room adaptation)
+  cohortQueryPhenotypes: (projectId: number, filter: CohortPhenotypeFilter) =>
+    invoke<CohortPhenotypeReport>('cohort_query_phenotypes', { projectId, filter }),
+  cohortAuditPedigree: (projectId: number) =>
+    invoke<PedigreeAuditReport>('cohort_audit_pedigree', { projectId }),
+  cohortQueryTrioGenotypes: (
+    projectId: number,
+    vcfFileId: number,
+    filterChrom: string | null,
+    maxRows: number,
+  ) =>
+    invoke<CohortTrioGenotypeReport>('cohort_query_trio_genotypes', {
+      projectId,
+      vcfFileId,
+      filterChrom,
+      maxRows,
+    }),
+};
+
+export type CohortPhenotypeFilter = {
+  species: string | null;
+  ploidy: number | null;
+  origin: string | null;
+  trait_name: string | null;
+  environment_label: string | null;
+};
+
+export type CohortTraitGroup = {
+  trait_name: string;
+  unit: string;
+  accession_count: number;
+  observed_count: number;
+  missing_count: number;
+  mean_value: number | null;
+  min_value: number | null;
+  max_value: number | null;
+  environments: string[];
+  catalog_sources: string[];
+  observation_types: string[];
+};
+
+export type CohortPhenotypeReport = {
+  matched_accessions: number;
+  total_matched_records: number;
+  distinct_trait_unit_groups: number;
+  mixed_unit_traits: string[];
+  groups: CohortTraitGroup[];
+  limitations: string[];
+};
+
+export type PedigreeMismatchWarning = {
+  child_code: string;
+  parent_code: string;
+  parent_role: string;
+  reason: string;
+};
+
+export type PedigreeAuditReport = {
+  total_edges: number;
+  distinct_nodes: number;
+  root_founders: string[];
+  has_cycle: boolean;
+  cycle_nodes: string[];
+  self_parent_nodes: string[];
+  mismatch_warnings: PedigreeMismatchWarning[];
+};
+
+export type TrioInheritanceClass =
+  | 'de_novo_candidate'
+  | 'transmitted_sire'
+  | 'transmitted_dam'
+  | 'shared_biparental'
+  | 'mendelian_violation'
+  | 'ambiguous_missing'
+  | 'reference_match';
+
+export type TrioVariantRow = {
+  chromosome: string;
+  position: number;
+  id: string;
+  reference: string;
+  alternate: string;
+  child_code: string;
+  child_gt: string | null;
+  sire_code: string;
+  sire_gt: string | null;
+  dam_code: string;
+  dam_gt: string | null;
+  classification: TrioInheritanceClass;
+};
+
+export type CohortTrioGenotypeReport = {
+  vcf_name: string;
+  matched_trios: number;
+  scanned_loci: number;
+  missing_child_calls: number;
+  missing_parent_calls: number;
+  classification_counts: Record<string, number>;
+  rows: TrioVariantRow[];
+  truncated: boolean;
+  limitations: string[];
 };
 
 export type HgvsDiagnosticError = {

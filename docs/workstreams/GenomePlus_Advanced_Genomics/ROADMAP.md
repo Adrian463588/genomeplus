@@ -7,7 +7,7 @@ Proposed identifiers, not actual repository sprint status. Reconcile with Git an
 | AG1 | Dataset Hub | AG0 | Manifest resolution, hash verification, immutable cache and dataset provenance | Tampering, offline install from cache, interrupted import and lockfile roundtrip | **PASSED (2026-12-05)** |
 | AG2 | Sequence engine | AG1 | Streaming FASTA/FASTQ utilities, reference index manager, alignment adapter | Exact QC counts, malformed input, bounded RSS, alignment oracle | **PASSED (2026-12-05)** |
 | AG3 | Variant intelligence | AG2 | VCF/gVCF explorer, HGVS parser, caller adapter and model registry | Reference-matched GIAB evaluation and HGVS fixtures; explicit capability gates | **PASSED (2026-12-05)** |
-| AG4 | Genotype–phenotype | AG1 | Reuse existing accession, observation, pedigree entities; typed cohort queries | Missingness, taxon/ploidy, graph cycles, ACL, observation provenance |
+| AG4 | Genotype–phenotype | AG1 | Reuse existing accession, observation, pedigree entities; typed cohort queries | Missingness, taxon/ploidy, graph cycles, ACL, observation provenance | **PASSED (2026-12-05)** |
 | AG5 | Single-cell omics | AG1 | H5AD sparse importer, QC, PCA, clustering, annotated results | Matrix dimensions, sparse counts, reference numerical checks, seeded repeatability |
 | AG6 | Comparative genomics | AG2 | Orthology import, gene search result explorer, ortholog reference adapter | Published examples, paralog ambiguity, source sequence hashes |
 | AG7 | Evolution and networks | AG6 | Newick/phyloXML tree explorer, interactive graph with evidence-linked edges | Roundtrip topology, branch lengths, node identity, keyboard navigation |

@@ -31,6 +31,11 @@ const SequenceEngine = lazy(async () => {
   return { default: SequenceEngine };
 });
 
+const CohortExplorer = lazy(async () => {
+  const { CohortExplorer } = await import('./cohort-explorer');
+  return { default: CohortExplorer };
+});
+
 export type Tab =
   | 'overview'
   | 'samples'
@@ -42,6 +47,7 @@ export type Tab =
   | 'expression'
   | 'advanced'
   | 'breeding'
+  | 'cohort'
   | 'workflows'
   | 'reports'
   | 'assistant'
@@ -62,6 +68,7 @@ const WORKSPACE_TABS: { id: Tab; label: string; group: NavGroupId }[] = [
   { id: 'expression', label: 'Gene expression', group: 'Research' },
   { id: 'advanced', label: 'Advanced genetics', group: 'Research' },
   { id: 'breeding', label: 'Precision breeding', group: 'Research' },
+  { id: 'cohort', label: 'Cohort explorer', group: 'Research' },
   { id: 'workflows', label: 'Workflows', group: 'Workflows' },
   { id: 'reports', label: 'Reports', group: 'Workflows' },
 ];
@@ -97,6 +104,8 @@ function NavIcon({ tab }: { tab: Tab }) {
       return <svg {...props}><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><line x1="8.3" y1="11" x2="15.7" y2="7" /><line x1="8.3" y1="13" x2="15.7" y2="17" /></svg>;
     case 'breeding':
       return <svg {...props}><path d="M12 20V8" /><path d="M12 14c-4 0-6-3-6-6 3 0 6 2 6 6z" /><path d="M12 11c4 0 6-3 6-6-3 0-6 2-6 6z" /></svg>;
+    case 'cohort':
+      return <svg {...props}><circle cx="8" cy="8" r="2.5" /><circle cx="16" cy="8" r="2.5" /><circle cx="12" cy="17" r="2.5" /><line x1="9.5" y1="10" x2="11.5" y2="14.5" /><line x1="14.5" y1="10" x2="12.5" y2="14.5" /></svg>;
     case 'workflows':
       return <svg {...props}><polygon points="6 4 20 12 6 20 6 4" /></svg>;
     case 'reports':
@@ -787,6 +796,11 @@ function ProjectWorkspace({
       {tab === 'breeding' && (
         <Suspense fallback={<p role="status">Opening precision breeding…</p>}>
           <PrecisionBreeding projectId={projectId} projectName={project.name} />
+        </Suspense>
+      )}
+      {tab === 'cohort' && (
+        <Suspense fallback={<p role="status">Opening Cohort Explorer…</p>}>
+          <CohortExplorer projectId={projectId} projectName={project.name} files={files} />
         </Suspense>
       )}
       {tab === 'workflows' && <Workflows projectId={projectId} files={files} workflowRuns={workflowRuns} onChanged={load} />}

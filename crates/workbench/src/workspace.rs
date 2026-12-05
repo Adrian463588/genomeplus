@@ -31,6 +31,7 @@ use std::{
 use tokio::sync::Mutex;
 
 mod breeding_exchange;
+mod cohort;
 mod dataset_hub;
 mod predictive_breeding;
 mod seq_engine;

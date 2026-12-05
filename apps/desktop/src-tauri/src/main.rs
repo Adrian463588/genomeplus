@@ -10,6 +10,9 @@ use genomeplus_workbench::{
     benchmark::{self, ExternalToolStatus, GiabBenchmarkResult},
     breeding::{self, TrialEnvironmentComparison, WcrCatalog},
     browser::{self, TrackRegionResult},
+    cohort_query::{
+        CohortPhenotypeFilter, CohortPhenotypeReport, CohortTrioGenotypeReport, PedigreeAuditReport,
+    },
     dataset_hub::DatasetVerificationReport,
     deepvariant::{
         self, DeepVariantCapability, DeepVariantModelProfile, DeepVariantPreflightReport,
@@ -2123,6 +2126,38 @@ async fn variant_inspect_gvcf(
     Ok(workspace.variant_inspect_gvcf(project_id, file_id).await?)
 }
 
+#[tauri::command]
+async fn cohort_query_phenotypes(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    filter: CohortPhenotypeFilter,
+) -> Reply<CohortPhenotypeReport> {
+    Ok(workspace
+        .cohort_query_phenotypes(project_id, filter)
+        .await?)
+}
+
+#[tauri::command]
+async fn cohort_audit_pedigree(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<PedigreeAuditReport> {
+    Ok(workspace.cohort_audit_pedigree(project_id).await?)
+}
+
+#[tauri::command]
+async fn cohort_query_trio_genotypes(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    vcf_file_id: i64,
+    filter_chrom: Option<String>,
+    max_rows: usize,
+) -> Reply<CohortTrioGenotypeReport> {
+    Ok(workspace
+        .cohort_query_trio_genotypes(project_id, vcf_file_id, filter_chrom, max_rows)
+        .await?)
+}
+
 fn main() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -2229,7 +2264,10 @@ fn main() {
             variant_probe_deepvariant,
             variant_list_deepvariant_models,
             variant_validate_deepvariant_preflight,
-            variant_inspect_gvcf
+            variant_inspect_gvcf,
+            cohort_query_phenotypes,
+            cohort_audit_pedigree,
+            cohort_query_trio_genotypes
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {

@@ -42,7 +42,9 @@ Updated: 2026-12-05 (All B1 & GP-PB workstreams implemented and verified end-to-
   - Pure-Rust streaming FASTA assembly QC (`N50`/`L50`/`N90`/`L90`, dual documented GC denominators, bounded curve), canonical k-mer counter (`1<=k<=15`), atomic SE FASTQ trimmer, `bwa-mem3` companion index inspector + argv adapter + SAM summary (`seq_engine.rs`), `seq-engine` CLI, 7 typed Tauri IPCs, FigCraft preview (`docs/evidence/ag2/ui-preview.png`), and lazy `SequenceEngine` UI (`4.36 kB` gzip). Verified `44/44` Rust (incl. *S. cerevisiae* R64 + BioKIT SE trim parity) + `8/8` Playwright E2E; `bwa-mem3` runtime honestly gated `unavailable`.
 - **AG3 — Variant Intelligence (`R07 ferro-hgvs` + `R02 DeepVariant`):** **PASSED (`2026-12-05`)**
   - Clean-room pure-Rust HGVS parser/normalizer (`hgvs.rs`, zero `axum`, `E1001..E3002`, 3' rotation shuffle, VCF-to-g.HGVS), DeepVariant 1.10.0 release registry + non-human species guard + gVCF `<*>`/`INFO/END` inspector (`deepvariant.rs`), CLI `hgvs-check`, 6 typed Tauri IPCs, FigCraft preview (`docs/evidence/ag3/ui-preview.png`), and `Variants` HGVS/DV/gVCF panel (`hgvs-panel.tsx`). Verified `48/48` Rust + `8/8` Playwright E2E; DeepVariant binary runtime honestly gated `unavailable`.
-- **AG4–AG10 (`R03`, `R04`, `R05`, `R08`, `R09`, `R10`, `R12`, `R13`, `R14`):** Pending sequential execution (`AG4` Cohort Genotype & Phenotype next).
+- **AG4 — Cohort Genotype & Phenotype (`R05 gpf` Clean-Room):** **PASSED (`2026-12-05`)**
+  - Clean-room pure-Rust unit-separated trait summaries, NA/missingness preservation, 3-color DFS pedigree cycle + taxon/ploidy mismatch auditing, and missingness-safe VCF trio Mendelian classification (`cohort_query.rs`) reusing existing breeding & VCF tables. Added CLI `cohort-check`, 3 typed Tauri IPCs, FigCraft preview (`docs/evidence/ag4/ui-preview.png`), and lazy `CohortExplorer` UI (`2.79 kB` gzip). Verified `51/51` Rust + `8/8` Playwright E2E.
+- **AG5–AG10 (`R03`, `R04`, `R08`, `R09`, `R10`, `R12`, `R13`, `R14`):** Pending sequential execution (`AG5` Single-Cell Omics next).
 
 ## [REMAINING]
 - Authenticode certificate signing and external clean-VM installer testing (`no_clean_vm`).
