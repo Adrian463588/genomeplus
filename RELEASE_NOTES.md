@@ -6,7 +6,7 @@ This **unsigned** Windows x64 installer candidate (`GenomePlus_0.1.0_x64-setup.e
 
 - `GenomePlus_0.1.0_x64-setup.exe`: `f8b8446f100dc71471daaa0f388a19c7a2b5df5207dfa8fc1e40ddcd3bf63e68`
 - `GenomePlus.exe`: `763907c1e16d9bc34b1c48351247819017965bdae4d4d557c2e309c567a9736f`
-- `SBOM.json`: `124d011a31f2a08e154bf100936240b1f574f1b1113496f14cb5ca11913ae12a`
+- `SBOM.json`: `e5bc80c9cad116e1270811697ce4df853aa1dab3e48c1eee885e05134c01ef3d` (CycloneDX 1.6, 430 components)
 
 ## Requirements & Transparency
 

@@ -5,7 +5,7 @@
 - **Hardened Release (`output/release-0.1.0/`):**
   - `GenomePlus.exe` (`24,518,656` bytes, `sha256: 763907c1e16d9bc34b1c48351247819017965bdae4d4d557c2e309c567a9736f`)
   - `GenomePlus_0.1.0_x64-setup.exe` (`5,499,283` bytes, `sha256: f8b8446f100dc71471daaa0f388a19c7a2b5df5207dfa8fc1e40ddcd3bf63e68`)
-  - `SBOM.json` (`2,252,094` bytes, `sha256: 124d011a31f2a08e154bf100936240b1f574f1b1113496f14cb5ca11913ae12a`)
+  - `SBOM.json` (`213,695` bytes, CycloneDX 1.6 `430` components, `sha256: e5bc80c9cad116e1270811697ce4df853aa1dab3e48c1eee885e05134c01ef3d`)
   - `rea`: `guard_cf=enabled`, `cfg_instrumented=enabled`, `native.pdb_path=not_observed`, `audit_release_exposure exposed=0`, all 18 domain tables + `knowledge_fts` (`26` tables, `25` indexes) verified via `inspect_sqlite_database`.
 
 ## Latest Verification Snapshot
