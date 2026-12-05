@@ -46,7 +46,9 @@ Updated: 2026-12-05 (All B1 & GP-PB workstreams implemented and verified end-to-
   - Clean-room pure-Rust unit-separated trait summaries, NA/missingness preservation, 3-color DFS pedigree cycle + taxon/ploidy mismatch auditing, and missingness-safe VCF trio Mendelian classification (`cohort_query.rs`) reusing existing breeding & VCF tables. Added CLI `cohort-check`, 3 typed Tauri IPCs, FigCraft preview (`docs/evidence/ag4/ui-preview.png`), and lazy `CohortExplorer` UI (`2.79 kB` gzip). Verified `51/51` Rust + `8/8` Playwright E2E.
 - **AG5 — Single-Cell Omics (`R08 brisc` Adaptation):** **PASSED (`2026-12-05`)**
   - Bounded sparse CSR single-cell pipeline (`sc_sparse.rs`, `5M NNZ` cap, MatrixMarket `.mtx`/`.mtx.gz`, HDF5 `.h5ad` extractor via local `anndata 0.13.5`/`h5py 3.14.0`, CSR HVG variance, deterministic seeded PCA, k-means, pseudobulk), additive `formats.rs` kinds, CLI `sc-check`, 2 typed Tauri IPCs, FigCraft preview (`docs/evidence/ag5/ui-preview.png`), and `SparseSingleCellPanel` (`sc-sparse-panel.tsx`) inside `Expression`. Verified `55/55` Rust + `8/8` Playwright E2E.
-- **AG6–AG10 (`R03`, `R04`, `R09`, `R10`, `R12`, `R13`, `R14`):** Pending sequential execution (`AG6` Comparative Genomics next).
+- **AG6 — Comparative Genomics (`R12 orthosnap` + `R13 orthofisher`):** **PASSED (`2026-12-05`)**
+  - Clean-room `comparative.rs`, migration `m20261205_000006_ag6_comparative` (`ortholog_groups`, `ortholog_members`), `workspace/comparative.rs`, CLI `comparative-check`, 4 typed Tauri IPCs (`comparative_*`), FigCraft preview (`docs/evidence/ag6/ui-preview.png`), and lazy `ComparativeGenomics` UI (`2.19 kB` gzip). Verified `58/58` Rust (`ag6_comparative` 3/3 incl. R12 `OG0000005` + R13 `tblout`) + `8/8` Playwright E2E; `hmmsearch` binary honestly gated `unavailable`.
+- **AG7–AG10 (`R03`, `R04`, `R09`, `R10`, `R14`):** Pending sequential execution (`AG7` Evolution & Networks next).
 
 ## [REMAINING]
 - Authenticode certificate signing and external clean-VM installer testing (`no_clean_vm`).

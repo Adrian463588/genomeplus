@@ -1,6 +1,6 @@
 use genomeplus_workbench::{
     assistant::{AssistantContext, Ollama},
-    breeding, cohort_query, dataset_hub, deepvariant, hgvs, pb, qc, quantgen,
+    breeding, cohort_query, comparative, dataset_hub, deepvariant, hgvs, pb, qc, quantgen,
     report::{Input, Report},
     sc_sparse, seq_engine, serde_json, variants,
 };
@@ -455,8 +455,41 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 _ => Err("Unknown sc-check subcommand".into()),
             }
         }
+        (Some("comparative-check"), Some(subcmd)) => {
+            let sub = subcmd.to_string_lossy();
+            let next_str = |iter: &mut std::iter::Skip<std::env::ArgsOs>, msg: &str| {
+                iter.next()
+                    .and_then(|v| v.into_string().ok())
+                    .ok_or_else(|| msg.to_owned())
+            };
+            match sub.as_ref() {
+                "hmmer-probe" => {
+                    println!("{}", serde_json::to_string(&comparative::detect_hmmer())?);
+                    Ok(())
+                }
+                "orthosnap" => {
+                    let tpath = std::fs::canonicalize(PathBuf::from(next_str(
+                        &mut args,
+                        "Missing tree path",
+                    )?))?;
+                    let fpath = std::fs::canonicalize(PathBuf::from(next_str(
+                        &mut args,
+                        "Missing FASTA path",
+                    )?))?;
+                    let delim = args
+                        .next()
+                        .and_then(|v| v.into_string().ok())
+                        .unwrap_or_else(|| "|".into());
+                    let res =
+                        comparative::extract_ortholog_subgroups(&tpath, &fpath, &delim, 3, 70.0)?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                _ => Err("Unknown comparative-check subcommand".into()),
+            }
+        }
         _ => Err(
-            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...> | cohort-check <...> | sc-check <...>"
+            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...> | cohort-check <...> | sc-check <...> | comparative-check <...>"
                 .into(),
         ),
     }

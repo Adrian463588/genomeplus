@@ -11,6 +11,6 @@ R08,briscverse/brisc,AG5,reference adapter,"QC, sparse matrix, PCA, clusters",co
 R09,GeiserX/OwnGenome,AG9,architecture,"DAG, checkpoint, reports",interrupt resume with same hashes; no mandatory Docker,NOT_RUN
 R10,cmzmasek/forester,AG7,domain adaptation,"Newick/phyloXML, clades, annotation",topology roundtrip; branch lengths retained,NOT_RUN
 R11,JLSteenwyk/BioKIT,AG2,native incremental,"FASTA stats, filters, validation",exact counts and documented GC denominator,PASSED
-R12,JLSteenwyk/orthosnap,AG6,reference adapter,"tree pruning, ortholog groups",published fixtures and ambiguous paralog handling,NOT_RUN
-R13,JLSteenwyk/orthofisher,AG6,reference adapter,gene evidence and search result import,thresholds and sequence provenance retained,NOT_RUN
+R12,JLSteenwyk/orthosnap,AG6,reference adapter,"tree pruning, ortholog groups",published fixtures and ambiguous paralog handling,PASSED
+R13,JLSteenwyk/orthofisher,AG6,reference adapter,gene evidence and search result import,thresholds and sequence provenance retained,PASSED
 R14,CDCgov/MicrobeTrace,AG7,visualization reference,"graph filters, labels, export",node/edge identity roundtrip; no causal inference,NOT_RUN

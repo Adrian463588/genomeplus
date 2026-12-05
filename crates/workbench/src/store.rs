@@ -69,6 +69,12 @@ entity!(dataset_release, "dataset_releases", project_id: i64, name: String, vers
 entity!(dataset_file, "dataset_files", release_id: i64, project_id: i64,
         artifact_id: Option<i64>, relative_path: String, sha256: String, size_bytes: i64,
         cached_path: String, status: String, created_at: i64);
+entity!(ortholog_group, "ortholog_groups", project_id: i64, group_code: String,
+        source_tree_sha256: String, source_fasta_sha256: String, min_occupancy: i64,
+        support_threshold: String, status: String, paralog_ambiguity_count: i64, created_at: i64);
+entity!(ortholog_member, "ortholog_members", group_id: i64, project_id: i64,
+        taxon: String, gene_id: String, sequence_sha256: String, bitscore: Option<String>,
+        evalue: Option<String>, status: String, created_at: i64);
 
 pub mod knowledge_entry {
     use sea_orm::entity::prelude::*;
@@ -105,6 +111,7 @@ impl MigratorTrait for Migrator {
             Box::new(BreedingExpansionSchema),
             Box::new(PredictiveBreedingSchema),
             Box::new(DatasetHubSchema),
+            Box::new(ComparativeSchema),
         ]
     }
 }
@@ -544,6 +551,66 @@ impl MigrationTrait for DatasetHubSchema {
         for statement in [
             "DROP TABLE IF EXISTS dataset_files",
             "DROP TABLE IF EXISTS dataset_releases",
+        ] {
+            manager
+                .get_connection()
+                .execute_unprepared(statement)
+                .await?;
+        }
+        Ok(())
+    }
+}
+
+struct ComparativeSchema;
+impl MigrationName for ComparativeSchema {
+    fn name(&self) -> &str {
+        "m20261205_000006_ag6_comparative"
+    }
+}
+
+#[async_trait::async_trait]
+impl MigrationTrait for ComparativeSchema {
+    async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        use sea_orm::TransactionTrait;
+        let db = manager.get_connection().begin().await?;
+        for statement in [
+            "CREATE TABLE IF NOT EXISTS ortholog_groups (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                group_code TEXT NOT NULL,
+                source_tree_sha256 TEXT NOT NULL,
+                source_fasta_sha256 TEXT NOT NULL,
+                min_occupancy INTEGER NOT NULL CHECK(min_occupancy >= 1),
+                support_threshold TEXT NOT NULL,
+                status TEXT NOT NULL,
+                paralog_ambiguity_count INTEGER NOT NULL DEFAULT 0,
+                created_at INTEGER NOT NULL
+            )",
+            "CREATE INDEX IF NOT EXISTS ortholog_groups_project_id ON ortholog_groups(project_id)",
+            "CREATE TABLE IF NOT EXISTS ortholog_members (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                group_id INTEGER NOT NULL REFERENCES ortholog_groups(id) ON DELETE CASCADE,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                taxon TEXT NOT NULL,
+                gene_id TEXT NOT NULL,
+                sequence_sha256 TEXT NOT NULL,
+                bitscore TEXT,
+                evalue TEXT,
+                status TEXT NOT NULL CHECK(status IN ('single_copy','paralog_ambiguous','pruned')),
+                created_at INTEGER NOT NULL
+            )",
+            "CREATE INDEX IF NOT EXISTS ortholog_members_group_id ON ortholog_members(group_id)",
+            "CREATE INDEX IF NOT EXISTS ortholog_members_project_id ON ortholog_members(project_id)",
+        ] {
+            db.execute_unprepared(statement).await?;
+        }
+        db.commit().await
+    }
+
+    async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        for statement in [
+            "DROP TABLE IF EXISTS ortholog_members",
+            "DROP TABLE IF EXISTS ortholog_groups",
         ] {
             manager
                 .get_connection()

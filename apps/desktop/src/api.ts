@@ -853,6 +853,123 @@ export const api = {
       featuresFileId,
       config,
     }),
+
+  // AG6 — Comparative Genomics (`R12 orthosnap` + `R13 orthofisher` + schema 000006)
+  comparativeProbeHmmer: () => invoke<HmmerCapability>('comparative_probe_hmmer'),
+  comparativeListGroups: (projectId: number) =>
+    invoke<OrthologGroupView[]>('comparative_list_groups', { projectId }),
+  comparativeRunOrthosnap: (
+    projectId: number,
+    treeFileId: number,
+    fastaFileId: number,
+    delimiter: string,
+    minOccupancy: number,
+    supportThreshold: number,
+  ) =>
+    invoke<OrthosnapRunResult>('comparative_run_orthosnap', {
+      projectId,
+      treeFileId,
+      fastaFileId,
+      delimiter,
+      minOccupancy,
+      supportThreshold,
+    }),
+  comparativeImportHmmerHits: (
+    projectId: number,
+    tbloutFileId: number,
+    fastaFileId: number,
+    maxEvalue: number,
+    minBitscore: number,
+  ) =>
+    invoke<OrthofisherImportResult>('comparative_import_hmmer_hits', {
+      projectId,
+      tbloutFileId,
+      fastaFileId,
+      maxEvalue,
+      minBitscore,
+    }),
+};
+
+export type HmmerCapability = {
+  available: boolean;
+  runtime: string;
+  binary_path: string | null;
+  version: string | null;
+  prerequisite_note: string;
+};
+
+export type OrthologMemberRecord = {
+  taxon: string;
+  gene_id: string;
+  full_label: string;
+  sequence_sha256: string;
+  seq_len: number;
+  status: string;
+};
+
+export type OrthologSubgroupSummary = {
+  subgroup_code: string;
+  taxa_count: number;
+  support: number | null;
+  members: OrthologMemberRecord[];
+};
+
+export type OrthosnapRunResult = {
+  source_tree_sha256: string;
+  source_fasta_sha256: string;
+  delimiter: string;
+  tree_leaf_count: number;
+  distinct_taxa_in_tree: number;
+  min_occupancy: number;
+  support_threshold: number;
+  subgroups: OrthologSubgroupSummary[];
+  paralog_ambiguous_leaves: OrthologMemberRecord[];
+  paralog_ambiguity_count: number;
+};
+
+export type OrthofisherHit = {
+  target_name: string;
+  query_hmm: string;
+  evalue: number;
+  bitscore: number;
+  sequence_sha256: string;
+  status: string;
+};
+
+export type OrthofisherImportResult = {
+  tblout_sha256: string;
+  fasta_sha256: string;
+  max_evalue: number;
+  min_bitscore: number;
+  total_raw_hits: number;
+  passed_hits: number;
+  status_summary: string;
+  hits: OrthofisherHit[];
+};
+
+export type OrthologGroupView = {
+  group: {
+    id: number;
+    project_id: number;
+    group_code: string;
+    source_tree_sha256: string;
+    source_fasta_sha256: string;
+    min_occupancy: number;
+    support_threshold: string;
+    status: string;
+    paralog_ambiguity_count: number;
+    created_at: number;
+  };
+  members: {
+    id: number;
+    group_id: number;
+    taxon: string;
+    gene_id: string;
+    sequence_sha256: string;
+    bitscore: string | null;
+    evalue: string | null;
+    status: string;
+  }[];
 };
 
 export type SparseScConfig = {

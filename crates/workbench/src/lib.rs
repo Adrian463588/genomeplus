@@ -4,6 +4,7 @@ pub mod benchmark;
 pub mod breeding;
 pub mod browser;
 pub mod cohort_query;
+pub mod comparative;
 pub mod dataset_hub;
 pub mod deepvariant;
 pub mod formats;
@@ -35,8 +36,8 @@ pub use store::{
 };
 pub use workspace::{
     BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest, DatasetReleaseView,
-    DeepVariantPreflightRequest, GblupRequest, GwasRequest, RegisterDatasetRequest, Run,
-    TrimFastqResponse, WorkflowRunView, Workspace, WorkspaceInfo,
+    DeepVariantPreflightRequest, GblupRequest, GwasRequest, OrthologGroupView,
+    RegisterDatasetRequest, Run, TrimFastqResponse, WorkflowRunView, Workspace, WorkspaceInfo,
 };
 
 #[derive(Debug, thiserror::Error)]

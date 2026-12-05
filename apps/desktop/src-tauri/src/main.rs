@@ -3,8 +3,9 @@
 use genomeplus_workbench::{
     Artifact, AuditEvent, BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest, ChatMessage,
     DatasetReleaseView, DeepVariantPreflightRequest, DomainEvent, Error, GblupRequest, GwasRequest,
-    PbModelCard, PbSyntheticScenario, Project, ProjectFile, Reference, RegisterDatasetRequest, Run,
-    Sample, TrimFastqResponse, WorkflowRunView, Workspace, WorkspaceInfo,
+    OrthologGroupView, PbModelCard, PbSyntheticScenario, Project, ProjectFile, Reference,
+    RegisterDatasetRequest, Run, Sample, TrimFastqResponse, WorkflowRunView, Workspace,
+    WorkspaceInfo,
     annotation::{self, ClinVarAnnotationResult},
     assistant::{Answer, AssistantContext, ContextMetric, Model, Ollama},
     benchmark::{self, ExternalToolStatus, GiabBenchmarkResult},
@@ -13,6 +14,7 @@ use genomeplus_workbench::{
     cohort_query::{
         CohortPhenotypeFilter, CohortPhenotypeReport, CohortTrioGenotypeReport, PedigreeAuditReport,
     },
+    comparative::{HmmerCapability, OrthofisherImportResult, OrthosnapRunResult},
     dataset_hub::DatasetVerificationReport,
     deepvariant::{
         self, DeepVariantCapability, DeepVariantModelProfile, DeepVariantPreflightReport,
@@ -2184,6 +2186,61 @@ async fn sc_run_sparse_pipeline(
         .await?)
 }
 
+#[tauri::command]
+async fn comparative_probe_hmmer(workspace: State<'_, Workspace>) -> Reply<HmmerCapability> {
+    Ok(workspace.comparative_probe_hmmer().await)
+}
+
+#[tauri::command]
+async fn comparative_list_groups(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<Vec<OrthologGroupView>> {
+    Ok(workspace.comparative_list_groups(project_id).await?)
+}
+
+#[tauri::command]
+async fn comparative_run_orthosnap(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    tree_file_id: i64,
+    fasta_file_id: i64,
+    delimiter: String,
+    min_occupancy: usize,
+    support_threshold: f64,
+) -> Reply<OrthosnapRunResult> {
+    Ok(workspace
+        .comparative_run_orthosnap(
+            project_id,
+            tree_file_id,
+            fasta_file_id,
+            delimiter,
+            min_occupancy,
+            support_threshold,
+        )
+        .await?)
+}
+
+#[tauri::command]
+async fn comparative_import_hmmer_hits(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    tblout_file_id: i64,
+    fasta_file_id: i64,
+    max_evalue: f64,
+    min_bitscore: f64,
+) -> Reply<OrthofisherImportResult> {
+    Ok(workspace
+        .comparative_import_hmmer_hits(
+            project_id,
+            tblout_file_id,
+            fasta_file_id,
+            max_evalue,
+            min_bitscore,
+        )
+        .await?)
+}
+
 fn main() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -2295,7 +2352,11 @@ fn main() {
             cohort_audit_pedigree,
             cohort_query_trio_genotypes,
             sc_probe_h5ad_runtime,
-            sc_run_sparse_pipeline
+            sc_run_sparse_pipeline,
+            comparative_probe_hmmer,
+            comparative_list_groups,
+            comparative_run_orthosnap,
+            comparative_import_hmmer_hits
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {
