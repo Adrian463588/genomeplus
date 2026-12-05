@@ -1,24 +1,23 @@
-# REA Security, Binary Hardening & Database Audit — GenomePlus.exe
+# REA Security, Binary Hardening & Database Audit — GenomePlus (`AG10`)
 
-Audited against `output/release-0.1.0/GenomePlus.exe` (`24,518,656` bytes) using the local `rea` MCP toolchain (`inspect_binary_hardening`, `audit_release_exposure`, `inspect_pe_imports`, `inspect_sqlite_database`).
+Audited against hardened Windows x64 binaries in `output/release-ag10/` using local `rea` MCP tools (`inspect_binary_hardening`, `audit_release_exposure`, `inspect_sqlite_database`).
 
 ## Binary Hardening & Exposure Verification
 
-| Check / Property | Baseline (`5aeab529...`, 21,112,832 B) | Latest Hardened Release (`763907c1...`, 24,518,656 B) | Control / Remediation |
+| Check / Property | Baseline (`v0.1.0`, `763907c1...`) | AG10 Hardened `genomeplus.exe` (`859db2f3...`, 28,047,872 B) | AG10 Hardened `genomeplus-workbench.exe` (`5894a918...`, 8,371,712 B) |
 | --- | --- | --- | --- |
-| `dynamic_base` (ASLR) | `enabled` (`0x40`) | `enabled` (`0x40`) | MSVC default ASLR |
-| `high_entropy_va` (64-bit ASLR) | `enabled` (`0x20`) | `enabled` (`0x20`) | 64-bit PE header |
-| `nx_compat` (DEP/NX) | `enabled` (`0x100`) | `enabled` (`0x100`) | MSVC DEP |
-| `guard_cf` (Control Flow Guard `0x4000`) | `disabled` | **`enabled`** (`0x4000`) | `RUSTFLAGS="-C control-flow-guard -C link-arg=/DEBUG:NONE"` |
-| `cfg_instrumented` (`IMAGE_GUARD_CF_INSTRUMENTED`) | `enabled` | `enabled` | Verified in PE GuardFlags |
-| `native.pdb_path` | `exposed` (`genomeplus.pdb`) | **`not_observed`** | `[profile.release] debug = false`, `strip = true`, `/DEBUG:NONE` |
-| `native.debug_companions` in `output/release-0.1.0/` | `not_observed` | **`not_observed`** (`0` companions) | Only `.exe`, NSIS setup, CycloneDX SBOM, checksums staged |
-| `authenticode_present` | `disabled` | `disabled` | Unsigned local release; SHA-256 published in `SHA256SUMS.txt` |
+| `dynamic_base` (ASLR) | `enabled` | `enabled` (`0x40`) | `enabled` (`0x40`) |
+| `high_entropy_va` (64-bit ASLR) | `enabled` | `enabled` (`0x20`) | `enabled` (`0x20`) |
+| `nx_compat` (DEP/NX) | `enabled` | `enabled` (`0x100`) | `enabled` (`0x100`) |
+| `guard_cf` (CFG `0x4000`) | `enabled` | `enabled` (`0x4000`) | `enabled` (`0x4000`) |
+| `cfg_instrumented` | `enabled` | `enabled` | `enabled` |
+| `native.pdb_path` | `not_observed` | `not_observed` (`0`) | — |
+| `native.debug_companions` | `not_observed` | `not_observed` (`0`) | — |
+| `authenticode_present` | `disabled` (unsigned) | `disabled` (unsigned) | `disabled` (unsigned) |
 
-## Additional Static & Runtime Artifact Checks
+## Observed Evidence Records
 
-- **SHA-256 (`GenomePlus.exe`)**: `763907c1e16d9bc34b1c48351247819017965bdae4d4d557c2e309c567a9736f`
-- **Release Exposure (`audit_release_exposure`)**: `exposed: 0`, `not_observed: 3` (`packaging.extractable_payload`, `native.debug_companions`, `native.pdb_path`), `no_exposure_observed_in_assessed_checks: true`.
-- **PE Import Table (`inspect_pe_imports`)**: 30 standard DLL import descriptors (`0` delay-load imports); `imphash` (pefile md5): `1d82975e4ffd0ff1f88da54379151848`.
-- **SQLite Database (`inspect_sqlite_database`)**: Verified live `workspace.sqlite` schema inventory (`18` domain tables across `000001`–`000004` + `knowledge_fts` virtual FTS5 + `seaql_migrations`, `26` tables and `25` indexes total).
-- **Frontend Production Bundle (`apps/desktop/dist/`)**: `index.html`, `index-C7S1FXio.css`, `index-rrYPSYGe.js`, and lazy `breeding-BasQBxhr.js` chunk (`11.19 kB` gzip) with zero `.map` source-map artifacts.
+- **`inspect_binary_hardening` (`genomeplus.exe`)**: `ev_bcb7d66ae86b7cd38636b12455514d6a4fe73794be53f46b1679c418ce85e582` (`28,047,872` bytes, SHA-256 `859db2f3f2c071e9532fe94be0587d821095748dc356bdce4383c8a2ad848916`).
+- **`audit_release_exposure` (`genomeplus.exe`)**: `ev_f5b64b7a8d54e15fee9c5fcbb039989ab5b8741ce5d5fa40e38277c3b7e962e8` (`exposed: 0`, `not_observed: 3`, `unknown: 2`, `not_assessed: 1`, `no_exposure_observed_in_assessed_checks: true`).
+- **`inspect_binary_hardening` (`genomeplus-workbench.exe`)**: `ev_02c057e3f298810e824a8a4feeeecfd0cf06bb25c45d1134d67f72cf53ac09ef` (`8,371,712` bytes, SHA-256 `5894a9187ccc2794b1b5b636b5c0a502db712073408103c975b19179d834f8f0`).
+- **`inspect_sqlite_database`**: `ev_2193908bc671d3785c6eefa504ac7bf5f9b7c10e18df2d7e57a1edb16931531d` (`inventory`, `33` tables) & `ev_812295dd5c23439248c8380a9de07ddc533b7481182da8d87739384a208e03cc` (`seaql_migrations`, all `9` migrations `m20261205_000001_workspace` through `m20261205_000009_ag9_workflow_checkpoints` verified).

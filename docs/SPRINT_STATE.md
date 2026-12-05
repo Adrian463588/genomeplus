@@ -54,7 +54,8 @@ Updated: 2026-12-05 (All B1 & GP-PB workstreams implemented and verified end-to-
   - Clean-room `regulatory.rs` + `mcp_cache.rs`, migration `m20261205_000008_ag8_mcp_evidence` (`evidence_snapshots`, 50-KB untouched), `workspace/sci_ai.rs`, CLI `sci-ai-check`, 5 typed Tauri IPCs (`sci_*`), FigCraft preview (`docs/evidence/ag8/ui-preview.png`), and lazy `ScientificAi` UI (`2.23 kB` gzip). Verified `63/63` Rust (`ag8_scientific_ai` 2/2) + `8/8` Playwright E2E.
 - **AG9 — Workflow Studio & Unified MultiQC (`R09 OwnGenome` Clean-Room):** **PASSED (`2026-12-05`)**
   - Clean-room `dag_workflow.rs`, migration `m20261205_000009_ag9_workflow_checkpoints` (`workflow_checkpoints`), `workspace/dag_studio.rs`, CLI `dag-check`, 4 typed Tauri IPCs (`dag_*`), FigCraft preview (`docs/evidence/ag9/ui-preview.png`), and `dag-studio-panel.tsx` + `multiqc-panel.tsx`. Verified `65/65` Rust (`ag9_workflow_dag` 2/2) + `8/8` Playwright E2E.
-- **AG10 (Production Hardening, Security/REA Audit, Benchmarks & Release Docs):** In progress.
+- **AG10 — Production Hardening, Audits, Benchmarks & Release Docs:** **PASSED (`2026-12-05`)**
+  - Verified `65/65` Rust + `3/3` `--ignored` + `8/8` Playwright E2E, `cargo-audit --no-fetch` (`0` vulns), MSVC CFG release binaries verified via `rea` (`guard_cf: enabled`, `cfg_instrumented: enabled`, `exposed: 0`, `33` SQLite tables / `9` migrations), bounded CLI benchmarks (`docs/evidence/ag10/benchmarks.md`), `513`-component CycloneDX `SBOM.json`, and updated release/architecture docs. External prerequisites (`no_clean_vm`, unsigned Authenticode, host-absent `bwa-mem3`/`deepvariant`/`hmmsearch`) explicitly disclosed.
 
 ## [REMAINING]
 - Authenticode certificate signing and external clean-VM installer testing (`no_clean_vm`).

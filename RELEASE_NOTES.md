@@ -1,16 +1,20 @@
-# GenomePlus v0.1.0 (Local Windows Release Candidate + Predictive Breeding Expansion)
+# GenomePlus v0.1.0-ag10 (Local Hardened Windows Release Candidate)
 
-This **unsigned** Windows x64 installer candidate (`GenomePlus_0.1.0_x64-setup.exe`, `5,499,283` bytes) delivers the redesigned GenomePlus offline research workstation (Sprints 0–10), **Precision breeding** (`GP-RFC-013-BREEDING`), **BrAPI v2.1 Exchange Roundtrip**, and **Predictive Breeding** (`GP-PB`, `PB-01`..`PB-10`): 18-table SeaORM SQLite schema (`m20261205_000001..000004`) + FTS5, BrAPI v2.1 / MIAPPE export-import (`269` accessions, `114` trials, `43,570` observations verified roundtrip), pure-Rust VanRaden Method 1 GRM (strict diploid guard), Jacobi PCA, pairwise LD $r^2$, OLS GWAS, leakage-free Grouped K-Fold / LOEO GBLUP CV + Retrospective Model Card, taxonomic/ploidy guard & observed parent comparison, clean-room `AlphaSimR`-aligned seeded Mendelian sandbox (`SYN-*`), Apple/Mango/Rice/Wheat/Coffee/Sheep/Cattle datasets, topological generation timeline (`F0..Fk`), Henderson pedigree $A$-matrix, 50-entry bilingual SQLite FTS5 assistant (`KB-001`..`KB-050`, `57/58` on `gemma4:e2b`), and live WebView2 verification (`page_errors: []`).
+Hardened offline-first Windows x64 research workstation covering Core Genomics (`GP-01..14`), Precision & Predictive Breeding (`B0..B8`, `PB0..PB10`), and Advanced Genomics (`AG0..AG10`) across **25 domain tables** (`m20261205_000001..000009` + SQLite FTS5).
 
-## Checksums (`output/release-0.1.0/SHA256SUMS.txt`)
+## Staged Hardened Artifacts (`output/release-ag10/SHA256SUMS.txt`)
 
-- `GenomePlus_0.1.0_x64-setup.exe`: `f8b8446f100dc71471daaa0f388a19c7a2b5df5207dfa8fc1e40ddcd3bf63e68`
-- `GenomePlus.exe`: `763907c1e16d9bc34b1c48351247819017965bdae4d4d557c2e309c567a9736f`
-- `SBOM.json`: `e5bc80c9cad116e1270811697ce4df853aa1dab3e48c1eee885e05134c01ef3d` (CycloneDX 1.6, 430 components)
+- `genomeplus.exe` (`28,047,872` bytes): SHA-256 `859db2f3f2c071e9532fe94be0587d821095748dc356bdce4383c8a2ad848916`
+- `genomeplus-workbench.exe` (`8,371,712` bytes): SHA-256 `5894a9187ccc2794b1b5b636b5c0a502db712073408103c975b19179d834f8f0`
+- `SBOM.json` (CycloneDX 1.6, `513` components): SHA-256 `d4a54cd1c703aac8e0b94b81add4a7b16895f02e8fff17f17beda3a96a667c4e`
+
+## Hardening, Security & Verification
+
+- **MSVC CFG & Zero PDB Exposure (`rea`):** ASLR (`dynamic_base`, `high_entropy_va`), `nx_compat`, `guard_cf: enabled`, `cfg_instrumented: enabled`, `native.debug_companions: 0`, `native.pdb_path: 0`, `audit_release_exposure exposed: 0`.
+- **Test Suites:** `65/65` Rust unit & integration + `3/3` `--ignored` (real breeding datasets + isolated loopback Ollama) + `8/8` Playwright responsive/theme tests passing (`cargo-audit --no-fetch`: `0` vulnerabilities).
 
 ## Requirements & Transparency
 
 - Windows 10/11 (x64) with Microsoft Edge WebView2 Runtime.
-- **Unsigned installer**: Windows Defender SmartScreen may prompt until Authenticode signing is configured; verify SHA-256 checksums before execution.
-- RNA-seq differential expression invokes a locally provisioned Python environment (`PyDESeq2 0.5.4`); local AI explanation requires Ollama running locally with `OLLAMA_NO_CLOUD=1`.
-- Release verification covers local Windows 11 x64 native WebView2 execution (`no_clean_vm` / no Authenticode signing yet).
+- **Unsigned build (`authenticode_present: disabled`) & local verification (`no_clean_vm`)**: verify SHA-256 digests against `SHA256SUMS.txt` before execution; no clean-VM external installer run or Authenticode code signing performed in this environment.
+- Optional third-party binaries (`bwa-mem3`, `deepvariant`, `hmmsearch`) are probed at runtime and reported as `unavailable` when absent; offline `PyDESeq2 0.5.4`, `anndata 0.13.5`, and loopback `Ollama` (`OLLAMA_NO_CLOUD=1`) are supported when locally provisioned.

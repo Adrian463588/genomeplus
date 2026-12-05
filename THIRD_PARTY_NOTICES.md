@@ -28,9 +28,13 @@ See `output/release-0.1.0/SBOM.json` (generated via `cargo metadata` for Cyclone
 
 - **AlphaSimR** (`gaynorr/AlphaSimR`, MIT) — Consulted strictly for additive/dominance Mendelian coding (`(x - 1)*a + x*(2 - x)*d`) re-implemented natively in clean-room Rust (`pb.rs`).
 - **AGHmatrix** (`rramadeu/AGHmatrix`, GPL-3) & **sommer** (`covaruber/sommer`, GPL-3) — Consulted for mathematical specification notes only; zero GPL source code copied or linked.
+- **Advanced Genomics Reference Pack (`R01..R14`, AG0–AG10)**:
+  - Permitted MIT / BSD / Apache-2.0 references (`R01 mona`, `R02 deepvariant`, `R03 plant-genomics-mcp`, `R04 interpretable-regulatory-genomics`, `R06 bwa-mem3`, `R07 ferro-hgvs`, `R08 brisc`, `R11 BioKIT`, `R12 orthosnap`, `R13 orthofisher`, `R14 MicrobeTrace`): consulted strictly for protocol specs, schemas, and reference test fixtures; clean-room Rust implementations authored natively without adding `axum` or third-party HTTP runtimes.
+  - **GPL-3 Quarantine (`R05 gpf`, `R09 OwnGenome`, `R10 forester`)**: zero GPL-3.0 source code copied, vendored, or linked (`Cargo.lock` audited clean); cohort genotype-phenotype queries, typed DAG checkpoints, and Newick/PhyloXML topology parsers implemented cleanly in original Rust.
 
 ## Optional external scientific tools (invoked locally if installed)
 
 - `samtools` / `bcftools` / `htslib` (MIT/Expat)
-- `PyDESeq2` (`pydeseq2`, MIT)
+- `PyDESeq2` (`pydeseq2`, MIT) & `anndata` / `h5py` (BSD-3-Clause) for HDF5 `.h5ad` sparse extraction
 - `Ollama` (MIT)
+- `bwa-mem3`, `DeepVariant`, `HMMER` (`hmmsearch`) — probed via local executable gates; disabled with structured prerequisites if absent

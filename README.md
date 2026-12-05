@@ -16,8 +16,9 @@
 | Pillar | What GenomePlus Provides |
 | --- | --- |
 | **Core Genomics** | Streaming Phred+33 FASTQ QC, indexed `FASTA`/`BAM`/`BED`/`VCF.gz` Genome Browser tracks, GRCh38 ClinVar joins, GIAB HG002 benchmarks, and local `PyDESeq2` RNA-seq DE analysis. |
+| **Advanced Genomics (`AG0–AG10`)** | Offline CAS Dataset Hub (`Schema v4`), streaming FASTA N50/k-mers & SE FASTQ trimming, clean-room g.HGVS + gVCF inspector, unit-safe Cohort explorer, bounded CSR single-cell (`.mtx`/`.h5ad`), Orthosnap single-copy pruning & HMMER `tblout`, Newick/PhyloXML & MicrobeTrace non-causal networks, regulatory split leakage audit + offline MCP cache, and clean-room DAG checkpoints + MultiQC HTML/JSON/CSV. |
 | **Precision & Predictive Breeding** | MIAPPE/BrAPI v2.1 roundtrip bundles, cross-species/ploidy/origin guards, unit-aligned parent comparison (`Missing` preserved, zero superiority scores), `AlphaSimR`-aligned neutral sandbox (`SYN-*`), diploid VanRaden GRM, PCA/LD/GWAS, LOEO GBLUP Model Cards, and Henderson $A$-matrix. |
-| **Offline Persistence & Audits** | 18-table SeaORM SQLite WAL + FTS5 database with SHA-256 input digests, immutable domain event logs, formula-safe CSV/JSON/HTML exports, and atomic `VACUUM INTO` backups. |
+| **Offline Persistence & Audits** | 25-domain-table (`33` total tables across migrations `000001`–`000009`) SeaORM SQLite WAL + FTS5 database with SHA-256 digests, immutable domain event logs, checkpoint recovery, formula-safe exports, and atomic `VACUUM INTO` backups. |
 | **Citation-Checked Local AI** | Loopback-only (`127.0.0.1`) Ollama assistant with `OLLAMA_NO_CLOUD=1`, searching 50 bilingual (EN/ID) FTS5 methodology entries (`KB-001`..`KB-050`) and active metrics while blocking invented numbers or clinical/ranking advice. |
 
 ---
@@ -188,13 +189,20 @@ genomeplus-workbench pb-check sandbox 42 2000 0.25
 genomeplus-workbench pb-check model-card .\fixtures\breeding\diploid_genotypes.csv .\fixtures\breeding\diploid_phenotypes.csv grain_yield_std loeo
 genomeplus-workbench pb-check timeline .\fixtures\breeding\mrode_pedigree.csv
 genomeplus-workbench pb-check coffee-origin .\data\breeding\coffee_cqi_trials.csv
+genomeplus-workbench dataset-check verify-manifest <manifest.json>
+genomeplus-workbench seq-engine fasta-metrics <assembly.fna> 500
+genomeplus-workbench hgvs-check inspect "NG_029146.1:g.6494delG"
+genomeplus-workbench comparative-check orthosnap <treefile> <fasta> "&"
+genomeplus-workbench evo-check tree <tol_156.xml>
+genomeplus-workbench sci-ai-check mcp-offline
+genomeplus-workbench dag-check run-demo
 ```
 
 ---
 
 ## Database Schema (ERD)
 
-Derived directly from all 4 SeaORM migrations in [store.rs](crates/workbench/src/store.rs) and independently confirmed on live `workspace.sqlite` via `rea::inspect_sqlite_database` (**18 domain tables** + `knowledge_fts` virtual FTS5 table):
+Derived directly from all 9 SeaORM migrations (`m20261205_000001..000009`) in [store.rs](crates/workbench/src/store.rs) and independently confirmed via `rea::inspect_sqlite_database` (**25 domain tables**, **33 tables total** incl. `knowledge_fts` shadow tables and `seaql_migrations`):
 
 ```mermaid
 erDiagram
@@ -218,6 +226,13 @@ erDiagram
     projects ||--o{ pb_synthetic_scenarios : "simulates"
     projects ||--o{ pb_model_cards : "evaluates"
     projects ||--o{ domain_events : "emits"
+    projects ||--o{ dataset_releases : "publishes"
+    dataset_releases ||--o{ dataset_files : "locks"
+    projects ||--o{ ortholog_groups : "prunes"
+    ortholog_groups ||--o{ ortholog_members : "contains"
+    projects ||--o{ graph_edges : "links"
+    projects ||--o{ evidence_snapshots : "caches"
+    projects ||--o{ workflow_checkpoints : "checkpoints"
     knowledge_entries ||--|| knowledge_fts : "indexes"
 
     projects { int id PK
@@ -312,6 +327,11 @@ erDiagram
 - `000002_full_workbench`: `samples(..., notes, created_at)`, `references(..., accession, name, path, index_path, sha256, bytes, contig_manifest_json, created_at)`, `project_files(..., name, path, index_path, sha256, bytes, assembly_declared, metadata_json, created_at)`, `workflow_runs(..., workflow_version, params_json, progress_current, progress_total, stage_label, created_at, finished_at, error, result_json, logs_json)`, `chat_messages(..., role, content, evidence_json, model, digest, status, created_at)`, `audit_events(..., details_redacted)`, `knowledge_entries(..., title, text, source_url, review_status, source_checked_on, content_hash)` + `knowledge_fts(id UNINDEXED, topic, title, text)`.
 - `000003_breeding_expansion`: `germplasm_accessions(..., name, origin, breeding_program, catalog_source, metadata_json, created_at)`, `breeding_trials(..., name, species, location, season, environment_label, altitude_m, temp_c, rainfall_mm, soil_type, design_type, miappe_json, created_at)`, `phenotype_observations(..., trial_code, environment_label, value, unit, replicate, observation_type, provenance_note, created_at)`, `pedigree_edges(..., species, sex, notes, created_at)`, `trait_evidence(..., assembly, locus, effect_summary, method, population, citation_url, limitations, created_at)`.
 - `000004_predictive_breeding`: `pb_synthetic_scenarios(..., loci_count, expected_mean, expected_std, simulated_mean, simulated_std, summary_json, created_at)`, `pb_model_cards(..., species, cv_mode, sample_count, skill_score, bias, card_json, created_at)`, `domain_events(..., correlation_id, event_type, aggregate_id, payload_json, occurred_at)`.
+- `000005_ag1_dataset_hub`: `dataset_releases(id, project_id, name, version, accession, source_uri, license, sha256, size_bytes, state, lock_json, created_at)`, `dataset_files(id, release_id, project_id, artifact_id, relative_path, sha256, size_bytes, cached_path, status, created_at)`.
+- `000006_ag6_comparative`: `ortholog_groups(id, project_id, group_code, source_tree_sha256, source_fasta_sha256, min_occupancy, support_threshold, status, paralog_ambiguity_count, created_at)`, `ortholog_members(id, group_id, project_id, taxon, gene_id, sequence_sha256, bitscore, evalue, status, created_at)`.
+- `000007_ag7_networks`: `graph_edges(id, project_id, graph_name, source_node, target_node, distance, evidence_id, relation, source_sha256, created_at)`.
+- `000008_ag8_mcp_evidence`: `evidence_snapshots(id, project_id, source, query_key, content_json, content_hash, license, retrieved_at)`.
+- `000009_ag9_workflow_checkpoints`: `workflow_checkpoints(id, project_id, dag_run_id, node_id, status, input_digest, output_json, output_digest, created_at)`.
 
 </details>
 
@@ -432,6 +452,7 @@ npm --prefix apps/desktop run tauri -- build -- --offline --locked
 | Predictive Breeding (`GP-PB`) | Zenodo Apple (`4912025`), Mango (`24826295`), Soay Sheep (`5004228`), Rice (`21775417`), CQI (`1,338`) | Sandbox diff `0.0`, Model Card LOEO `model_rmse=0.4203` vs `baseline_rmse=0.7826` (`skill=0.7116`), Soay `F0..F2`, CQI `378` origins / `28` cultivars | [python-crosscheck.json](docs/evidence/pb/python-crosscheck.json) · [verification.md](docs/evidence/pb/verification.md) |
 | Grounded Bilingual AI (`58` cases) | `KB-001`..`KB-050` (`OLLAMA_NO_CLOUD=1`) | `gemma4:e2b` **57/58 (98.28%)**, `qwen2.5-coder:3b` **55/58 (94.83%)**, **100%** valid citations | [ai-eval-58.json](docs/evidence/pb/ai-eval-58.json) |
 | Live Packaged WebView2 Smoke | `GenomePlus.exe` across 12 screens + BrAPI | All 12 menus, BrAPI (`269` acc / `114` trials / `43,570` obs), `SYN-*` sandbox, `320–1920 px`, `page_errors: []` | [native-smoke.json](docs/evidence/pb/native-smoke.json) |
+| Advanced Genomics (`AG0–AG10`) | `R01–R14` upstream fixtures, `tol_156.xml`, `OG0000005`, *S. cerevisiae* R64, `average-graph-links.csv` | **65/65** Rust unit/integration + **3/3** ignored real-dataset/Ollama + **8/8** Playwright PASS; CFG hardened MSVC binaries verified via `rea` (`guard_cf: enabled`, `exposed: 0`) | [ag10/verification.md](docs/evidence/ag10/verification.md) · [ag10/benchmarks.md](docs/evidence/ag10/benchmarks.md) |
 
 <details>
 <summary><strong>Governance, dataset manifests & upstream references</strong></summary>

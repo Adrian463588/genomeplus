@@ -1,0 +1,24 @@
+# AG10 Verification & Production Hardening Evidence (`AG0–AG10`)
+
+- **Date:** 2026-12-05
+- **Workspace Baseline & Regression Gates:**
+  - `cargo fmt --all -- --check`: **PASS**
+  - `cargo clippy --workspace --all-targets --offline --locked -- -D warnings`: **PASS** (`0` warnings)
+  - `cargo test --workspace --offline --locked`: **65 passed, 0 failed, 3 ignored** across `lib`, `ag1_dataset_hub`, `ag2_seq_engine`, `ag3_variant_intel`, `ag4_cohort_query`, `ag5_single_cell_sparse`, `ag6_comparative`, `ag7_evo_networks`, `ag8_scientific_ai`, `ag9_workflow_dag`, `breeding`, `browser_variants`, `predictive_breeding`, `qc`, `sprint08`, `workflows_5_7`, and `workspace`.
+  - `cargo test -p genomeplus-workbench --offline --locked -- --ignored`: **3 passed, 0 failed** (`isolated_ollama_answers_galaxy_qc`, `wheat_cattle_rice_real_datasets`, `pb08_real_apple_mango_sheep_rice_and_coffee_origin_distinction`).
+  - `apps/desktop`: `npm run typecheck && npm run build && npm run test:e2e`: **PASS** (`8/8` Playwright tests `320px..1920px` Light/Dark; `0` failures).
+  - `git diff --exit-code Cargo.lock`: exit `0` (`Cargo.lock` completely unchanged; `--offline --locked` honored across AG0–AG10).
+- **Security, License & SBOM Gates:**
+  - `.\output\audit-tools\bin\cargo-audit.exe audit --no-fetch`: **0 vulnerabilities** across 560 crates (`1` unmaintained advisory for transitive `chrono`).
+  - `Cargo.lock` clean-room check: `0` GPL-3.0 crates (`forester`/`OwnGenome` clean-room Rust), `0` `axum`, `0` `ferro-hgvs`.
+  - CycloneDX 1.6 SBOM: [SBOM.json](../../../output/release-ag10/SBOM.json) (`513` components; SHA-256 `d4a54cd1c703aac8e0b94b81add4a7b16895f02e8fff17f17beda3a96a667c4e`).
+- **MSVC CFG Hardened Build & `rea` Audit (`output/release-ag10/`):**
+  - Build command: `$env:RUSTFLAGS = "-C control-flow-guard -C link-arg=/DEBUG:NONE"; cargo build --release --workspace --offline --locked`
+  - `genomeplus.exe` (`28,047,872` bytes, SHA-256 `859db2f3f2c071e9532fe94be0587d821095748dc356bdce4383c8a2ad848916`): `guard_cf: enabled`, `cfg_instrumented: enabled`, `dynamic_base: enabled`, `high_entropy_va: enabled`, `nx_compat: enabled`, `audit_release_exposure exposed: 0`, `native.debug_companions: 0`, `native.pdb_path: 0` (`ev_bcb7d66a...`, `ev_f5b64b7a...`).
+  - `genomeplus-workbench.exe` (`8,371,712` bytes, SHA-256 `5894a9187ccc2794b1b5b636b5c0a502db712073408103c975b19179d834f8f0`): `guard_cf: enabled`, `cfg_instrumented: enabled` (`ev_02c057e3...`).
+  - `inspect_sqlite_database`: verified `m20261205_000001..000009` migrations and `33` SQLite tables (`ev_2193908b...`, `ev_812295dd...`).
+- **Benchmarks:** Actual measured release CLI wall-clock timings recorded in [benchmarks.md](benchmarks.md).
+- **Explicit Host & External Prerequisites:**
+  - `no_clean_vm`: verified locally on developer Windows 11 x64 workstation; external clean-VM installer pass not performed in this sandbox.
+  - `authenticode_present: disabled`: local release PE binaries are unsigned (checksums published in `output/release-ag10/SHA256SUMS.txt`).
+  - Optional external scientific binaries (`bwa-mem3`, `deepvariant`, `hmmsearch`) were absent on host PATH/Docker/WSL2 and remain honestly gated `available: false` without synthetic outputs.
