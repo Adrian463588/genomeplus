@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "check": "Neutral Seeded Inheritance Sandbox (AlphaSimR coding)",
+      "expected_mean_diff": 0.0,
+      "expected_std_diff": 0.0,
+      "empirical_mean_abs_error_n2000": 0.00725,
+      "status": "PASS"
+    },
+    {
+      "check": "GBLUP LOEO Naive Baseline & Calibration Card",
+      "baseline_rmse": 0.7826293379087926,
+      "model_rmse": 0.42029295961238666,
+      "skill_score": 0.7116021739650802,
+      "coverage_90": 1.0,
+      "max_oracle_diff": 0.0,
+      "status": "PASS"
+    },
+    {
+      "check": "Soay Sheep (Ovis aries) Observed Pedigree Timeline",
+      "individuals": 66,
+      "founders": 8,
+      "max_generation": 2,
+      "status": "PASS"
+    },
+    {
+      "check": "Coffee CQI Geographic Origin vs Cultivar Separation",
+      "total_records": 1338,
+      "distinct_origins": 378,
+      "distinct_cultivars": 28,
+      "unspecified_cultivar_count": 335,
+      "missing_altitude_count": 229,
+      "status": "PASS"
+    }
+  ]
+}

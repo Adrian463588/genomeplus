@@ -1,0 +1,7 @@
+accession_code,name,species,ploidy,origin,breeding_program,catalog_source
+BRAHMAN-01,Brahman Sire A,Bos taurus,2,Tropical Beef,Bos indicus/taurus ref,Fixture
+BELG-02,Belgian Blue Cow B,Bos taurus,2,Belgium,Mastat muscling ref,Fixture
+MERINO-01,Blue Merino Ram,Ovis aries,2,Australia,Wool sheep ref,Fixture
+WCR-GESHA,Gesha,Coffea arabica,4,Panama / Ethiopia,WCR Catalog,Fixture
+WCR-ROBUSTA,Conilon Robusta,Coffea canephora,2,Brazil,WCR Catalog,Fixture
+ORYZA-IR64,IR64,Oryza sativa,2,Philippines (IRRI),Indica lowland,Fixture

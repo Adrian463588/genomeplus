@@ -604,6 +604,8 @@ export const api = {
   breedingComputePedigreeA: (projectId: number) =>
     invoke<PedigreeAMatrixResult>('breeding_compute_pedigree_a', { projectId }),
   breedingLoadWcrCatalog: () => invoke<WcrCatalog | null>('breeding_load_wcr_catalog'),
+  breedingImportBrapi: (projectId: number) =>
+    invoke<{ accessions: number; trials: number; observations: number } | null>('breeding_import_brapi', { projectId }),
   breedingExportBrapi: (projectId: number) => invoke<boolean>('breeding_export_brapi', { projectId }),
   breedingExportReport: (
     projectId: number,
@@ -619,6 +621,44 @@ export const api = {
       limitations,
       format,
     }),
+  pbCheckCompatibility: (projectId: number, parentACode: string, parentBCode: string) =>
+    invoke<CompatibilityResult>('pb_check_compatibility', { projectId, parentACode, parentBCode }),
+  pbCompareParents: (projectId: number, parentACode: string, parentBCode: string) =>
+    invoke<ParentComparisonResult>('pb_compare_parents', { projectId, parentACode, parentBCode }),
+  pbPedigreeTimeline: (projectId: number) =>
+    invoke<PedigreeTimelineResult>('pb_pedigree_timeline', { projectId }),
+  pbRunSyntheticSandbox: (projectId: number, request: SandboxRequest) =>
+    invoke<SandboxResult>('pb_run_synthetic_sandbox', { projectId, request }),
+  pbEvaluateModelCard: (
+    projectId: number,
+    panelKey: string,
+    species: string,
+    ploidy: number,
+    traitName: string,
+    cvMode: 'grouped_k_fold' | 'leave_one_environment_out',
+    kFolds: number,
+    lambdaRidge: number,
+    mafMin: number,
+  ) =>
+    invoke<ModelCardResult>('pb_evaluate_model_card', {
+      projectId,
+      panelKey,
+      species,
+      ploidy,
+      traitName,
+      cvMode,
+      kFolds,
+      lambdaRidge,
+      mafMin,
+    }),
+  pbCoffeeOriginSummary: () =>
+    invoke<CoffeeOriginCultivarSummary | null>('pb_coffee_origin_summary'),
+  pbDomainEvents: (projectId: number) =>
+    invoke<DomainEvent[]>('pb_domain_events', { projectId }),
+  pbScenarios: (projectId: number) =>
+    invoke<PbSyntheticScenario[]>('pb_scenarios', { projectId }),
+  pbModelCards: (projectId: number) =>
+    invoke<PbModelCard[]>('pb_model_cards', { projectId }),
 };
 
 export type BreedingPanelOption = {
@@ -842,6 +882,183 @@ export type PedigreeAMatrixResult = {
 export type WcrCatalog = {
   source: string;
   entries: { slug: string; name: string; species: string; ploidy: number; summary: string; url: string }[];
+};
+
+export type AccessionProfile = {
+  accession_code: string;
+  name: string;
+  species: string;
+  ploidy: number;
+  origin: string;
+  cultivar_or_breed: string;
+  aliases: string[];
+};
+
+export type CompatibilityResult = {
+  compatible: boolean;
+  status: 'compatible_species' | 'species_mismatch' | 'ploidy_mismatch' | 'ambiguous_identity';
+  parent_a: string;
+  parent_b: string;
+  species_a: string;
+  species_b: string;
+  ploidy_a: number;
+  ploidy_b: number;
+  reason: string;
+  disclaimer: string;
+};
+
+export type ParentComparisonResult = {
+  parent_a: AccessionProfile;
+  parent_b: AccessionProfile;
+  compatibility: CompatibilityResult;
+  trait_rows: {
+    trait_name: string;
+    unit: string;
+    parent_a_n: number;
+    parent_a_mean: number | null;
+    parent_a_min: number | null;
+    parent_a_max: number | null;
+    parent_b_n: number;
+    parent_b_mean: number | null;
+    parent_b_min: number | null;
+    parent_b_max: number | null;
+    missing_note: string | null;
+  }[];
+  limitations: string[];
+};
+
+export type PedigreeTimelineResult = {
+  total_individuals: number;
+  founder_count: number;
+  max_generation: number;
+  nodes: {
+    accession_code: string;
+    sire_code: string;
+    dam_code: string;
+    species: string;
+    sex: string;
+    generation: number;
+    generation_label: string;
+    is_founder: boolean;
+    observed: boolean;
+  }[];
+  limitations: string[];
+};
+
+export type SandboxRequest = {
+  seed: number;
+  parent_a_dosages: number[];
+  parent_b_dosages: number[];
+  additive_effects: number[];
+  dominance_effects: number[];
+  env_sd: number;
+  n_progeny: number;
+};
+
+export type SandboxResult = {
+  scenario_id: string;
+  observed: boolean;
+  seed: number;
+  loci_count: number;
+  n_progeny: number;
+  expected_mean: number;
+  expected_std: number;
+  simulated_mean: number;
+  simulated_std: number;
+  simulated_p10: number;
+  simulated_p50: number;
+  simulated_p90: number;
+  histogram_bins: { label: string; lower: number; upper: number; count: number }[];
+  locus_details: {
+    locus_id: string;
+    parent_a_dosage: number;
+    parent_b_dosage: number;
+    expected_prob: number[];
+    simulated_freq: number[];
+  }[];
+  method: string;
+  assumptions: string[];
+  limitations: string[];
+};
+
+export type ModelCardResult = {
+  trait_name: string;
+  cv_mode: string;
+  ploidy: number;
+  lambda_ridge: number;
+  n_observations: number;
+  n_folds: number;
+  model_rmse: number;
+  model_mae: number;
+  pearson_r: number | null;
+  spearman_rho: number | null;
+  baseline_rmse: number;
+  baseline_mae: number;
+  skill_score: number;
+  mean_bias: number;
+  calibration_slope: number | null;
+  coverage_90: number;
+  method: string;
+  limitations: string[];
+};
+
+export type CoffeeOriginCultivarSummary = {
+  total_records: number;
+  distinct_origins: number;
+  distinct_cultivars: number;
+  unspecified_cultivar_count: number;
+  missing_altitude_count: number;
+  missing_processing_note: string;
+  top_groups: {
+    geographic_origin: string;
+    cultivar: string;
+    species: string;
+    n_samples: number;
+    mean_cup_points: number;
+    mean_altitude_m: number | null;
+    missing_altitude_count: number;
+  }[];
+};
+
+export type DomainEvent = {
+  id: number;
+  project_id: number;
+  correlation_id: string;
+  event_type: string;
+  aggregate_id: string;
+  payload_json: string;
+  occurred_at: number;
+};
+
+export type PbSyntheticScenario = {
+  id: number;
+  project_id: number;
+  scenario_code: string;
+  seed: number;
+  loci_count: number;
+  offspring_count: number;
+  expected_mean: string;
+  expected_std: string;
+  simulated_mean: string;
+  simulated_std: string;
+  summary_json: string;
+  created_at: number;
+};
+
+export type PbModelCard = {
+  id: number;
+  project_id: number;
+  trait_name: string;
+  species: string;
+  cv_mode: string;
+  sample_count: number;
+  baseline_rmse: string;
+  model_rmse: string;
+  skill_score: string;
+  bias: string;
+  coverage_90: string;
+  card_json: string;
+  created_at: number;
 };
 
 export function explain(error: unknown): string {

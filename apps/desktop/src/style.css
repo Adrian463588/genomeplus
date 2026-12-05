@@ -1,6 +1,8 @@
 @import url('./tokens.css');
 
 * { box-sizing: border-box; }
+.breeding-bundle > summary,
+.breeding-bundle button { min-block-size: 44px; min-inline-size: 44px; }
 body {
   margin: 0;
   background: var(--canvas);

@@ -1,8 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use genomeplus_workbench::{
-    Artifact, AuditEvent, BreedingOverview, ChatMessage, Error, GblupRequest, GwasRequest, Project,
-    ProjectFile, Reference, Run, Sample, WorkflowRunView, Workspace, WorkspaceInfo,
+    Artifact, AuditEvent, BrapiImportSummary, BreedingOverview, ChatMessage, DomainEvent, Error,
+    GblupRequest, GwasRequest, PbModelCard, PbSyntheticScenario, Project, ProjectFile, Reference,
+    Run, Sample, WorkflowRunView, Workspace, WorkspaceInfo,
     annotation::{self, ClinVarAnnotationResult},
     assistant::{Answer, AssistantContext, ContextMetric, Model, Ollama},
     benchmark::{self, ExternalToolStatus, GiabBenchmarkResult},
@@ -10,6 +11,10 @@ use genomeplus_workbench::{
     browser::{self, TrackRegionResult},
     genetics::{self, PedigreeSimulation, PopulationAnalysisResult},
     pangenome::{self, PangenomeGraphResult},
+    pb::{
+        self, CoffeeOriginCultivarSummary, CompatibilityResult, ModelCardResult,
+        ParentComparisonResult, PedigreeTimelineResult, SandboxRequest, SandboxResult,
+    },
     quantgen::{
         CvMode, GblupCvResult, GenotypeSummary, GrmResult, GwasResult, LdSummaryResult, PcaResult,
         PedigreeAMatrixResult,
@@ -1620,6 +1625,22 @@ async fn breeding_load_wcr_catalog(paths: State<'_, AppPaths>) -> Reply<Option<W
 }
 
 #[tauri::command]
+async fn breeding_import_brapi(
+    app: tauri::AppHandle,
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<Option<BrapiImportSummary>> {
+    let Some(source) = pick_file(&app, "Choose breeding bundle", "json").await? else {
+        return Ok(None);
+    };
+    Ok(Some(
+        workspace
+            .import_project_brapi_file(project_id, &source)
+            .await?,
+    ))
+}
+
+#[tauri::command]
 async fn breeding_export_brapi(
     app: tauri::AppHandle,
     workspace: State<'_, Workspace>,
@@ -1666,6 +1687,121 @@ async fn breeding_export_report(
         body,
     )
     .await
+}
+
+#[tauri::command]
+async fn pb_check_compatibility(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    parent_a_code: String,
+    parent_b_code: String,
+) -> Reply<CompatibilityResult> {
+    Ok(workspace
+        .pb_check_compatibility(project_id, &parent_a_code, &parent_b_code)
+        .await?)
+}
+
+#[tauri::command]
+async fn pb_compare_parents(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    parent_a_code: String,
+    parent_b_code: String,
+) -> Reply<ParentComparisonResult> {
+    Ok(workspace
+        .pb_compare_parents(project_id, &parent_a_code, &parent_b_code)
+        .await?)
+}
+
+#[tauri::command]
+async fn pb_pedigree_timeline(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<PedigreeTimelineResult> {
+    Ok(workspace.pb_pedigree_timeline(project_id).await?)
+}
+
+#[tauri::command]
+async fn pb_run_synthetic_sandbox(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    request: SandboxRequest,
+) -> Reply<SandboxResult> {
+    Ok(workspace
+        .pb_run_synthetic_sandbox(project_id, request)
+        .await?)
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+async fn pb_evaluate_model_card(
+    workspace: State<'_, Workspace>,
+    paths: State<'_, AppPaths>,
+    project_id: i64,
+    panel_key: String,
+    species: String,
+    ploidy: i64,
+    trait_name: String,
+    cv_mode: CvMode,
+    k_folds: usize,
+    lambda_ridge: f64,
+    maf_min: f64,
+) -> Reply<ModelCardResult> {
+    let path = resolve_breeding_panel_path(&paths.asset_root, &panel_key)?;
+    Ok(workspace
+        .pb_evaluate_model_card(
+            project_id,
+            &species,
+            GblupRequest {
+                path,
+                ploidy,
+                trait_name,
+                cv_mode,
+                k_folds,
+                lambda_ridge,
+                maf_min,
+            },
+        )
+        .await?)
+}
+
+#[tauri::command]
+async fn pb_coffee_origin_summary(
+    paths: State<'_, AppPaths>,
+) -> Reply<Option<CoffeeOriginCultivarSummary>> {
+    let cqi = paths.asset_root.join("data/breeding/coffee_cqi_trials.csv");
+    if !cqi.is_file() {
+        return Ok(None);
+    }
+    let summary =
+        tauri::async_runtime::spawn_blocking(move || pb::summarize_coffee_origin_vs_cultivar(&cqi))
+            .await
+            .map_err(|_| Error::Invalid("Coffee origin summary worker stopped."))??;
+    Ok(Some(summary))
+}
+
+#[tauri::command]
+async fn pb_domain_events(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<Vec<DomainEvent>> {
+    Ok(workspace.list_domain_events(project_id, 60).await?)
+}
+
+#[tauri::command]
+async fn pb_scenarios(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<Vec<PbSyntheticScenario>> {
+    Ok(workspace.list_pb_scenarios(project_id).await?)
+}
+
+#[tauri::command]
+async fn pb_model_cards(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<Vec<PbModelCard>> {
+    Ok(workspace.list_pb_model_cards(project_id).await?)
 }
 
 fn main() {
@@ -1742,8 +1878,18 @@ fn main() {
             breeding_run_gblup_cv,
             breeding_compute_pedigree_a,
             breeding_load_wcr_catalog,
+            breeding_import_brapi,
             breeding_export_brapi,
-            breeding_export_report
+            breeding_export_report,
+            pb_check_compatibility,
+            pb_compare_parents,
+            pb_pedigree_timeline,
+            pb_run_synthetic_sandbox,
+            pb_evaluate_model_card,
+            pb_coffee_origin_summary,
+            pb_domain_events,
+            pb_scenarios,
+            pb_model_cards
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {

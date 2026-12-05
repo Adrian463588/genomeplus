@@ -191,7 +191,7 @@ async fn isolates_reports_and_syncs_all_33_knowledge_entries() {
     assert_eq!(projects.len(), 1);
     assert_eq!(projects[0].id, p_b.id);
 
-    // FTS5 active in SQLite and 43 KB entries indexed on workspace open/sync.
+    // FTS5 active in SQLite and 50 KB entries indexed on workspace open/sync.
     let info = workspace.workspace_info().await.unwrap();
     assert!(info.fts5_enabled);
     drop(workspace);
@@ -208,6 +208,6 @@ async fn isolates_reports_and_syncs_all_33_knowledge_entries() {
         .fetch_one(&pool)
         .await
         .unwrap();
-    assert_eq!(kb_count, 43);
-    assert_eq!(fts_count, 43);
+    assert_eq!(kb_count, 50);
+    assert_eq!(fts_count, 50);
 }

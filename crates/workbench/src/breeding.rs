@@ -9,8 +9,8 @@ use std::{
     path::Path,
 };
 
-const MAX_CSV_BYTES: usize = 32 * 1024 * 1024;
-const MAX_ROWS: usize = 50_000;
+pub(crate) const MAX_CSV_BYTES: usize = 32 * 1024 * 1024;
+pub(crate) const MAX_ROWS: usize = 50_000;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct GermplasmInput {
@@ -123,13 +123,13 @@ pub struct BrapiStatus {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct BrapiBundle {
+pub struct BrapiBundle<T = BrapiTrial, O = BrapiObservation> {
     #[serde(rename = "brapiVersion")]
     pub brapi_version: String,
     pub metadata: BrapiMetadata,
     pub germplasm: Vec<BrapiGermplasm>,
-    pub trials: Vec<BrapiTrial>,
-    pub observations: Vec<BrapiObservation>,
+    pub trials: Vec<T>,
+    pub observations: Vec<O>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -161,7 +161,7 @@ pub struct BrapiTrial {
     pub season: String,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub struct BrapiObservation {
     #[serde(rename = "germplasmDbId")]
     pub germplasm_db_id: String,
@@ -672,7 +672,20 @@ pub fn export_brapi_v21(
     trials: &[BrapiTrial],
     observations: &[BrapiObservation],
 ) -> Result<String, Error> {
+    encode_brapi(germplasm.to_vec(), trials.to_vec(), observations.to_vec())
+}
+
+pub(crate) fn encode_brapi<T: Serialize, O: Serialize>(
+    germplasm: Vec<BrapiGermplasm>,
+    trials: Vec<T>,
+    observations: Vec<O>,
+) -> Result<String, Error> {
     let total = germplasm.len() + trials.len() + observations.len();
+    if total > MAX_ROWS {
+        return Err(Error::Invalid(
+            "A breeding bundle can contain at most 50,000 records.",
+        ));
+    }
     let bundle = BrapiBundle {
         brapi_version: "2.1".to_owned(),
         metadata: BrapiMetadata {
@@ -687,20 +700,35 @@ pub fn export_brapi_v21(
                 message_type: "INFO".to_owned(),
             }],
         },
-        germplasm: germplasm.to_vec(),
-        trials: trials.to_vec(),
-        observations: observations.to_vec(),
+        germplasm,
+        trials,
+        observations,
     };
-    Ok(serde_json::to_string_pretty(&bundle)?)
+    let raw = serde_json::to_string_pretty(&bundle)?;
+    if raw.len() > MAX_CSV_BYTES {
+        return Err(Error::Invalid("The breeding bundle exceeds 32 MiB."));
+    }
+    Ok(raw)
 }
 
 pub fn import_brapi_v21(raw_json: &str) -> Result<BrapiBundle, Error> {
+    decode_brapi(raw_json)
+}
+
+pub(crate) fn decode_brapi<T: serde::de::DeserializeOwned, O: serde::de::DeserializeOwned>(
+    raw_json: &str,
+) -> Result<BrapiBundle<T, O>, Error> {
     if raw_json.len() > MAX_CSV_BYTES {
         return Err(Error::Invalid("BrAPI JSON exceeds 32 MB import budget."));
     }
-    let bundle: BrapiBundle = serde_json::from_str(raw_json)?;
+    let bundle: BrapiBundle<T, O> = serde_json::from_str(raw_json.trim_start_matches('\u{feff}'))?;
     if !bundle.brapi_version.starts_with("2.") {
         return Err(Error::Invalid("Unsupported BrAPI version (expected 2.x)."));
+    }
+    if bundle.germplasm.len() + bundle.trials.len() + bundle.observations.len() > MAX_ROWS {
+        return Err(Error::Invalid(
+            "A breeding bundle can contain at most 50,000 records.",
+        ));
     }
     for g in &bundle.germplasm {
         if g.accession_number.trim().is_empty() || g.species.trim().is_empty() || g.ploidy < 1 {

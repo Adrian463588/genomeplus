@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, desktop, explain } from './api';
@@ -12,10 +12,14 @@ import { Expression } from './expression';
 import { Workflows } from './workflows';
 import { Reports } from './reports';
 import { AdvancedGenetics } from './advanced';
-import { PrecisionBreeding } from './breeding';
 import { Assistant } from './assistant';
 import { Settings } from './settings';
 import './style.css';
+
+const PrecisionBreeding = lazy(async () => {
+  const { PrecisionBreeding } = await import('./breeding');
+  return { default: PrecisionBreeding };
+});
 
 export type Tab =
   | 'overview'
@@ -735,7 +739,11 @@ function ProjectWorkspace({
       {tab === 'variants' && <Variants projectId={projectId} files={files} references={references} />}
       {tab === 'expression' && <Expression projectId={projectId} files={files} onWorkflowDone={load} />}
       {tab === 'advanced' && <AdvancedGenetics projectId={projectId} files={files} onWorkflowDone={load} />}
-      {tab === 'breeding' && <PrecisionBreeding projectId={projectId} projectName={project.name} />}
+      {tab === 'breeding' && (
+        <Suspense fallback={<p role="status">Opening precision breeding…</p>}>
+          <PrecisionBreeding projectId={projectId} projectName={project.name} />
+        </Suspense>
+      )}
       {tab === 'workflows' && <Workflows projectId={projectId} files={files} workflowRuns={workflowRuns} onChanged={load} />}
       {tab === 'reports' && <Reports projectId={projectId} projectName={project.name} runs={runs} workflowRuns={workflowRuns} datasets={datasets} />}
       {tab === 'assistant' && <Assistant projectId={projectId} runId={completed} qcRuns={runs} workflowRuns={workflowRuns} />}

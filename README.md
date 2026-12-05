@@ -9,14 +9,14 @@ Offline-first Windows x64 bioinformatics research workstation built with Rust, T
 ## Download for Windows
 
 - **Latest release**: [GenomePlus v0.1.0](https://github.com/Adrian463588/genomeplus/releases/tag/v0.1.0)
-- **Windows x64 installer**: [`GenomePlus_0.1.0_x64-setup.exe`](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/GenomePlus_0.1.0_x64-setup.exe) (`4,910,705` bytes, NSIS setup)
+- **Windows x64 installer**: [`GenomePlus_0.1.0_x64-setup.exe`](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/GenomePlus_0.1.0_x64-setup.exe) (`5,499,283` bytes, NSIS setup)
 - **Checksums file**: [`SHA256SUMS.txt`](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/SHA256SUMS.txt)
 - **Target platform**: Windows 10 / Windows 11 (x64) with Microsoft Edge WebView2 Runtime
-- **Standalone executable**: `GenomePlus.exe` (`21,216,768` bytes)
+- **Standalone executable**: `GenomePlus.exe` (`24,518,656` bytes)
 - **Verified SHA-256 checksums** (`output/release-0.1.0/SHA256SUMS.txt`):
-  - `GenomePlus_0.1.0_x64-setup.exe`: `0f92f0fde286a6911acf2a7e805a5cd463f121e5d8f611a10b1443e1f0025b11`
-  - `GenomePlus.exe`: `98ca1dfbfe8725750b14271f9a81370de1a034e0978b4f9f6f9d854382ac8800`
-  - `SBOM.json` (430 components, CycloneDX 1.6): `e5bc80c9cad116e1270811697ce4df853aa1dab3e48c1eee885e05134c01ef3d`
+  - `GenomePlus_0.1.0_x64-setup.exe`: `f8b8446f100dc71471daaa0f388a19c7a2b5df5207dfa8fc1e40ddcd3bf63e68`
+  - `GenomePlus.exe`: `763907c1e16d9bc34b1c48351247819017965bdae4d4d557c2e309c567a9736f`
+  - `SBOM.json` (CycloneDX/cargo component inventory): `124d011a31f2a08e154bf100936240b1f574f1b1113496f14cb5ca11913ae12a`
 - **Signing disclosure**: The Windows installer and executable are currently **unsigned** (no Authenticode certificate; Windows Defender SmartScreen may display an unknown-publisher warning until signed). Always verify the downloaded file against `SHA256SUMS.txt`.
 - **Optional local runtimes**:
   - **Local AI assistant**: requires local Ollama (`OLLAMA_NO_CLOUD=1`) running at `http://127.0.0.1:11434`. Core bioinformatics workflows operate normally without Ollama.
@@ -30,7 +30,7 @@ GenomePlus keeps sequencing metadata, indexed track queries, statistical runs, a
 
 - **Offline-first & project-isolated**: Projects, samples, references, file checksums, workflow jobs, and opt-in assistant transcripts live in a local SQLite WAL + FTS5 database via SeaORM. Raw FASTA, BAM, BED, and VCF files remain outside the database and are read through bounded streaming parsers with SHA-256 verification.
 - **Deterministic engines first**: Rust computes all base counts, Phred+33 profiles, BAM alignment depth (`0xF04`), merged BED union intervals, VCF/ClinVar allele joins, GIAB precision/recall/F1 metrics, Mendelian crosses, exact Hardy-Weinberg p-values, single-cell PCA/k-means, and GFA v1.0 graph topologies.
-- **Citation-grounded local assistant**: The local Ollama integration (`127.0.0.1` only, cloud models blocked) searches 33 curated methodology notes and current verified project results, checks structured evidence IDs against an explicit allowlist, guards numeric claims, and refuses clinical diagnosis or prompt-injection attempts.
+- **Citation-grounded local assistant**: The local Ollama integration (`127.0.0.1` only, cloud models blocked) searches 50 curated methodology notes (`KB-001`..`KB-050`) and current verified project results, checks structured evidence IDs against an explicit allowlist, guards numeric claims, and refuses clinical diagnosis, biological ranking prescriptions, or prompt-injection attempts.
 
 ---
 
@@ -90,9 +90,13 @@ Three specialized sub-modules behind progressive disclosure: Mendelian pedigree 
 ![Advanced genetics screen](docs/screenshots/advanced-genetics.png)
 
 ### Precision breeding
-Offline computational genomics and precision breeding workbench: MIAPPE/BrAPI v2.1 germplasm and multi-environment trial management, diploid-guarded VanRaden Method 1 GRM heatmap, Jacobi PCA, pairwise LD $r^2$, OLS GWAS with PC covariates, leakage-free Grouped K-Fold / LOEO GBLUP cross-validation, Finlay-Wilkinson G×E stability across CIMMYT wheat and Coffee Quality Institute trials, 117 real World Coffee Research varieties, curated Rice/Wheat/Coffee/Cattle QTL evidence, and Henderson tabular pedigree $A$-matrix + Wright inbreeding $F$.
+Offline computational genomics and precision breeding workbench: MIAPPE/BrAPI v2.1 germplasm and multi-environment trial management, taxonomic/ploidy parent compatibility guard (`Bos taurus × Ovis aries` blocked; ambiguous geographic-only labels without cultivars flagged), unit-aligned observed parent comparison (explicit `Missing`, zero composite scores), clean-room `AlphaSimR`-aligned seeded Mendelian inheritance sandbox (`SYN-*`), diploid-guarded VanRaden Method 1 GRM heatmap, Jacobi PCA, pairwise LD $r^2$, OLS GWAS with PC covariates, leakage-free Grouped K-Fold / LOEO GBLUP cross-validation + retrospective Model Card (naive baseline RMSE, skill score, bias, calibration slope, 90% coverage), Finlay-Wilkinson G×E stability across CIMMYT wheat and Coffee Quality Institute origin-vs-cultivar profiles, 117 real World Coffee Research varieties, curated Apple/Mango/Rice/Wheat/Coffee/Sheep/Cattle evidence, topological generation timeline (`F0..Fk`), Henderson tabular pedigree $A$-matrix + Wright inbreeding $F$, and immutable SQLite domain events.
+
+Choose **Export BrAPI v2.1** to save a project bundle. In the destination project, open **Germplasm & trials → Import breeding bundle**. GenomePlus keeps measurements, their trial and accession links, and observation provenance. The offline GenomePlus JSON profile accepts bundles up to 32 MiB and 50,000 records. [Exchange specification](specs/breeding-bundle-roundtrip.md)
 
 ![Precision breeding screen](docs/screenshots/precision-breeding.png)
+
+![Parent comparison and neutral inheritance sandbox](docs/screenshots/pb-sandbox.png)
 
 ### Workflows
 Run deterministic GIAB HG002 regional concordance benchmarks (`98,273` confident bases: SNV `F1 = 1.0000`, Indel `F1 = 0.9268`), monitor persisted job states, cancel running jobs, and inspect parameters and logs behind disclosure.
@@ -118,7 +122,7 @@ Light/Dark/System theme selector, Ollama local-only instructions, workspace SQLi
 
 ## Entity relationship diagram
 
-Derived directly from the SeaORM migrations (`m20261205_000001_workspace`, `m20261205_000002_full_workbench`, and `m20261205_000003_breeding_expansion`) in [crates/workbench/src/store.rs](crates/workbench/src/store.rs):
+Derived directly from the SeaORM migrations (`m20261205_000001_workspace`, `m20261205_000002_full_workbench`, `m20261205_000003_breeding_expansion`, and `m20261205_000004_predictive_breeding`) in [crates/workbench/src/store.rs](crates/workbench/src/store.rs):
 
 ```mermaid
 erDiagram
@@ -134,6 +138,9 @@ erDiagram
     projects ||--o{ phenotype_observations : records
     projects ||--o{ pedigree_edges : tracks
     projects ||--o{ trait_evidence : annotates
+    projects ||--o{ pb_synthetic_scenarios : simulates
+    projects ||--o{ pb_model_cards : evaluates
+    projects ||--o{ domain_events : audits
     breeding_trials ||--o{ phenotype_observations : measures
     artifacts ||--o{ runs : inputs
     samples ||--o{ project_files : associates
@@ -285,6 +292,37 @@ erDiagram
         text trait_name
         text citation_url
     }
+    pb_synthetic_scenarios {
+        int id PK
+        int project_id FK
+        text scenario_code
+        int seed
+        int loci_count
+        int offspring_count
+        text expected_mean
+        text simulated_mean
+    }
+    pb_model_cards {
+        int id PK
+        int project_id FK
+        text trait_name
+        text species
+        text cv_mode
+        int sample_count
+        text baseline_rmse
+        text model_rmse
+        text skill_score
+        text coverage_90
+    }
+    domain_events {
+        int id PK
+        int project_id FK
+        text correlation_id
+        text event_type
+        text aggregate_id
+        text payload_json
+        int occurred_at
+    }
 ```
 
 > `knowledge_entries` is additionally indexed into a SQLite virtual full-text table `knowledge_fts(id, topic, title, text)` for fast bilingual term retrieval.
@@ -320,7 +358,7 @@ flowchart TD
     Overview --> Variants[Variants: Filter VCF + REF check + ClinVar GRCh38 join]
     Overview --> Expr[Gene expression: Validate design + Run PyDESeq2]
     Overview --> Adv[Advanced genetics: Pedigree / HWE / Single-cell / Pangenome GFA]
-    Overview --> Breeding[Precision breeding: Germplasm / GRM / GBLUP / Coffee / Pedigree A]
+    Overview --> Breeding[Precision breeding: Germplasm / Parent guard & sandbox / GRM / GBLUP Model Card / Coffee & crops / Pedigree timeline & A]
     Overview --> Workflows[Workflows: GIAB benchmark + Job queue]
     Workflows --> Reports
 
@@ -376,8 +414,9 @@ npm --prefix apps/desktop run tauri -- build -- --offline --locked
 | RNA-seq Differential Expression | Bioconductor `pasilla` (7 samples, `~ layout + condition`) | `14,599` input genes -> `9,921` prefiltered -> `8,382` padj -> `1,113` `< 0.05` (`PyDESeq2 0.5.4`) | R DESeq2 optional (not installed locally) |
 | Advanced Genetics (Sprint 8) | Specified pedigree/HWE/SC/GFA fixtures (`fixtures/sprint08/`) | Exact Mendelian ratios, exact Wigginton HWE p, `Silhouette 0.952`, GFA bubble junctions | Cross-checked via [verify_sprint08.py](scripts/verify_sprint08.py) |
 | Precision Breeding Kernels (`quantgen.rs`) | Mrode cattle pedigree, Dryad Equus (`36x250`), Rice (`220x200`), CIMMYT Wheat (`ploidy=6`), diploid GWAS & LOEO GBLUP | Henderson $A$ delta `0.0`; GRM max delta `<= 2.13e-14`; PCA cosine `>= 0.9999999999999998`; GWAS delta `5.33e-15`; GBLUP LOEO `r=0.8068` (`5.00e-16` RMSE delta); explicit `ploidy!=2` guard | Cross-checked via [verify_breeding.py](scripts/verify_breeding.py) ([python-crosscheck.json](docs/evidence/breeding/python-crosscheck.json)) |
-| Held-out Bilingual AI Eval (50 cases EN/ID) | `KB-001`..`KB-043` + `galaxy-qc.json` (`OLLAMA_NO_CLOUD=1`) | `gemma4:e2b`: **49/50 (98.0%)**, **100% valid citations**, p50 `840.5 ms`; `qwen2.5-coder:3b`: **48/50 (96.0%)**, **100% valid citations** | [ai-eval-50.json](docs/evidence/breeding/ai-eval-50.json) |
-| Native WebView2 Desktop Smoke | Packaged `GenomePlus.exe` across Sprints 0–10 + Precision breeding | All 12 menus, `Ctrl+K`, polyploid guard, Henderson $A$, DPI 150%, `320–1920 px`, `page_errors: []` | [native-smoke.json](docs/evidence/breeding/native-smoke.json) |
+| Predictive Breeding (`pb.rs`, `PB-01`..`PB-10`) | Zenodo Apple (`4912025`), Mango (`24826295`), Soay Sheep (`5004228`), Rice DBN (`21775417`), CQI Coffee (`1,338` rows), Seeded Sandbox (`SYN-*`) | Sandbox analytical delta `0.0`, n=2000 empirical MAE `0.00725`; GBLUP Model Card LOEO `model_rmse=0.4203` vs `baseline_rmse=0.7826` (`skill_score=0.7116`, exact Python delta `0.0`); Soay `66` nodes / `8` founders / `F0..F2`; CQI `378` origins / `28` cultivars / `335` unspecified / `229` missing altitude | Cross-checked via [verify_pb.py](scripts/verify_pb.py) ([python-crosscheck.json](docs/evidence/pb/python-crosscheck.json)) |
+| Held-out Bilingual AI Eval (58 cases EN/ID) | `KB-001`..`KB-050` + `galaxy-qc.json` (`OLLAMA_NO_CLOUD=1`) | `gemma4:e2b`: **57/58 (98.28%)**, **100% valid citations**, p50 `3099.0 ms`; `qwen2.5-coder:3b`: **55/58 (94.83%)**, **100% valid citations** | [ai-eval-58.json](docs/evidence/pb/ai-eval-58.json) |
+| Native WebView2 Desktop Smoke | Packaged `GenomePlus.exe` across Sprints 0–10 + Precision breeding + BrAPI roundtrip | All 12 menus, `Ctrl+K`, BrAPI exchange (`269` acc / `114` trials / `43,570` obs), species guard (`Bos taurus × Ovis aries`), `SYN-*` sandbox, Model Card, CQI summary, `320–1920 px`, `page_errors: []` | [native-smoke.json](docs/evidence/pb/native-smoke.json) |
 
 ### Reference & provenance links
 

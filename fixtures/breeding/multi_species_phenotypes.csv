@@ -1,0 +1,5 @@
+accession_code,trial_code,environment,trait,value,unit,replicate,provenance_note,observation_type
+BRAHMAN-01,HERD_2025,Pasture_North,weaning_weight,242.5,kg,1,Scale A,observed
+BRAHMAN-01,HERD_2025,Pasture_North,docility_score,4.0,score_1_5,1,Chute obs,observed
+BELG-02,HERD_2025,Pasture_North,weaning_weight,268.0,kg,1,Scale A,observed
+WCR-GESHA,CQI_2024,Boquete_1700m,total_cup_points,89.75,points,1,Washed CQI protocol,observed

@@ -55,6 +55,14 @@ entity!(trait_evidence, "trait_evidence", project_id: i64, species: String, asse
         locus: String, gene_or_qtl: String, trait_name: String, effect_summary: String,
         method: String, population: String, citation_url: String, limitations: String,
         created_at: i64);
+entity!(pb_synthetic_scenario, "pb_synthetic_scenarios", project_id: i64, scenario_code: String,
+        seed: i64, loci_count: i64, offspring_count: i64, expected_mean: String, expected_std: String,
+        simulated_mean: String, simulated_std: String, summary_json: String, created_at: i64);
+entity!(pb_model_card, "pb_model_cards", project_id: i64, trait_name: String, species: String,
+        cv_mode: String, sample_count: i64, baseline_rmse: String, model_rmse: String,
+        skill_score: String, bias: String, coverage_90: String, card_json: String, created_at: i64);
+entity!(domain_event, "domain_events", project_id: i64, correlation_id: String,
+        event_type: String, aggregate_id: String, payload_json: String, occurred_at: i64);
 
 pub mod knowledge_entry {
     use sea_orm::entity::prelude::*;
@@ -89,6 +97,7 @@ impl MigratorTrait for Migrator {
             Box::new(InitialSchema),
             Box::new(FullWorkbenchSchema),
             Box::new(BreedingExpansionSchema),
+            Box::new(PredictiveBreedingSchema),
         ]
     }
 }
@@ -388,6 +397,82 @@ impl MigrationTrait for BreedingExpansionSchema {
             "DROP TABLE IF EXISTS phenotype_observations",
             "DROP TABLE IF EXISTS breeding_trials",
             "DROP TABLE IF EXISTS germplasm_accessions",
+        ] {
+            manager
+                .get_connection()
+                .execute_unprepared(statement)
+                .await?;
+        }
+        Ok(())
+    }
+}
+
+struct PredictiveBreedingSchema;
+impl MigrationName for PredictiveBreedingSchema {
+    fn name(&self) -> &str {
+        "m20261205_000004_predictive_breeding"
+    }
+}
+
+#[async_trait::async_trait]
+impl MigrationTrait for PredictiveBreedingSchema {
+    async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        use sea_orm::TransactionTrait;
+        let db = manager.get_connection().begin().await?;
+        for statement in [
+            "CREATE TABLE IF NOT EXISTS pb_synthetic_scenarios (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                scenario_code TEXT NOT NULL,
+                seed INTEGER NOT NULL,
+                loci_count INTEGER NOT NULL CHECK(loci_count >= 1),
+                offspring_count INTEGER NOT NULL CHECK(offspring_count >= 1),
+                expected_mean TEXT NOT NULL,
+                expected_std TEXT NOT NULL,
+                simulated_mean TEXT NOT NULL,
+                simulated_std TEXT NOT NULL,
+                summary_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                UNIQUE(project_id, scenario_code)
+            )",
+            "CREATE INDEX IF NOT EXISTS pb_scenarios_project ON pb_synthetic_scenarios(project_id)",
+            "CREATE TABLE IF NOT EXISTS pb_model_cards (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                trait_name TEXT NOT NULL,
+                species TEXT NOT NULL,
+                cv_mode TEXT NOT NULL,
+                sample_count INTEGER NOT NULL CHECK(sample_count >= 1),
+                baseline_rmse TEXT NOT NULL,
+                model_rmse TEXT NOT NULL,
+                skill_score TEXT NOT NULL,
+                bias TEXT NOT NULL,
+                coverage_90 TEXT NOT NULL,
+                card_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            )",
+            "CREATE INDEX IF NOT EXISTS pb_cards_project ON pb_model_cards(project_id)",
+            "CREATE TABLE IF NOT EXISTS domain_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                correlation_id TEXT NOT NULL,
+                event_type TEXT NOT NULL,
+                aggregate_id TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                occurred_at INTEGER NOT NULL
+            )",
+            "CREATE INDEX IF NOT EXISTS domain_events_project_time ON domain_events(project_id, occurred_at)",
+        ] {
+            db.execute_unprepared(statement).await?;
+        }
+        db.commit().await
+    }
+
+    async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        for statement in [
+            "DROP TABLE IF EXISTS domain_events",
+            "DROP TABLE IF EXISTS pb_model_cards",
+            "DROP TABLE IF EXISTS pb_synthetic_scenarios",
         ] {
             manager
                 .get_connection()

@@ -1,0 +1,99 @@
+{
+  "scope": "GP-PB real public UAT subsets",
+  "datasets": [
+    {
+      "id": "D-PB-APPLE",
+      "species": "Malus domestica",
+      "source_url": "https://zenodo.org/records/4912025",
+      "file_url": "https://zenodo.org/api/records/4912025/files/1_Apple_Pure_Pure_phenology_tidy.csv/content",
+      "license": "CC-BY-4.0",
+      "raw_sha256": "9bef40ae3c006d2462944edd1f34a7534c5d5acb6b20f8ff5ad5459c0ad7ff6b",
+      "outputs": [
+        {
+          "path": "data/breeding/apple_phenology_germplasm.csv",
+          "bytes": 1947,
+          "sha256": "5e2ab15c235815a8b70493160564f729a653538896e5ac3fe1be7c093bcd5e56",
+          "rows": 17
+        },
+        {
+          "path": "data/breeding/apple_phenology_phenotypes.csv",
+          "bytes": 39931,
+          "sha256": "7e1ebacafa13011718e5b635eb54343fde41b052901049cc87efd37a04e886b8",
+          "rows": 409
+        }
+      ]
+    },
+    {
+      "id": "D-PB-MANGO",
+      "species": "Mangifera indica",
+      "source_url": "https://zenodo.org/records/24826295",
+      "file_url": "https://zenodo.org/api/records/24826295/files/mango-trait-genetics-data-package.zip/content",
+      "license": "CC-BY-4.0",
+      "raw_sha256": "c65af2a76f5287731e828dbd6ec5c06a028fd46270dcb85d579b37a39d3eeb88",
+      "outputs": [
+        {
+          "path": "data/breeding/mango_trait_evidence.csv",
+          "bytes": 17346,
+          "sha256": "423d90e06cf239baa16783fd2ca0170c229137b55397208981fcb7ec8cbd2028",
+          "rows": 47
+        },
+        {
+          "path": "data/breeding/mango_trait_correlations.csv",
+          "bytes": 5480,
+          "sha256": "6ac2b977ff3306ef95267ff480198f690338341cc7b4c9fd9931c44eec5359bc",
+          "rows": 65
+        }
+      ]
+    },
+    {
+      "id": "D-PB-SHEEP",
+      "species": "Ovis aries",
+      "source_url": "https://zenodo.org/records/5004228",
+      "file_url": "https://zenodo.org/api/records/5004228/files/skeletaldatanewpedigreedryad.txt/content",
+      "license": "CC0-1.0",
+      "raw_sha256": "838916830f876bb6029aaebc52409f7a228180ee1266c335c9762d647d946183",
+      "outputs": [
+        {
+          "path": "data/breeding/sheep_soay_germplasm.csv",
+          "bytes": 4913,
+          "sha256": "7f11ef30c81d6a4141db915490f64ce304514d29a8fef382f8980a5f62cec68a",
+          "rows": 66
+        },
+        {
+          "path": "data/breeding/sheep_soay_pedigree.csv",
+          "bytes": 4108,
+          "sha256": "eb763e5ff950bcfdc7a6e2164f7d67ebf4e0798882bf96c698eca629068c1d97",
+          "rows": 66
+        },
+        {
+          "path": "data/breeding/sheep_soay_phenotypes.csv",
+          "bytes": 10581,
+          "sha256": "7f6ca1072a988c9c7cbdd7383a7456156291253a23d2d4fb4525877b5618b7b6",
+          "rows": 132
+        }
+      ]
+    },
+    {
+      "id": "D-PB-RICE-PHENO",
+      "species": "Oryza sativa",
+      "source_url": "https://zenodo.org/records/21775417",
+      "file_url": "https://zenodo.org/api/records/21775417/files/Phenotyping_32TRJ_DBNRRC.xlsx/content",
+      "license": "CC-BY-4.0",
+      "raw_sha256": "e2ff29382d3db14e0ed33c554b0e6ff5e63e908c20f0d2e1d97fa90a29aabc91",
+      "outputs": [
+        {
+          "path": "data/breeding/rice_dbn_germplasm.csv",
+          "bytes": 4090,
+          "sha256": "4d925777adb7d2a114090bc649a3478138714e5a02d034b2fa4a51866e25cb09",
+          "rows": 36
+        },
+        {
+          "path": "data/breeding/rice_dbn_phenotypes.csv",
+          "bytes": 161339,
+          "sha256": "74836afbd2c755a7bc5a8700e29628096e1d275f1410a711408616d58f4d1e0e",
+          "rows": 1500
+        }
+      ]
+    }
+  ]
+}

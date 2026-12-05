@@ -1,21 +1,23 @@
 # GenomePlus Agentic Continuation State
 
-- **Active Phase:** **Sprints 0–10 + `GP-RFC-013-BREEDING` (Workstreams B0–B8) complete and verified.**
+- **Active Phase:** **Sprints 0–10 + `GP-RFC-013-BREEDING` + B1 Exchange + `GP-PB` Predictive Breeding (`PB-01`..`PB-10`) complete and verified.**
 - **Repository / Branch:** `https://github.com/Adrian463588/genomeplus` · `main`
 - **Hardened Release (`output/release-0.1.0/`):**
-  - `GenomePlus.exe` (`23,291,904` bytes, `sha256: 97f0458e92f899b3e9136b7a30b71a538adce4121aacb7915e34dc91b497e27e`)
-  - `GenomePlus_0.1.0_x64-setup.exe` (`5,266,945` bytes, `sha256: 5048dfc2c2190e278941dc122d2a8a46722e87844b50bf9bfb352dad6cc86355`)
-  - `rea`: `guard_cf=enabled` (`0x4000`), `cfg_instrumented=enabled`, `native.pdb_path=not_observed`, `audit_release_exposure exposed=0`, all 15 SQLite tables + `knowledge_fts` confirmed.
+  - `GenomePlus.exe` (`24,518,656` bytes, `sha256: 763907c1e16d9bc34b1c48351247819017965bdae4d4d557c2e309c567a9736f`)
+  - `GenomePlus_0.1.0_x64-setup.exe` (`5,499,283` bytes, `sha256: f8b8446f100dc71471daaa0f388a19c7a2b5df5207dfa8fc1e40ddcd3bf63e68`)
+  - `SBOM.json` (`2,252,094` bytes, `sha256: 124d011a31f2a08e154bf100936240b1f574f1b1113496f14cb5ca11913ae12a`)
+  - `rea`: `guard_cf=enabled`, `cfg_instrumented=enabled`, `native.pdb_path=not_observed`, `audit_release_exposure exposed=0`, all 18 domain tables + `knowledge_fts` (`26` tables, `25` indexes) verified via `inspect_sqlite_database`.
 
 ## Latest Verification Snapshot
 - `cargo fmt --all -- --check`: PASS
 - `cargo clippy --workspace --all-targets --offline --locked -- -D warnings`: PASS (0 warnings)
-- `cargo test --workspace --offline --locked`: PASS (`24` non-ignored tests across lib + 6 test suites, plus `--ignored` `wheat_cattle_rice_real_datasets` & `isolated_ollama_answers_galaxy_qc` both PASS)
+- `cargo test --workspace --offline --locked`: PASS (`32` non-ignored tests across lib + 7 test suites, plus `--ignored` `wheat_cattle_rice_real_datasets`, `pb08_real_apple_mango_sheep_rice_and_coffee_origin_distinction`, & `isolated_ollama_answers_galaxy_qc` all PASS)
 - `.\output\audit-tools\bin\cargo-audit.exe audit --no-fetch`: `0` vulnerabilities (`1` unmaintained advisory on transitive `chrono 0.4.45`)
 - `.\output\rna-venv\Scripts\python.exe scripts\verify_breeding.py`: ALL_PASS (`9/9` NumPy/SciPy differential checks `<= 2.13e-14`, [python-crosscheck.json](docs/evidence/breeding/python-crosscheck.json))
+- `.\output\rna-venv\Scripts\python.exe scripts\verify_pb.py`: ALL_PASS (`4/4` PB differential checks `0.0` analytical diff, [python-crosscheck.json](docs/evidence/pb/python-crosscheck.json))
 - `npm run typecheck && npm run build && npm run test:e2e`: PASS (`8/8` Playwright responsive/theme tests)
-- `scripts/eval_assistant.py` (50 held-out EN/ID cases, `OLLAMA_NO_CLOUD=1`): `gemma4:e2b` `49/50 (98.0%)`, `100%` valid citations, p50 `840.5 ms`; `qwen2.5-coder:3b` `48/50 (96.0%)`, `100%` valid citations, p50 `810.5 ms` ([ai-eval-50.json](docs/evidence/breeding/ai-eval-50.json))
-- `scripts/native_smoke.py`: PASS across all 12 screens (`precision_breeding: PASS`, `12` screenshots, `page_errors: []`, [native-smoke.json](docs/evidence/breeding/native-smoke.json))
+- `scripts/eval_assistant.py` (58 held-out EN/ID cases, `OLLAMA_NO_CLOUD=1`): `gemma4:e2b` `57/58 (98.28%)`, `100%` valid citations, p50 `3099.0 ms`; `qwen2.5-coder:3b` `55/58 (94.83%)`, `100%` valid citations, p50 `5125.0 ms` ([ai-eval-58.json](docs/evidence/pb/ai-eval-58.json))
+- `scripts/native_smoke.py --breeding-roundtrip`: PASS across all screens + BrAPI bundle roundtrip (`269` acc / `114` trials / `43,570` obs) + PB compatibility guard / `SYN-*` sandbox / Model Card / CQI summary (`page_errors: []`, [native-smoke.json](docs/evidence/pb/native-smoke.json))
 
 ## Remaining Optional Release Gates
 1. Authenticode code signing and clean-VM installer verification (`no_clean_vm`).

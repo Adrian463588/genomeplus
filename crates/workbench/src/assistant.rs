@@ -666,6 +666,28 @@ fn expand_bilingual_tokens(text: &str) -> HashSet<String> {
         ("gblup", &["gblup", "ridge", "loeo", "leakage"][..]),
         ("henderson", &["henderson", "pedigree", "inbreeding"][..]),
         ("brapi", &["brapi", "miappe", "interoperability"][..]),
+        (
+            "brahman",
+            &["bos", "taurus", "brahman", "cattle", "incompatibility"][..],
+        ),
+        ("merino", &["ovis", "aries", "sheep", "incompatibility"][..]),
+        ("domba", &["ovis", "aries", "sheep", "incompatibility"][..]),
+        (
+            "kintamani",
+            &["kintamani", "gayo", "origin", "cultivar", "coffee"][..],
+        ),
+        (
+            "gayo",
+            &["kintamani", "gayo", "origin", "cultivar", "coffee"][..],
+        ),
+        ("mangga", &["mangifera", "mango", "clonal", "grafting"][..]),
+        ("apel", &["malus", "apple", "clonal", "grafting"][..]),
+        ("dominan", &["dominance", "superiority", "alleles"][..]),
+        ("unggul", &["superiority", "dominance", "ranking"][..]),
+        (
+            "kalibrasi",
+            &["calibration", "baseline", "skill", "coverage"][..],
+        ),
     ];
 
     let snapshot: Vec<String> = set.iter().cloned().collect();
@@ -946,7 +968,7 @@ mod tests {
     #[test]
     fn retrieves_bilingual_entries_across_full_catalog() {
         let catalog = parse_and_validate_catalog().unwrap();
-        assert_eq!(catalog.entries.len(), 43);
+        assert_eq!(catalog.entries.len(), 50);
         let ctx = AssistantContext::default();
         let coord = retrieve_from_context("Convert VCF POS 10 to BED", &ctx).unwrap();
         assert!(coord.iter().any(|e| e.id == "KB-011"));

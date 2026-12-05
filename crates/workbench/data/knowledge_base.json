@@ -389,6 +389,69 @@
       "source_url": "https://pubmed.ncbi.nlm.nih.gov/11919260/",
       "review_status": "reviewed_starter",
       "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-044",
+      "topic": "breeding",
+      "title": "Taxon reproductive incompatibility and accession ambiguity",
+      "text": "Crosses across distinct biological genera or species such as cattle (Bos taurus, e.g., Brahman) and sheep (Ovis aries, e.g., Blue Merino) are reproductively incompatible and must be rejected. Unverified codes such as IRC45 or 140X cannot be silently equated to registered varieties like IR64.",
+      "source_url": "https://brapi.org/",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-045",
+      "topic": "breeding",
+      "title": "Dominance versus biological superiority in intraspecific crosses",
+      "text": "Even when two parents share a species such as Bos taurus Brahman and Belgian Blue, shared species does not guarantee reproductive fertility, heterozygote superiority, or transmission of all desirable complex traits, because dominant alleles explain expression rather than biological worth.",
+      "source_url": "https://doi.org/10.1093/g3journal/jkaa017",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-046",
+      "topic": "breeding",
+      "title": "Coffee geographic origin versus cultivar identity",
+      "text": "Regional specialty coffee names such as Kintamani, Gayo, or Toraja designate geographic growing origin rather than a single genetic cultivar. Sensory quality in Coffea arabica varieties like Gesha reflects cultivar genetics plus altitude, climate, soil, and postharvest fermentation/processing.",
+      "source_url": "https://varieties.worldcoffeeresearch.org/",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-047",
+      "topic": "breeding",
+      "title": "Clonal cultivar identity versus seed-propagated segregation in fruit crops",
+      "text": "Perennial heterozygous fruit crops such as apple (Malus domestica) and mango (Mangifera indica) maintain named cultivars through clonal grafting; seed-grown progeny segregate widely across parental alleles and rarely reproduce the maternal fruit quality identical to the grafted cultivar.",
+      "source_url": "https://npgsweb.ars-grin.gov/",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-048",
+      "topic": "breeding",
+      "title": "Neutral fictional sandbox versus observed pedigree tracking",
+      "text": "Educational Mendelian inheritance simulations use seeded stochastic segregation on fictional unlinked SYN-LOC-* loci to illustrate polygenic variance and probability distributions; simulated scenarios remain disjoint from observed germplasm and do not issue real mating prescriptions.",
+      "source_url": "https://doi.org/10.1093/g3journal/jkaa017",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-049",
+      "topic": "breeding",
+      "title": "Observed parent comparison and explicit missingness",
+      "text": "Side-by-side parent comparisons in precision breeding align measurements by identical trait name and unit across historical observations, display missing traits explicitly as unmeasured rather than inventing imputed scores, and avoid composite superiority rankings.",
+      "source_url": "https://www.miappe.org/",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-050",
+      "topic": "breeding",
+      "title": "Retrospective CV calibration, baseline skill score, and prospective limits",
+      "text": "Model evaluation compares cross-validated RMSE against a fold-wise naive training-mean baseline (skill score), mean bias, and empirical 90% prediction interval coverage. Strong retrospective cross-validation fit never guarantees prospective accuracy in unseen environments or future breeding cycles.",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3567728/",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
     }
   ]
 }

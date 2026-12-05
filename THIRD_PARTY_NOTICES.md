@@ -22,6 +22,12 @@ See `output/release-0.1.0/SBOM.json` (generated via `cargo metadata` for Cyclone
 - **NCBI ClinVar GRCh38 VCF subset** — Public domain / US Government work ([NCBI ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/))
 - **Bioconductor `pasilla` experiment counts** — LGPL ([Bioconductor pasilla](https://bioconductor.org/packages/release/data/experiment/html/pasilla.html))
 - **IGV sample S4 GRCh38 VCF subset** — MIT / Broad Institute IGV example data ([igvteam/igv.js](https://github.com/igvteam/igv.js))
+- **Soay sheep pedigree & phenotypes (`Zenodo 5004228`)**, **Apple phenology (`Zenodo 4912025`)**, **Mango trait evidence (`Zenodo 24826295`)**, **Rice DBN traits (`Zenodo 21775417`)** — CC0-1.0 / CC-BY-4.0 public research datasets
+
+## Algorithmic reference repositories consulted (`docs/evidence/pb/reference-ingestion.md`)
+
+- **AlphaSimR** (`gaynorr/AlphaSimR`, MIT) — Consulted strictly for additive/dominance Mendelian coding (`(x - 1)*a + x*(2 - x)*d`) re-implemented natively in clean-room Rust (`pb.rs`).
+- **AGHmatrix** (`rramadeu/AGHmatrix`, GPL-3) & **sommer** (`covaruber/sommer`, GPL-3) — Consulted for mathematical specification notes only; zero GPL source code copied or linked.
 
 ## Optional external scientific tools (invoked locally if installed)
 

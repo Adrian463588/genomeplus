@@ -30,6 +30,10 @@ use std::{
 };
 use tokio::sync::Mutex;
 
+mod breeding_exchange;
+mod predictive_breeding;
+pub use breeding_exchange::BrapiImportSummary;
+
 #[derive(Clone)]
 pub struct Workspace(Arc<Inner>);
 
@@ -1674,91 +1678,6 @@ impl Workspace {
         Ok(res)
     }
 
-    pub async fn export_project_brapi(&self, project_id: i64) -> Result<String, Error> {
-        let ov = self.breeding_overview(project_id).await?;
-        let germ: Vec<breeding::BrapiGermplasm> = ov
-            .germplasm
-            .into_iter()
-            .map(|g| breeding::BrapiGermplasm {
-                germplasm_db_id: format!("GP-G-{}", g.id),
-                germplasm_name: g.name,
-                accession_number: g.accession_code,
-                species: g.species,
-                origin: g.origin,
-                ploidy: g.ploidy,
-                breeding_program: g.breeding_program,
-            })
-            .collect();
-        let trials: Vec<breeding::BrapiTrial> = ov
-            .trials
-            .into_iter()
-            .map(|t| breeding::BrapiTrial {
-                trial_db_id: t.trial_code.clone(),
-                trial_name: t.name,
-                species: t.species,
-                location: t.location,
-                season: t.season,
-            })
-            .collect();
-        let phenos = self.load_project_phenotype_inputs(project_id, None).await?;
-        let obs: Vec<breeding::BrapiObservation> = phenos
-            .into_iter()
-            .take(5_000)
-            .map(|o| breeding::BrapiObservation {
-                germplasm_db_id: o.accession_code,
-                trial_db_id: o.trial_code,
-                environment_label: o.environment_label,
-                trait_name: o.trait_name,
-                value: o.value.map(|v| format!("{v:.6}")),
-                unit: o.unit,
-                observation_type: o.observation_type,
-            })
-            .collect();
-        breeding::export_brapi_v21(&germ, &trials, &obs)
-    }
-
-    pub async fn import_project_brapi(
-        &self,
-        project_id: i64,
-        raw_json: &str,
-    ) -> Result<(usize, usize), Error> {
-        self.project(project_id).await?;
-        let bundle = breeding::import_brapi_v21(raw_json)?;
-        let g_inputs: Vec<breeding::GermplasmInput> = bundle
-            .germplasm
-            .into_iter()
-            .map(|g| breeding::GermplasmInput {
-                accession_code: g.accession_number,
-                name: g.germplasm_name,
-                species: g.species,
-                ploidy: g.ploidy,
-                origin: g.origin,
-                breeding_program: g.breeding_program,
-                catalog_source: "BrAPI-v2.1".to_owned(),
-            })
-            .collect();
-        let p_inputs: Vec<breeding::PhenotypeInput> = bundle
-            .observations
-            .into_iter()
-            .map(|o| breeding::PhenotypeInput {
-                accession_code: o.germplasm_db_id,
-                trial_code: o.trial_db_id,
-                environment_label: o.environment_label,
-                trait_name: o.trait_name,
-                value: o.value.and_then(|v| v.parse::<f64>().ok()),
-                unit: o.unit,
-                replicate: "1".to_owned(),
-                observation_type: o.observation_type,
-                provenance_note: "BrAPI v2.1 import".to_owned(),
-            })
-            .collect();
-        let g_cnt = self.upsert_germplasm_rows(project_id, &g_inputs).await?;
-        let p_cnt = self
-            .insert_phenotype_rows(project_id, &p_inputs, "Mixed BrAPI")
-            .await?;
-        Ok((g_cnt, p_cnt))
-    }
-
     pub async fn provision_breeding_demo(
         &self,
         project_id: i64,
@@ -1947,10 +1866,11 @@ impl Workspace {
             }
             txn.commit().await?;
         }
+        self.seed_pb_datasets(project_id, asset_root).await;
         self.record_audit(
             Some(project_id),
             "breeding_demo_provisioned",
-            "Seeded CIMMYT Wheat, Coffee CQI/WCR, Mrode Pedigree & Rice/Crop QTLs",
+            "Seeded CIMMYT Wheat, Coffee CQI/WCR, Mrode Pedigree, Apple, Sheep, Rice & Crop QTLs",
         )
         .await;
         self.breeding_overview(project_id).await

@@ -1,0 +1,36 @@
+# GenomePlus Sprint & Capability State Ledger
+
+Updated: 2026-12-05 (All B1 & GP-PB workstreams implemented and verified end-to-end)
+
+## Final Verification Status
+- `cargo fmt --all -- --check`: PASS
+- `cargo clippy --workspace --all-targets --offline --locked -- -D warnings`: PASS (0 warnings)
+- `cargo test --workspace --offline --locked`: PASS (`32` standard tests passing across `lib`, `breeding`, `browser_variants`, `predictive_breeding`, `qc`, `sprint08`, `workflows_5_7`, `workspace`; `3` ignored tests verified separately)
+- `cargo test -p genomeplus-workbench --offline --locked -- --ignored`: PASS (`wheat_cattle_rice_real_datasets`, `pb08_real_apple_mango_sheep_rice_and_coffee_origin_distinction`, `isolated_ollama_answers_galaxy_qc`)
+- `.\output\audit-tools\bin\cargo-audit.exe audit --no-fetch`: PASS (`0` vulnerabilities; `1` unmaintained `chrono` warning across 560 crates)
+- `apps/desktop`: `npm run typecheck && npm run build && npm run test:e2e`: PASS (`8/8` Playwright responsive/theme tests; `breeding` lazy chunk `11.19 kB` gzip)
+- `scripts/verify_pb.py`: ALL_PASS (`4/4` differential checks `0.0` analytical diff -> [python-crosscheck.json](../evidence/pb/python-crosscheck.json))
+- `scripts/eval_assistant.py` (`58` cases EN/ID, `OLLAMA_NO_CLOUD=1`): `gemma4:e2b` `57/58 (98.28%)`, `qwen2.5-coder:3b` `55/58 (94.83%)`, `100%` valid citations ([ai-eval-58.json](../evidence/pb/ai-eval-58.json))
+- `scripts/native_smoke.py --breeding-roundtrip`: PASS across packaged `GenomePlus.exe` (`page_errors: []`, `269` acc / `114` trials / `43,570` obs roundtrip, PB cross-species guard + `SYN-*` sandbox + Model Card + CQI summary, [native-smoke.json](../evidence/pb/native-smoke.json))
+
+## [COMPLETED & LOCKED]
+- **Core Genomics Sprints 0–10 (`GP-01`–`GP-14`, `N01`–`N12`):**
+  - SeaORM SQLite WAL + FTS5 schema migrations `000001`–`000004` (`18` domain tables + `knowledge_fts` confirmed via `rea::inspect_sqlite_database`).
+  - Streaming Phred+33 FASTQ QC (`qc.rs`), unified coordinate Genome Browser (`browser.rs`), Variant Explorer + ClinVar joins (`variants.rs`, `annotation.rs`), GIAB HG002 benchmark (`benchmark.rs`), PyDESeq2 runner (`rnaseq.rs`), Sprint 8 Mendelian/HWE/single-cell/pangenome modules (`genetics.rs`, `single_cell.rs`, `pangenome.rs`), offline reports (`report.rs`).
+  - Loopback-only Ollama assistant (`assistant.rs`, `OLLAMA_NO_CLOUD=1`, 50-entry KB `KB-001`..`KB-050`, 58-case EN/ID eval).
+  - Pastel Scientific Bento React UI (`apps/desktop/src/`), FigCraft specs (`design/*.figcraft`), `Ctrl+K` palette, MSVC CFG hardened Windows x64 build (`GenomePlus.exe` + NSIS installer, `rea` `guard_cf: enabled`, `exposed: 0`).
+- **Precision Breeding Expansion (`GP-RFC-013-BREEDING`, B0–B8) & B1 Exchange Roundtrip:**
+  - Dosage QC, diploid VanRaden GRM, Jacobi PCA, LD $r^2$, OLS GWAS, LOEO/Grouped K-Fold GBLUP, Finlay-Wilkinson G×E, WCR 117 varieties, Mrode Henderson $A$-matrix, BrAPI v2.1 bundle export/import roundtrip (`breeding_exchange.rs`).
+- **Predictive Breeding (`GP-PB`, `PB-01`..`PB-10`):**
+  - **PB0 & Reference Ingestion:** Clean-room `AlphaSimR` / `AGHmatrix` / `sommer` notes (`docs/evidence/pb/reference-ingestion.md`, `docs/adr/ADR-002-predictive-breeding-architecture.md`), Zenodo datasets (`4912025` Apple, `24826295` Mango, `5004228` Soay Sheep, `21775417` Rice DBN) provisioned in `data/breeding/`.
+  - **PB-01/PB-02/PB-04:** Taxonomic/ploidy compatibility guard (`Bos taurus × Ovis aries`, ambiguous geographic coffee names without cultivars, `4x × 2x`), unit-aligned observed parent comparison with explicit `Missing` and zero composite scores (`pb.rs`).
+  - **PB-05/PB-06:** Topological pedigree generation timeline (`F0..F2`, rejecting `SYN-*`) + clean-room `SplitMix64` seeded Mendelian sandbox (`SYN-LOC-*`, 1–20 fictional loci, disjoint `SYN-*` IDs).
+  - **PB-07:** Retrospective GBLUP Model Card (fold-wise naive mean baseline RMSE, skill score, bias, calibration slope, 90% empirical interval coverage).
+  - **PB-03/PB-08:** Real Apple, Mango, Sheep, Rice integration + Coffee origin-vs-cultivar summary (`1,338` CQI records, `378` origins, `28` cultivars) + immutable SQLite `domain_events` trail.
+  - **PB-09/PB-10:** `KB-044`..`KB-050`, FigCraft UI design (`design/predictive-breeding.figcraft`), UI panels in `breeding.tsx`, CI workflow updates, release hardening, live screenshots (`docs/screenshots/pb-sandbox.png`).
+
+## [IN PROGRESS]
+- None.
+
+## [REMAINING]
+- Authenticode certificate signing and external clean-VM installer testing (`no_clean_vm`).

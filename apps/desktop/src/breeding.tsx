@@ -3,14 +3,23 @@ import { api, explain } from './api';
 import type {
   BreedingOverview,
   BreedingPanelOption,
+  CoffeeOriginCultivarSummary,
+  CompatibilityResult,
+  DomainEvent,
   Format,
   GblupCvResult,
   GenotypeSummary,
   GrmResult,
   GwasResult,
   LdSummaryResult,
+  ModelCardResult,
+  ParentComparisonResult,
+  PbModelCard,
+  PbSyntheticScenario,
   PcaResult,
   PedigreeAMatrixResult,
+  PedigreeTimelineResult,
+  SandboxResult,
   TrialEnvironmentComparison,
   WcrCatalog,
 } from './api';
@@ -20,7 +29,7 @@ type Props = {
   projectName: string;
 };
 
-type InnerTab = 'germplasm' | 'quantgen' | 'prediction' | 'crops' | 'pedigree';
+type InnerTab = 'germplasm' | 'parents' | 'quantgen' | 'prediction' | 'crops' | 'pedigree';
 
 function HeatmapSvg({ title, labels, matrix }: { title: string; labels: string[]; matrix: number[][] }) {
   const n = Math.min(labels.length, 32);
@@ -212,6 +221,39 @@ function ManhattanSvg({ gwas }: { gwas: GwasResult }) {
   );
 }
 
+function SandboxHistogramSvg({ result }: { result: SandboxResult }) {
+  const bins = result.histogram_bins;
+  if (bins.length === 0) return null;
+  const w = 520;
+  const h = 210;
+  const pad = 34;
+  const maxC = Math.max(1, ...bins.map((b) => b.count));
+  const innerW = w - pad - 18;
+  const barW = innerW / bins.length;
+  return (
+    <figure className="chart">
+      <figcaption>
+        <strong>Progeny Genetic Value Distribution ({result.scenario_id})</strong>
+        <span>Analytical E[G] = {result.expected_mean.toFixed(3)} · Empirical mean = {result.simulated_mean.toFixed(3)}</span>
+      </figcaption>
+      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Neutral inheritance sandbox histogram">
+        <rect x={pad} y={10} width={innerW} height={h - pad - 14} fill="#faf8f3" stroke="#d9d6df" rx={6} />
+        {bins.map((b, i) => {
+          const bh = (b.count / maxC) * (h - pad - 24);
+          const x = pad + i * barW + 2;
+          const y = h - pad - 4 - bh;
+          return (
+            <rect key={b.label} x={x} y={y} width={Math.max(4, barW - 4)} height={bh} fill="#9c8fd6" rx={3}>
+              <title>{`${b.label}: n=${b.count}`}</title>
+            </rect>
+          );
+        })}
+        <text x={w / 2} y={h - 6} textAnchor="middle" fontSize={10} fill="#263444">Synthetic value bins</text>
+      </svg>
+    </figure>
+  );
+}
+
 export function PrecisionBreeding({ projectId, projectName }: Props) {
   const [innerTab, setInnerTab] = useState<InnerTab>('germplasm');
   const [overview, setOverview] = useState<BreedingOverview | null>(null);
@@ -241,17 +283,48 @@ export function PrecisionBreeding({ projectId, projectName }: Props) {
   const [wcrQuery, setWcrQuery] = useState('');
   const [wcrSpeciesFilter, setWcrSpeciesFilter] = useState('all');
 
+  const [parentACode, setParentACode] = useState('');
+  const [parentBCode, setParentBCode] = useState('');
+  const [compatResult, setCompatResult] = useState<CompatibilityResult | null>(null);
+  const [parentComp, setParentComp] = useState<ParentComparisonResult | null>(null);
+  const [sandboxSeed, setSandboxSeed] = useState(42);
+  const [sandboxProgeny, setSandboxProgeny] = useState(2000);
+  const [sandboxEnvSd, setSandboxEnvSd] = useState(0.25);
+  const [parentADosages, setParentADosages] = useState('1, 1, 2');
+  const [parentBDosages, setParentBDosages] = useState('1, 2, 0');
+  const [additiveText, setAdditiveText] = useState('0.5, 0.4, 0.3');
+  const [dominanceText, setDominanceText] = useState('0.2, 0.0, 0.1');
+  const [sandboxResult, setSandboxResult] = useState<SandboxResult | null>(null);
+  const [modelCard, setModelCard] = useState<ModelCardResult | null>(null);
+  const [savedCards, setSavedCards] = useState<PbModelCard[]>([]);
+  const [savedScenarios, setSavedScenarios] = useState<PbSyntheticScenario[]>([]);
+  const [pedTimeline, setPedTimeline] = useState<PedigreeTimelineResult | null>(null);
+  const [coffeeOrigin, setCoffeeOrigin] = useState<CoffeeOriginCultivarSummary | null>(null);
+  const [domainEvents, setDomainEvents] = useState<DomainEvent[]>([]);
+
   const loadOverview = useCallback(async () => {
     setError('');
     try {
-      const [ov, pnl, cat] = await Promise.all([
+      const [ov, pnl, cat, cqi, evs, scs, mcs] = await Promise.all([
         api.breedingOverview(projectId),
         api.breedingPanels(),
         api.breedingLoadWcrCatalog().catch(() => null),
+        api.pbCoffeeOriginSummary().catch(() => null),
+        api.pbDomainEvents(projectId).catch(() => []),
+        api.pbScenarios(projectId).catch(() => []),
+        api.pbModelCards(projectId).catch(() => []),
       ]);
       setOverview(ov);
       setPanels(pnl);
       if (cat) setWcr(cat);
+      if (cqi) setCoffeeOrigin(cqi);
+      setDomainEvents(evs);
+      setSavedScenarios(scs);
+      setSavedCards(mcs);
+      if (ov.germplasm.length >= 2) {
+        setParentACode((prev) => prev || ov.germplasm[0].accession_code);
+        setParentBCode((prev) => prev || ov.germplasm[1].accession_code);
+      }
       if (ov.trait_names.length > 0 && !ov.trait_names.includes(traitName)) {
         setTraitName(ov.trait_names[0]);
       }
@@ -332,7 +405,14 @@ export function PrecisionBreeding({ projectId, projectName }: Props) {
                   setOverview(ov);
                   if (ov.pedigree_edges.length > 0) {
                     setPedA(await api.breedingComputePedigreeA(projectId));
+                    setPedTimeline(await api.pbPedigreeTimeline(projectId));
                   }
+                  if (ov.germplasm.length >= 2) {
+                    setParentACode(ov.germplasm[0].accession_code);
+                    setParentBCode(ov.germplasm[1].accession_code);
+                  }
+                  setCoffeeOrigin(await api.pbCoffeeOriginSummary().catch(() => null));
+                  setDomainEvents(await api.pbDomainEvents(projectId).catch(() => []));
                   setNote(`Loaded ${ov.germplasm.length} germplasm accessions, ${ov.phenotype_count} trial observations, ${ov.pedigree_edges.length} pedigree edges, and ${ov.trait_evidence.length} QTL evidence records.`);
                 })
               }
@@ -393,6 +473,7 @@ export function PrecisionBreeding({ projectId, projectName }: Props) {
 
       <nav className="subtabs" aria-label="Precision breeding modules">
         <button type="button" aria-current={innerTab === 'germplasm' ? 'page' : undefined} onClick={() => setInnerTab('germplasm')}>Germplasm &amp; trials</button>
+        <button type="button" aria-current={innerTab === 'parents' ? 'page' : undefined} onClick={() => setInnerTab('parents')}>Parent compare &amp; sandbox</button>
         <button type="button" aria-current={innerTab === 'quantgen' ? 'page' : undefined} onClick={() => setInnerTab('quantgen')}>Quantitative genetics</button>
         <button type="button" aria-current={innerTab === 'prediction' ? 'page' : undefined} onClick={() => setInnerTab('prediction')}>Prediction &amp; G×E</button>
         <button type="button" aria-current={innerTab === 'crops' ? 'page' : undefined} onClick={() => setInnerTab('crops')}>Coffee &amp; crops</button>
@@ -405,6 +486,29 @@ export function PrecisionBreeding({ projectId, projectName }: Props) {
 
       {innerTab === 'germplasm' && (
         <div style={{ display: 'grid', gap: 16 }}>
+          <details className="paper breeding-bundle">
+            <summary>Import breeding bundle</summary>
+            <p id="breeding-bundle-help" className="muted">Choose a JSON bundle exported by GenomePlus.</p>
+            <div className="actions">
+              <button type="button" aria-disabled={Boolean(busy)} aria-describedby="breeding-bundle-help"
+                onClick={() => {
+                  if (busy) return;
+                  void runBusy('Importing breeding bundle…', async () => {
+                    const imported = await api.breedingImportBrapi(projectId);
+                    if (!imported) return;
+                    if (imported.accessions + imported.trials + imported.observations === 0) {
+                      setNote('No new breeding records.');
+                      return;
+                    }
+                    await loadOverview();
+                    setGwas(null);
+                    setGblup(null);
+                    setEnvComp(null);
+                    setNote(`Imported ${imported.accessions} accessions, ${imported.trials} trials, and ${imported.observations} observations.`);
+                  });
+                }}>Choose bundle…</button>
+            </div>
+          </details>
           <section className="paper">
             <header className="panel-head">
               <div>
@@ -470,6 +574,211 @@ export function PrecisionBreeding({ projectId, projectName }: Props) {
               </div>
             ) : (
               <p className="inset" style={{ marginTop: 12 }}>No breeding trials registered yet.</p>
+            )}
+          </section>
+        </div>
+      )}
+
+      {innerTab === 'parents' && (
+        <div style={{ display: 'grid', gap: 16 }}>
+          <section className="paper">
+            <header className="panel-head">
+              <div>
+                <h3>Taxonomic &amp; Ploidy Compatibility + Observed Parent Comparison</h3>
+                <p className="muted">Unit-aligned descriptive trait comparison; blocks inter-species crosses, ambiguous origin labels without cultivars, and unverified shortcuts. Never assigns composite superiority scores.</p>
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button type="button" disabled={Boolean(busy) || !parentACode || !parentBCode} onClick={() => void runBusy('Checking taxonomic & ploidy compatibility…', async () => {
+                  const res = await api.pbCheckCompatibility(projectId, parentACode, parentBCode);
+                  setCompatResult(res);
+                  setDomainEvents(await api.pbDomainEvents(projectId).catch(() => []));
+                })}>Check compatibility guard</button>
+                <button type="button" className="primary" disabled={Boolean(busy) || !parentACode || !parentBCode} onClick={() => void runBusy('Comparing observed parent phenotypes…', async () => {
+                  const res = await api.pbCompareParents(projectId, parentACode, parentBCode);
+                  setParentComp(res);
+                  setCompatResult(res.compatibility);
+                  setDomainEvents(await api.pbDomainEvents(projectId).catch(() => []));
+                })}>Compare observed parents</button>
+              </div>
+            </header>
+
+            <div className="form-grid" style={{ marginTop: 12 }}>
+              <div className="field">
+                <label htmlFor="pb-parent-a">Parent A accession</label>
+                <select id="pb-parent-a" value={parentACode} onChange={(e) => setParentACode(e.target.value)}>
+                  {(!overview || overview.germplasm.length === 0) && <option value="">Load breeding demo first</option>}
+                  {(overview?.germplasm ?? []).map((g) => (
+                    <option key={g.id} value={g.accession_code}>{`${g.accession_code} — ${g.name} (${g.species}, ${g.ploidy}x)`}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="pb-parent-b">Parent B accession</label>
+                <select id="pb-parent-b" value={parentBCode} onChange={(e) => setParentBCode(e.target.value)}>
+                  {(!overview || overview.germplasm.length === 0) && <option value="">Load breeding demo first</option>}
+                  {(overview?.germplasm ?? []).map((g) => (
+                    <option key={g.id} value={g.accession_code}>{`${g.accession_code} — ${g.name} (${g.species}, ${g.ploidy}x)`}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {compatResult && (
+              <div className={compatResult.compatible ? 'notice' : 'warn'} style={{ marginTop: 12 }}>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 }}>
+                  <span className={`badge ${compatResult.compatible ? 'ok' : 'warn-b'}`}>{compatResult.status}</span>
+                  <strong>{`${compatResult.parent_a} (${compatResult.species_a}, ${compatResult.ploidy_a}x) × ${compatResult.parent_b} (${compatResult.species_b}, ${compatResult.ploidy_b}x)`}</strong>
+                </div>
+                <p style={{ margin: 0 }}>{compatResult.reason}</p>
+                <small className="muted" style={{ display: 'block', marginTop: 4 }}>{compatResult.disclaimer}</small>
+              </div>
+            )}
+
+            {parentComp && (
+              <div style={{ marginTop: 12 }}>
+                {parentComp.trait_rows.length === 0 ? (
+                  <p className="inset">No strictly observed numeric phenotypes recorded for {parentComp.parent_a.accession_code} or {parentComp.parent_b.accession_code}.</p>
+                ) : (
+                  <div className="table-region">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">Trait (Unit)</th>
+                          <th scope="col">{parentComp.parent_a.accession_code} N</th>
+                          <th scope="col">{parentComp.parent_a.accession_code} Mean (Min–Max)</th>
+                          <th scope="col">{parentComp.parent_b.accession_code} N</th>
+                          <th scope="col">{parentComp.parent_b.accession_code} Mean (Min–Max)</th>
+                          <th scope="col">Note</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {parentComp.trait_rows.map((r) => (
+                          <tr key={`${r.trait_name}-${r.unit}`}>
+                            <th scope="row">{r.trait_name} <small className="muted">({r.unit})</small></th>
+                            <td className="num">{r.parent_a_n}</td>
+                            <td className="num">{r.parent_a_mean !== null ? `${r.parent_a_mean.toFixed(3)} (${r.parent_a_min?.toFixed(2)}–${r.parent_a_max?.toFixed(2)})` : 'Missing'}</td>
+                            <td className="num">{r.parent_b_n}</td>
+                            <td className="num">{r.parent_b_mean !== null ? `${r.parent_b_mean.toFixed(3)} (${r.parent_b_min?.toFixed(2)}–${r.parent_b_max?.toFixed(2)})` : 'Missing'}</td>
+                            <td>{r.missing_note ?? 'Observed'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {parentComp.limitations.map((l, i) => <small key={i} className="muted" style={{ display: 'block', marginTop: 4 }}>{l}</small>)}
+              </div>
+            )}
+          </section>
+
+          <section className="paper">
+            <header className="panel-head">
+              <div>
+                <h3>Neutral Inheritance Sandbox (SYN-LOC-*, Seeded SplitMix64)</h3>
+                <p className="muted">Clean-room AlphaSimR-aligned theoretical Mendelian segregation simulator over fictional unlinked diploid loci. Disjoint SYN-* namespace; never ranks real parents.</p>
+              </div>
+              <button type="button" className="primary" disabled={Boolean(busy)} onClick={() => void runBusy('Running seeded neutral inheritance sandbox…', async () => {
+                const parseNums = (raw: string) => raw.split(',').map((s) => Number(s.trim())).filter((n) => Number.isFinite(n));
+                const pa = parseNums(parentADosages).map((n) => Math.trunc(n));
+                const pb = parseNums(parentBDosages).map((n) => Math.trunc(n));
+                const add = parseNums(additiveText);
+                const dom = parseNums(dominanceText);
+                const res = await api.pbRunSyntheticSandbox(projectId, {
+                  seed: sandboxSeed,
+                  parent_a_dosages: pa,
+                  parent_b_dosages: pb,
+                  additive_effects: add,
+                  dominance_effects: dom,
+                  env_sd: sandboxEnvSd,
+                  n_progeny: sandboxProgeny,
+                });
+                setSandboxResult(res);
+                setSavedScenarios(await api.pbScenarios(projectId).catch(() => []));
+                setDomainEvents(await api.pbDomainEvents(projectId).catch(() => []));
+                setNote(`Simulated ${res.n_progeny} synthetic progeny (${res.scenario_id}) across ${res.loci_count} fictional loci.`);
+              })}>Run neutral sandbox</button>
+            </header>
+
+            <div className="form-grid" style={{ marginTop: 12 }}>
+              <div className="field">
+                <label htmlFor="pb-sb-seed">RNG Seed</label>
+                <input id="pb-sb-seed" type="number" min={1} value={sandboxSeed} onChange={(e) => setSandboxSeed(Number(e.target.value) || 42)} />
+              </div>
+              <div className="field">
+                <label htmlFor="pb-sb-progeny">Progeny (10..2000)</label>
+                <input id="pb-sb-progeny" type="number" min={10} max={2000} value={sandboxProgeny} onChange={(e) => setSandboxProgeny(Number(e.target.value) || 2000)} />
+              </div>
+              <div className="field">
+                <label htmlFor="pb-sb-envsd">Residual Env SD</label>
+                <input id="pb-sb-envsd" type="number" step={0.05} min={0} value={sandboxEnvSd} onChange={(e) => setSandboxEnvSd(Number(e.target.value) || 0)} />
+              </div>
+              <div className="field">
+                <label htmlFor="pb-sb-pa">Parent A dosages (0/1/2)</label>
+                <input id="pb-sb-pa" value={parentADosages} onChange={(e) => setParentADosages(e.target.value)} />
+              </div>
+              <div className="field">
+                <label htmlFor="pb-sb-pb">Parent B dosages (0/1/2)</label>
+                <input id="pb-sb-pb" value={parentBDosages} onChange={(e) => setParentBDosages(e.target.value)} />
+              </div>
+              <div className="field">
+                <label htmlFor="pb-sb-add">Additive effects (a)</label>
+                <input id="pb-sb-add" value={additiveText} onChange={(e) => setAdditiveText(e.target.value)} />
+              </div>
+              <div className="field">
+                <label htmlFor="pb-sb-dom">Dominance effects (d)</label>
+                <input id="pb-sb-dom" value={dominanceText} onChange={(e) => setDominanceText(e.target.value)} />
+              </div>
+            </div>
+
+            {sandboxResult && (
+              <div style={{ display: 'grid', gap: 12, marginTop: 12 }}>
+                <dl className="readouts">
+                  <div><dt>Scenario ID (observed={String(sandboxResult.observed)})</dt><dd className="num mono">{sandboxResult.scenario_id}</dd></div>
+                  <div><dt>Analytical E[G] ± SD</dt><dd className="num">{`${sandboxResult.expected_mean.toFixed(3)} ± ${sandboxResult.expected_std.toFixed(3)}`}</dd></div>
+                  <div><dt>Empirical Mean ± SD</dt><dd className="num">{`${sandboxResult.simulated_mean.toFixed(3)} ± ${sandboxResult.simulated_std.toFixed(3)}`}</dd></div>
+                  <div><dt>Quantiles p10 / p50 / p90</dt><dd className="num">{`${sandboxResult.simulated_p10.toFixed(2)} / ${sandboxResult.simulated_p50.toFixed(2)} / ${sandboxResult.simulated_p90.toFixed(2)}`}</dd></div>
+                </dl>
+                <SandboxHistogramSvg result={sandboxResult} />
+                <div className="table-region">
+                  <table>
+                    <thead><tr><th scope="col">Locus</th><th scope="col">Cross</th><th scope="col">Exact P(0 / 1 / 2)</th><th scope="col">Observed Freq (0 / 1 / 2)</th></tr></thead>
+                    <tbody>
+                      {sandboxResult.locus_details.map((l) => (
+                        <tr key={l.locus_id}>
+                          <th scope="row" className="mono">{l.locus_id}</th>
+                          <td className="num">{`${l.parent_a_dosage} × ${l.parent_b_dosage}`}</td>
+                          <td className="num">{l.expected_prob.map((p) => p.toFixed(3)).join(' / ')}</td>
+                          <td className="num">{l.simulated_freq.map((p) => p.toFixed(3)).join(' / ')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {sandboxResult.limitations.map((l, i) => <small key={i} className="muted">{l}</small>)}
+              </div>
+            )}
+
+            {savedScenarios.length > 0 && (
+              <details className="inset" style={{ marginTop: 12 }}>
+                <summary>Persisted synthetic scenarios ({savedScenarios.length})</summary>
+                <div className="table-region" style={{ marginTop: 8 }}>
+                  <table>
+                    <thead><tr><th scope="col">Code</th><th scope="col">Seed</th><th scope="col">Loci</th><th scope="col">Progeny</th><th scope="col">Expected Mean</th><th scope="col">Simulated Mean</th></tr></thead>
+                    <tbody>
+                      {savedScenarios.slice(0, 10).map((s) => (
+                        <tr key={s.id}>
+                          <th scope="row" className="mono">{s.scenario_code}</th>
+                          <td className="num">{s.seed}</td>
+                          <td className="num">{s.loci_count}</td>
+                          <td className="num">{s.offspring_count}</td>
+                          <td className="num">{s.expected_mean}</td>
+                          <td className="num">{s.simulated_mean}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             )}
           </section>
         </div>
@@ -634,11 +943,53 @@ export function PrecisionBreeding({ projectId, projectName }: Props) {
               <button type="button" className="primary" disabled={Boolean(busy)} onClick={() => void runBusy('Running leakage-free GBLUP CV…', async () => {
                 setGblup(await api.breedingRunGblupCv(projectId, selectedPanel, ploidyInput, traitName, cvMode, 3, lambdaRidge, mafMin));
               })}>Evaluate GBLUP CV</button>
+              <button type="button" disabled={Boolean(busy)} onClick={() => void runBusy('Evaluating Retrospective GBLUP Model Card…', async () => {
+                const pnlMeta = panels.find((p) => p.key === selectedPanel);
+                const mc = await api.pbEvaluateModelCard(projectId, selectedPanel, pnlMeta?.species ?? 'Triticum aestivum', ploidyInput, traitName, cvMode, 3, lambdaRidge, mafMin);
+                setModelCard(mc);
+                setSavedCards(await api.pbModelCards(projectId).catch(() => []));
+                setDomainEvents(await api.pbDomainEvents(projectId).catch(() => []));
+              })}>Evaluate GBLUP Model Card</button>
               <button type="button" disabled={Boolean(busy)} onClick={() => void runBusy('Computing Finlay-Wilkinson G×E stability…', async () => {
                 setEnvComp(await api.breedingCompareEnvironments(projectId, traitName));
               })}>Run G×E Environment Stability</button>
             </div>
           </section>
+
+          {modelCard && (
+            <section className="paper">
+              <header className="panel-head">
+                <div>
+                  <h3>Retrospective GBLUP Model Card — {modelCard.trait_name} ({modelCard.cv_mode})</h3>
+                  <p className="muted">Benchmarks GBLUP against fold-wise training-mean naive baseline; retrospective research evaluation only (non-prospective).</p>
+                </div>
+                <span className="badge info">{`n=${modelCard.n_observations} · ${modelCard.n_folds} folds`}</span>
+              </header>
+              <dl className="readouts" style={{ marginTop: 10 }}>
+                <div><dt>Model vs Baseline RMSE</dt><dd className="num">{`${modelCard.model_rmse.toFixed(4)} vs ${modelCard.baseline_rmse.toFixed(4)}`}</dd></div>
+                <div><dt>Skill Score (1 - MSE ratio)</dt><dd className="num">{modelCard.skill_score.toFixed(4)}</dd></div>
+                <div><dt>Mean Bias / Cal. Slope</dt><dd className="num">{`${modelCard.mean_bias.toFixed(4)} / ${modelCard.calibration_slope?.toFixed(3) ?? 'NA'}`}</dd></div>
+                <div><dt>Empirical 90% Coverage</dt><dd className="num">{`${(modelCard.coverage_90 * 100).toFixed(1)}%`}</dd></div>
+              </dl>
+              {modelCard.limitations.map((l, i) => <small key={i} className="muted" style={{ display: 'block', marginTop: 4 }}>{l}</small>)}
+            </section>
+          )}
+
+          {savedCards.length > 0 && (
+            <details className="inset">
+              <summary>Persisted model cards ({savedCards.length})</summary>
+              <div className="table-region" style={{ marginTop: 8 }}>
+                <table>
+                  <thead><tr><th scope="col">Trait</th><th scope="col">Species</th><th scope="col">CV</th><th scope="col">Model RMSE</th><th scope="col">Baseline RMSE</th><th scope="col">Skill</th><th scope="col">90% Cov</th></tr></thead>
+                  <tbody>
+                    {savedCards.slice(0, 10).map((c) => (
+                      <tr key={c.id}><th scope="row">{c.trait_name}</th><td><em>{c.species}</em></td><td>{c.cv_mode}</td><td className="num">{c.model_rmse}</td><td className="num">{c.baseline_rmse}</td><td className="num">{c.skill_score}</td><td className="num">{c.coverage_90}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          )}
 
           {gblup && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
@@ -685,6 +1036,48 @@ export function PrecisionBreeding({ projectId, projectName }: Props) {
 
       {innerTab === 'crops' && (
         <div style={{ display: 'grid', gap: 16 }}>
+          <section className="paper">
+            <header className="panel-head">
+              <div>
+                <h3>Coffee Geographic Origin vs Cultivar Identity (CQI Dataset)</h3>
+                <p className="muted">Separates market/geographic labels (e.g., Gayo, Kintamani) from botanically registered cultivars and surfaces missing processing/altitude fields explicitly.</p>
+              </div>
+              <button type="button" disabled={Boolean(busy)} onClick={() => void runBusy('Loading CQI coffee origin vs cultivar summary…', async () => {
+                setCoffeeOrigin(await api.pbCoffeeOriginSummary());
+              })}>Refresh CQI summary</button>
+            </header>
+            {!coffeeOrigin ? (
+              <p className="inset" style={{ marginTop: 10 }}>Local CQI CSV not provisioned or empty.</p>
+            ) : (
+              <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+                <dl className="readouts">
+                  <div><dt>CQI Cupping Records</dt><dd className="num">{coffeeOrigin.total_records}</dd></div>
+                  <div><dt>Distinct Origins</dt><dd className="num">{coffeeOrigin.distinct_origins}</dd></div>
+                  <div><dt>Distinct Cultivars</dt><dd className="num">{coffeeOrigin.distinct_cultivars}</dd></div>
+                  <div><dt>Unspecified Cultivar / No Alt</dt><dd className="num">{`${coffeeOrigin.unspecified_cultivar_count} / ${coffeeOrigin.missing_altitude_count}`}</dd></div>
+                </dl>
+                <p className="warn" style={{ margin: 0 }}>{coffeeOrigin.missing_processing_note}</p>
+                <div className="table-region" style={{ maxHeight: 260 }}>
+                  <table>
+                    <thead><tr><th scope="col">Geographic Origin</th><th scope="col">Cultivar</th><th scope="col">Species</th><th scope="col">N</th><th scope="col">Mean Cup Points</th><th scope="col">Mean Alt (m)</th></tr></thead>
+                    <tbody>
+                      {coffeeOrigin.top_groups.slice(0, 20).map((g, idx) => (
+                        <tr key={`${g.geographic_origin}-${g.cultivar}-${idx}`}>
+                          <th scope="row">{g.geographic_origin}</th>
+                          <td>{g.cultivar}</td>
+                          <td><em>{g.species}</em></td>
+                          <td className="num">{g.n_samples}</td>
+                          <td className="num">{g.mean_cup_points.toFixed(2)}</td>
+                          <td className="num">{g.mean_altitude_m !== null ? g.mean_altitude_m.toFixed(0) : `Missing (${g.missing_altitude_count})`}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </section>
+
           <section className="paper">
             <header className="panel-head">
               <div>
@@ -755,11 +1148,39 @@ export function PrecisionBreeding({ projectId, projectName }: Props) {
                   const n = await api.breedingImportCsv(projectId, 'pedigree');
                   if (n !== null) { await loadOverview(); setPedA(await api.breedingComputePedigreeA(projectId)); setNote(`Imported ${n} pedigree edges.`); }
                 })}>Import pedigree CSV</button>
+                <button type="button" disabled={Boolean(busy)} onClick={() => void runBusy('Computing topological generation timeline…', async () => {
+                  setPedTimeline(await api.pbPedigreeTimeline(projectId));
+                })}>Generation timeline</button>
                 <button type="button" className="primary" disabled={Boolean(busy)} onClick={() => void runBusy('Computing Henderson tabular A-matrix…', async () => {
                   setPedA(await api.breedingComputePedigreeA(projectId));
+                  setPedTimeline(await api.pbPedigreeTimeline(projectId).catch(() => null));
                 })}>Compute A-Matrix &amp; Inbreeding F</button>
               </div>
             </header>
+
+            {pedTimeline && (
+              <div style={{ marginTop: 12 }}>
+                <h4>Observed Generation Timeline ({pedTimeline.founder_count} founders · F0..F{pedTimeline.max_generation})</h4>
+                <div className="table-region" style={{ marginTop: 8, maxHeight: 240 }}>
+                  <table>
+                    <thead><tr><th scope="col">Generation</th><th scope="col">Accession</th><th scope="col">Sire</th><th scope="col">Dam</th><th scope="col">Species</th><th scope="col">Sex</th></tr></thead>
+                    <tbody>
+                      {pedTimeline.nodes.slice(0, 60).map((n) => (
+                        <tr key={n.accession_code}>
+                          <td><span className={`badge ${n.is_founder ? 'ok' : 'info'}`}>{n.generation_label}</span></td>
+                          <th scope="row" className="mono">{n.accession_code}</th>
+                          <td className="mono">{n.sire_code}</td>
+                          <td className="mono">{n.dam_code}</td>
+                          <td><em>{n.species}</em></td>
+                          <td>{n.sex}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {pedTimeline.limitations.map((l, i) => <small key={i} className="muted" style={{ display: 'block', marginTop: 4 }}>{l}</small>)}
+              </div>
+            )}
 
             {pedA && (
               <div style={{ display: 'grid', gap: 14, marginTop: 12 }}>
@@ -791,6 +1212,29 @@ export function PrecisionBreeding({ projectId, projectName }: Props) {
               </div>
             )}
           </section>
+
+          <details className="paper">
+            <summary>Domain events audit timeline ({domainEvents.length})</summary>
+            {domainEvents.length === 0 ? (
+              <p className="inset" style={{ marginTop: 8 }}>No predictive breeding domain events recorded in this project yet.</p>
+            ) : (
+              <div className="table-region" style={{ marginTop: 8, maxHeight: 240 }}>
+                <table>
+                  <thead><tr><th scope="col">Event type</th><th scope="col">Aggregate ID</th><th scope="col">Correlation ID</th><th scope="col">Payload</th></tr></thead>
+                  <tbody>
+                    {domainEvents.slice(0, 25).map((ev) => (
+                      <tr key={ev.id}>
+                        <th scope="row" className="mono">{ev.event_type}</th>
+                        <td className="mono">{ev.aggregate_id}</td>
+                        <td className="mono">{ev.correlation_id}</td>
+                        <td className="mono">{ev.payload_json}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </details>
         </div>
       )}
     </div>

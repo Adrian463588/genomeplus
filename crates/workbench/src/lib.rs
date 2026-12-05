@@ -7,6 +7,7 @@ pub mod formats;
 pub mod genetics;
 mod local_file;
 pub mod pangenome;
+pub mod pb;
 pub mod qc;
 pub mod quantgen;
 pub mod report;
@@ -20,13 +21,15 @@ pub use serde_json;
 pub use store::{
     artifact::Model as Artifact, audit_event::Model as AuditEvent,
     breeding_trial::Model as BreedingTrial, chat_message::Model as ChatMessage,
-    germplasm_accession::Model as GermplasmAccession, pedigree_edge::Model as PedigreeEdge,
-    phenotype_observation::Model as PhenotypeObservation, project::Model as Project,
-    project_file::Model as ProjectFile, reference::Model as Reference, sample::Model as Sample,
-    trait_evidence::Model as TraitEvidence,
+    domain_event::Model as DomainEvent, germplasm_accession::Model as GermplasmAccession,
+    pb_model_card::Model as PbModelCard, pb_synthetic_scenario::Model as PbSyntheticScenario,
+    pedigree_edge::Model as PedigreeEdge, phenotype_observation::Model as PhenotypeObservation,
+    project::Model as Project, project_file::Model as ProjectFile, reference::Model as Reference,
+    sample::Model as Sample, trait_evidence::Model as TraitEvidence,
 };
 pub use workspace::{
-    BreedingOverview, GblupRequest, GwasRequest, Run, WorkflowRunView, Workspace, WorkspaceInfo,
+    BrapiImportSummary, BreedingOverview, GblupRequest, GwasRequest, Run, WorkflowRunView,
+    Workspace, WorkspaceInfo,
 };
 
 #[derive(Debug, thiserror::Error)]

@@ -1,3 +1,115 @@
+#[tokio::test]
+async fn brapi_workspace_roundtrip_preserves_links_and_retries() {
+    let dir = tempfile::tempdir().unwrap();
+    let ws = Workspace::open(dir.path()).await.unwrap();
+    let from = ws.create_project("Source").await.unwrap();
+    let to = ws.create_project("Destination").await.unwrap();
+    let bundle = serde_json::json!({
+        "brapiVersion": "2.1", "metadata": {"pagination": {
+            "currentPage": 0, "pageSize": 4, "totalCount": 4, "totalPages": 1
+        }, "status": []},
+        "germplasm": [{"germplasmDbId": "GP-G-97", "germplasmName": "Wheat line",
+            "accessionNumber": "W-1", "species": "Triticum aestivum", "ploidy": 6,
+            "countryOfOriginCode": "MX", "breedingMethodDbId": "Research"}],
+        "trials": [{"trialDbId": "T-1", "trialName": "Rainfed plot", "commonCropName": "wheat",
+                    "trialDescription": "Sonora", "season": "2016",
+                    "additionalInfo": {"environmentLabel": "rainfed", "designType": "RCBD"}},
+                   {"trialDbId": "T-2", "trialName": "Unmeasured plot", "commonCropName": "wheat",
+                    "trialDescription": "Sonora", "season": "2017"}],
+        "observations": [{"germplasmDbId": "GP-G-97", "trialDbId": "T-1",
+            "observationUnitName": "rainfed", "observationVariableName": "yield",
+            "value": "2.501234567", "unit": "t/ha", "observationType": "observed",
+            "additionalInfo": {"replicate": "R2", "provenanceNote": "Field sheet 7"}}]
+    });
+    assert_eq!(
+        ws.import_project_brapi(from.id, &bundle.to_string())
+            .await
+            .unwrap(),
+        (1, 1)
+    );
+    let export = ws.export_project_brapi(from.id).await.unwrap();
+    assert_eq!(
+        ws.import_project_brapi(to.id, &export).await.unwrap(),
+        (1, 1)
+    );
+    assert_eq!(
+        ws.import_project_brapi(to.id, &export).await.unwrap(),
+        (0, 0)
+    );
+
+    let mut malformed = bundle;
+    malformed["germplasm"][0]["accessionNumber"] = "W-2".into();
+    let mut conflicting = malformed.clone();
+    conflicting["trials"][0]["trialName"] = "Different trial with the same code".into();
+    assert!(
+        ws.import_project_brapi(to.id, &conflicting.to_string())
+            .await
+            .is_err()
+    );
+    malformed["observations"][0]["value"] = "NaN".into();
+    assert!(
+        ws.import_project_brapi(to.id, &malformed.to_string())
+            .await
+            .is_err()
+    );
+    drop(ws);
+
+    let after = Workspace::open(dir.path()).await.unwrap();
+    let imported = after.breeding_overview(to.id).await.unwrap();
+    assert_eq!(imported.germplasm.len(), 1);
+    assert_eq!(imported.trials.len(), 2);
+    assert_eq!(imported.trials[0].name, "Rainfed plot");
+    assert_eq!(imported.trials[0].season, "2016");
+    assert_eq!(imported.trials[0].design_type, "RCBD");
+    assert_eq!(imported.phenotype_count, 1);
+    let row = &imported.phenotypes_preview[0];
+    assert_eq!(row.accession_code, "W-1");
+    assert_eq!(row.trial_id, Some(imported.trials[0].id));
+    assert_eq!(row.value.as_deref(), Some("2.501234567"));
+    assert_eq!(row.unit, "t/ha");
+    assert_eq!(row.replicate, "R2");
+    assert_eq!(row.provenance_note, "Field sheet 7");
+}
+
+#[tokio::test]
+async fn brapi_workspace_accepts_legacy_accession_keys_and_preserves_duplicate_measurements() {
+    let dir = tempfile::tempdir().unwrap();
+    let ws = Workspace::open(dir.path()).await.unwrap();
+    let project = ws.create_project("Previous export").await.unwrap();
+    let observation = serde_json::json!({
+        "germplasmDbId": "W-1", "trialDbId": "T-1", "observationUnitName": "rainfed",
+        "observationVariableName": "yield", "value": null, "unit": "t/ha",
+        "observationType": "observed"
+    });
+    let bundle = serde_json::json!({
+        "brapiVersion": "2.1", "metadata": {"pagination": {
+            "currentPage": 0, "pageSize": 4, "totalCount": 4, "totalPages": 1
+        }, "status": []},
+        "germplasm": [{"germplasmDbId": "GP-G-97", "germplasmName": "Wheat line",
+            "accessionNumber": "W-1", "species": "Triticum aestivum", "ploidy": 6,
+            "countryOfOriginCode": "MX", "breedingMethodDbId": "Research"}],
+        "trials": [{"trialDbId": "T-1", "trialName": "Rainfed plot", "commonCropName": "wheat",
+                    "trialDescription": "Sonora", "season": "2016"}],
+        "observations": [observation.clone(), observation]
+    })
+    .to_string();
+    assert_eq!(
+        ws.import_project_brapi(project.id, &bundle).await.unwrap(),
+        (1, 2)
+    );
+    assert_eq!(
+        ws.import_project_brapi(project.id, &bundle).await.unwrap(),
+        (0, 0)
+    );
+    let imported = ws.breeding_overview(project.id).await.unwrap();
+    assert_eq!(imported.phenotype_count, 2);
+    assert!(
+        imported
+            .phenotypes_preview
+            .iter()
+            .all(|row| row.accession_code == "W-1" && row.value.is_none())
+    );
+}
 use genomeplus_workbench::{
     Workspace, breeding, quantgen, report::Format, store::germplasm_accession,
 };

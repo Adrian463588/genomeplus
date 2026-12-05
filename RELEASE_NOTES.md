@@ -1,12 +1,12 @@
-# GenomePlus v0.1.0 (Local Windows Release Candidate + Precision Breeding Expansion)
+# GenomePlus v0.1.0 (Local Windows Release Candidate + Predictive Breeding Expansion)
 
-This **unsigned** Windows x64 installer candidate (`GenomePlus_0.1.0_x64-setup.exe`, 5,266,945 bytes) delivers the redesigned GenomePlus offline research workstation (Sprints 0–10) plus the **Precision breeding** computational genomics expansion (`GP-RFC-013-BREEDING`): 15-table SeaORM SQLite schema, BrAPI v2.1 / MIAPPE export-import, pure-Rust VanRaden Method 1 GRM (strict diploid guard), Jacobi PCA, pairwise LD $r^2$, OLS GWAS, leakage-free Grouped K-Fold / LOEO GBLUP, Finlay-Wilkinson G×E stability across CIMMYT wheat & Coffee Quality Institute trials, 117 World Coffee Research varieties, Henderson pedigree $A$-matrix, 43-entry bilingual SQLite FTS5 assistant (`KB-001`..`KB-043`), and live WebView2 verification across all 12 screens.
+This **unsigned** Windows x64 installer candidate (`GenomePlus_0.1.0_x64-setup.exe`, `5,499,283` bytes) delivers the redesigned GenomePlus offline research workstation (Sprints 0–10), **Precision breeding** (`GP-RFC-013-BREEDING`), **BrAPI v2.1 Exchange Roundtrip**, and **Predictive Breeding** (`GP-PB`, `PB-01`..`PB-10`): 18-table SeaORM SQLite schema (`m20261205_000001..000004`) + FTS5, BrAPI v2.1 / MIAPPE export-import (`269` accessions, `114` trials, `43,570` observations verified roundtrip), pure-Rust VanRaden Method 1 GRM (strict diploid guard), Jacobi PCA, pairwise LD $r^2$, OLS GWAS, leakage-free Grouped K-Fold / LOEO GBLUP CV + Retrospective Model Card, taxonomic/ploidy guard & observed parent comparison, clean-room `AlphaSimR`-aligned seeded Mendelian sandbox (`SYN-*`), Apple/Mango/Rice/Wheat/Coffee/Sheep/Cattle datasets, topological generation timeline (`F0..Fk`), Henderson pedigree $A$-matrix, 50-entry bilingual SQLite FTS5 assistant (`KB-001`..`KB-050`, `57/58` on `gemma4:e2b`), and live WebView2 verification (`page_errors: []`).
 
 ## Checksums (`output/release-0.1.0/SHA256SUMS.txt`)
 
-- `GenomePlus_0.1.0_x64-setup.exe`: `5048dfc2c2190e278941dc122d2a8a46722e87844b50bf9bfb352dad6cc86355`
-- `GenomePlus.exe`: `97f0458e92f899b3e9136b7a30b71a538adce4121aacb7915e34dc91b497e27e`
-- `SBOM.json`: `ecaf7db78a1845cddb7e9744e72b0e9a7c1134c29c91ea29d782206043d371d1`
+- `GenomePlus_0.1.0_x64-setup.exe`: `f8b8446f100dc71471daaa0f388a19c7a2b5df5207dfa8fc1e40ddcd3bf63e68`
+- `GenomePlus.exe`: `763907c1e16d9bc34b1c48351247819017965bdae4d4d557c2e309c567a9736f`
+- `SBOM.json`: `124d011a31f2a08e154bf100936240b1f574f1b1113496f14cb5ca11913ae12a`
 
 ## Requirements & Transparency
 

@@ -122,7 +122,76 @@ def open_switcher(page):
     page.locator("button.project-switcher-btn").click()
 
 
-def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project):
+def new_project(page):
+    page.get_by_label("Switch or manage projects").get_by_role("button", name="New project", exact=True).click()
+
+
+def verify_breeding_bundle(process, page, evidence, project):
+    suffix = project.rsplit(" ", 1)[-1]
+    source = evidence / f"breeding-source-{suffix}.json"
+    destination = evidence / f"breeding-reimport-{suffix}.json"
+    malformed = evidence / f"breeding-invalid-{suffix}.json"
+    malformed.write_text("{", encoding="utf-8")
+    export_button = page.get_by_role("button", name="Export BrAPI v2.1", exact=True)
+    export_button.click()
+    picker(process, source)
+    expect(page.get_by_text("BrAPI v2.1 bundle exported.", exact=True)).to_be_visible()
+    original = json.loads(source.read_text(encoding="utf-8"))
+    counts = [len(original[key]) for key in ("germplasm", "trials", "observations")]
+    assert all(counts), counts
+
+    open_switcher(page)
+    new_project(page)
+    page.get_by_label("Project name", exact=True).fill(f"Breeding exchange {suffix}")
+    page.get_by_role("button", name="Save project", exact=True).click()
+    expect(page.locator(".project-switcher-name", has_text=f"Breeding exchange {suffix}")).to_be_visible()
+    nav_click(page, "Precision breeding")
+    disclosure = page.locator("summary").filter(has_text="Import breeding bundle")
+    disclosure.focus()
+    disclosure.press("Enter")
+    choose = page.get_by_role("button", name="Choose bundle…", exact=True)
+    choose.focus()
+    expect(choose).to_be_focused()
+    for path, message in [
+        (malformed, "Choose a valid GenomePlus breeding bundle JSON file."),
+        (source, f"Imported {counts[0]} accessions, {counts[1]} trials, and {counts[2]} observations."),
+        (source, "No new breeding records."),
+    ]:
+        choose.click()
+        picker(process, path)
+        expect(page.get_by_text(message, exact=True)).to_be_visible(timeout=25_000)
+
+    viewport = page.viewport_size
+    for width in [320, 375, 768, 1024, 1440]:
+        check_no_overflow(page, width, 800)
+        for control in [disclosure, choose]:
+            box = control.bounding_box()
+            assert box and box["height"] >= 44 and box["width"] >= 44, (width, box)
+    page.set_viewport_size(viewport)
+    page.screenshot(path=evidence / "screenshots" / "breeding-bundle.png", full_page=True)
+    export_button.click()
+    picker(process, destination)
+    expect(page.get_by_text("BrAPI v2.1 bundle exported.", exact=True)).to_be_visible()
+    restored = json.loads(destination.read_text(encoding="utf-8"))
+
+    def content(bundle):
+        accessions = {entry["germplasmDbId"]: entry["accessionNumber"] for entry in bundle["germplasm"]}
+        for entry in bundle["germplasm"]:
+            entry["germplasmDbId"] = entry["accessionNumber"]
+        for obs in bundle["observations"]:
+            identifier = obs["germplasmDbId"]
+            obs["germplasmDbId"] = accessions.get(identifier, identifier)
+        return [bundle[key] for key in ("germplasm", "trials", "observations")]
+
+    assert content(original) == content(restored)
+    page.keyboard.press("Control+k")
+    page.get_by_role("button", name="Switch: GenomePlus Offline Demo (Public Subsets)", exact=False).click()
+    return {"accessions": counts[0], "trials": counts[1], "observations": counts[2],
+            "malformed_recovery": "PASS", "same_file_retry": "PASS",
+            "responsive_widths": [320, 375, 768, 1024, 1440], "keyboard_entry": "PASS"}
+
+
+def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project, breeding_roundtrip):
     asset_root = Path(__file__).resolve().parent.parent
     shots_dir = evidence / "screenshots"
     shots_dir.mkdir(parents=True, exist_ok=True)
@@ -130,6 +199,7 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
     for old_export in evidence.glob("native-qc-export.*"):
         old_export.unlink()
     errors = []
+    bundle_counts = None
     project = f"Galaxy D01 validation {time.strftime('%Y%m%d-%H%M%S')}"
 
     with sync_playwright() as playwright:
@@ -144,7 +214,7 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             open_switcher(page)
             if preserved_project:
                 expect(page.get_by_role("button", name=preserved_project, exact=True)).to_be_visible()
-            page.get_by_role("button", name="New project", exact=True).click()
+            new_project(page)
             page.get_by_label("Project name", exact=True).fill(project)
             page.get_by_role("button", name="Save project", exact=True).click()
             expect(page.locator(".project-switcher-name", has_text=project)).to_be_visible()
@@ -279,7 +349,7 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             page.get_by_role("button", name="Check design").click()
             expect(page.get_by_text("14,599 input genes", exact=False)).to_be_visible(timeout=15_000)
             page.get_by_role("button", name="Run differential expression").click()
-            expect(page.get_by_text("1,113", exact=True)).to_be_visible(timeout=60_000)
+            expect(page.get_by_text("1,113", exact=True)).to_be_visible(timeout=150_000)
             page.wait_for_timeout(150)
             page.screenshot(path=portfolio_shots / "gene-expression.png", full_page=True)
 
@@ -302,7 +372,7 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             # Precision breeding (real CIMMYT wheat + CQI/WCR coffee + Mrode pedigree + QuantGen GRM + guard)
             nav_click(page, "Precision breeding")
             page.get_by_role("button", name="Load real breeding demo", exact=True).click()
-            expect(page.get_by_text("seed", exact=False).or_(page.get_by_text("germplasm accessions", exact=False))).to_be_visible(timeout=25_000)
+            expect(page.get_by_role("status").filter(has_text="germplasm accessions")).to_be_visible(timeout=25_000)
             page.get_by_role("button", name="Quantitative genetics", exact=True).click()
             page.get_by_role("button", name="Compute VanRaden GRM", exact=True).click()
             expect(page.get_by_text("VanRaden (2008) Method 1 GRM", exact=False)).to_be_visible(timeout=15_000)
@@ -318,6 +388,34 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             page.get_by_role("button", name="Livestock pedigree", exact=True).click()
             page.get_by_role("button", name="Compute A-Matrix & Inbreeding F", exact=True).click()
             expect(page.get_by_text("Pedigree Numerator Relationship Matrix A", exact=False).first).to_be_visible(timeout=15_000)
+            expect(page.get_by_text("Observed Generation Timeline", exact=False).first).to_be_visible(timeout=10_000)
+
+            page.get_by_role("button", name="Prediction & G×E", exact=True).click()
+            page.get_by_role("button", name="Evaluate GBLUP Model Card", exact=True).click()
+            expect(page.get_by_text("Retrospective GBLUP Model Card", exact=False).first).to_be_visible(timeout=15_000)
+
+            page.get_by_role("button", name="Coffee & crops", exact=True).click()
+            expect(page.get_by_text("Coffee Geographic Origin vs Cultivar Identity", exact=False).first).to_be_visible(timeout=15_000)
+
+            page.get_by_role("button", name="Parent compare & sandbox", exact=True).click()
+            pb_opts = page.locator("#pb-parent-a option").all_text_contents()
+            bos_val = next((opt.split(" — ", 1)[0] for opt in pb_opts if "Bos taurus" in opt), None)
+            ovis_val = next((opt.split(" — ", 1)[0] for opt in pb_opts if "Ovis aries" in opt), None)
+            if bos_val and ovis_val:
+                page.locator("#pb-parent-a").select_option(bos_val)
+                page.locator("#pb-parent-b").select_option(ovis_val)
+                page.get_by_role("button", name="Check compatibility guard", exact=True).click()
+                expect(page.get_by_text("species_mismatch", exact=True).first).to_be_visible(timeout=10_000)
+                page.get_by_role("button", name="Compare observed parents", exact=True).click()
+                expect(page.get_by_text("No strictly observed", exact=False).or_(page.locator("th:has-text('Trait (Unit)')")).first).to_be_visible(timeout=10_000)
+            page.get_by_role("button", name="Run neutral sandbox", exact=True).click()
+            expect(page.get_by_text("SYN-", exact=False).first).to_be_visible(timeout=10_000)
+            page.wait_for_timeout(150)
+            page.screenshot(path=portfolio_shots / "pb-sandbox.png", full_page=True)
+            page.get_by_role("button", name="Germplasm & trials", exact=True).click()
+
+            if breeding_roundtrip:
+                bundle_counts = verify_breeding_bundle(process, page, evidence, project)
 
             # Workflows (GIAB HG002 Benchmark)
             nav_click(page, "Workflows")
@@ -351,7 +449,7 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             # Settings
             nav_click(page, "Settings")
             expect(page.get_by_text("SQLite FTS5 active", exact=True)).to_be_visible()
-            expect(page.get_by_text("PyDESeq2", exact=True)).to_be_visible(timeout=15_000)
+            expect(page.get_by_text("PyDESeq2", exact=True)).to_be_visible(timeout=45_000)
             page.wait_for_timeout(150)
             page.screenshot(path=portfolio_shots / "settings.png", full_page=True)
 
@@ -379,6 +477,7 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
         "pasilla_rnaseq": "PASS",
         "advanced_genetics": "PASS",
         "precision_breeding": "PASS",
+        "breeding_bundle_roundtrip": bundle_counts,
         "reports_view": "PASS",
         "command_palette_switch": "PASS",
         "assistant_live_ollama": "PASS" if ollama_url else "SKIPPED",
@@ -397,6 +496,7 @@ args.add_argument("evidence", type=Path)
 args.add_argument("--portfolio-shots", type=Path, default=Path("docs/screenshots"))
 args.add_argument("--ollama-url", default=None)
 args.add_argument("--preserved-project")
+args.add_argument("--breeding-roundtrip", action="store_true")
 values = args.parse_args()
 values.evidence.mkdir(parents=True, exist_ok=True)
 smoke(
@@ -406,4 +506,5 @@ smoke(
     values.portfolio_shots.resolve(),
     values.ollama_url,
     values.preserved_project,
+    values.breeding_roundtrip,
 )

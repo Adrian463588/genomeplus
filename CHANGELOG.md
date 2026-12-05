@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (`GP-PB` Predictive Breeding & B1 Exchange)
+
+- Implemented clean-room pure-Rust Predictive Breeding core (`pb.rs`, `workspace/predictive_breeding.rs`): taxonomic & ploidy compatibility guard (`Bos taurus × Ovis aries` blocked, ambiguous geographic/unverified labels flagged), unit-aligned observed parent comparison (explicit `Missing`, zero composite ranking), topological generation timeline (`F0..Fk`, `SYN-*` rejection), `AlphaSimR`-aligned seeded `SplitMix64` neutral inheritance sandbox (`SYN-*`), retrospective GBLUP Model Card (fold-wise naive baseline RMSE, skill score, bias, calibration slope, 90% empirical interval coverage), and CQI Coffee geographic-origin vs cultivar summary.
+- Added additive SeaORM migration `m20261205_000004_predictive_breeding` (`pb_synthetic_scenarios`, `pb_model_cards`, immutable `domain_events`), 9 typed Tauri IPC commands (`pb_*`), FigCraft UI spec (`design/predictive-breeding.figcraft`), and Pastel Scientific Bento panels (`Parent compare & sandbox` tab, Model Card card, CQI Origin vs Cultivar table, Generation timeline, Domain events drawer) in `breeding.tsx`.
+- Provisioned verified public datasets via `scripts/provision_pb_data.py` (Zenodo Apple `4912025`, Mango `24826295`, Soay Sheep `5004228`, Rice DBN `21775417`) and cross-checked mathematical parity (`0.0` analytical delta) via `scripts/verify_pb.py`.
+- Expanded SQLite FTS5 KB to `50` entries (`KB-001`..`KB-050`) with 58-case isolated `OLLAMA_NO_CLOUD=1` bilingual eval (`gemma4:e2b`: `57/58`, `qwen2.5-coder:3b`: `55/58`, `100%` citation validity).
+- Completed and verified BrAPI v2.1 / GenomePlus breeding bundle export/import roundtrip (`specs/breeding-bundle-roundtrip.md`, `269` accessions, `114` trials, `43,570` observations) end-to-end via `native_smoke.py --breeding-roundtrip`.
+- Loaded Precision breeding UI chunk lazily (`breeding-*.js`, `11.19 kB` gzip).
+
 ## 0.1.0-breeding (`GP-RFC-013-BREEDING` — Computational Genomics & Precision Breeding)
 
 - Added additive SeaORM migration `m20261205_000003_breeding_expansion` (`germplasm_accessions`, `breeding_trials`, `phenotype_observations`, `pedigree_edges`, `trait_evidence`), MIAPPE/BrAPI v2.1 interoperability (`breeding.rs`), pure-Rust zero-dependency quantitative genetics kernels (`quantgen.rs`: bounded dosage QC/memory estimator, diploid-guarded VanRaden Method 1 GRM, cyclic Jacobi PCA, pairwise LD $r^2$, OLS GWAS + PC covariates + BH FDR + $\lambda_{\text{GC}}$, leakage-free Grouped K-Fold / LOEO GBLUP CV, Finlay-Wilkinson G×E stability, and Henderson topological pedigree $A$-matrix + Wright inbreeding $F$).

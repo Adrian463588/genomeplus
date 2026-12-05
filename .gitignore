@@ -6,6 +6,9 @@
 /GenomePlus_Harness/docsPRDPrompt.zip
 /GenomePlus_Harness/GenomePlus_Breeding_RFC/
 /GenomePlus_Harness/GenomePlus_Breeding_RFC.zip
+/GenomePlus_Harness/GenomePlus_Predictive_Breeding/
+/GenomePlus_Harness/GenomePlus_Predictive_Breeding.zip
+/.research_cache/
 **/node_modules/
 **/dist/
 **/src-tauri/gen/schemas/

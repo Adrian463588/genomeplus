@@ -1,6 +1,6 @@
 use genomeplus_workbench::{
     assistant::{AssistantContext, Ollama},
-    breeding, qc, quantgen,
+    breeding, pb, qc, quantgen,
     report::{Input, Report},
     serde_json, variants,
 };
@@ -169,8 +169,65 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 _ => Err("Unknown breeding-check subcommand".into()),
             }
         }
+        (Some("pb-check"), Some(subcmd)) => {
+            let sub = subcmd.to_string_lossy();
+            let next_str = |iter: &mut std::iter::Skip<std::env::ArgsOs>, msg: &str| {
+                iter.next()
+                    .and_then(|v| v.into_string().ok())
+                    .ok_or_else(|| msg.to_owned())
+            };
+            match sub.as_ref() {
+                "sandbox" => {
+                    let seed: u64 = next_str(&mut args, "Missing seed")?.parse()?;
+                    let n_progeny: usize = next_str(&mut args, "Missing n_progeny")?.parse()?;
+                    let env_sd: f64 = next_str(&mut args, "Missing env_sd")?.parse()?;
+                    let req = pb::SandboxRequest {
+                        seed,
+                        parent_a_dosages: vec![1, 2, 1],
+                        parent_b_dosages: vec![1, 0, 1],
+                        additive_effects: vec![2.0, 1.5, 0.5],
+                        dominance_effects: vec![0.5, 0.0, -0.5],
+                        env_sd,
+                        n_progeny,
+                    };
+                    let res = pb::run_neutral_inheritance_sandbox(&req)?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                "model-card" => {
+                    let gpath = PathBuf::from(next_str(&mut args, "Missing genotype CSV")?);
+                    let ppath = PathBuf::from(next_str(&mut args, "Missing phenotype CSV")?);
+                    let trait_name = next_str(&mut args, "Missing trait")?;
+                    let mode_str = next_str(&mut args, "Missing mode")?;
+                    let mode = match mode_str.as_str() {
+                        "loeo" => quantgen::CvMode::LeaveOneEnvironmentOut,
+                        "kfold" => quantgen::CvMode::GroupedKFold,
+                        _ => return Err("Mode must be kfold or loeo".into()),
+                    };
+                    let mat = quantgen::load_dosage_csv(&gpath, 2)?;
+                    let (phenos, _) = breeding::parse_phenotype_csv(&ppath)?;
+                    let card = pb::evaluate_model_card(&mat, &phenos, &trait_name, mode, 3, 1.0, 0.05)?;
+                    println!("{}", serde_json::to_string(&card)?);
+                    Ok(())
+                }
+                "timeline" => {
+                    let ppath = PathBuf::from(next_str(&mut args, "Missing pedigree CSV")?);
+                    let (edges, _) = breeding::parse_pedigree_csv(&ppath)?;
+                    let tl = pb::compute_pedigree_timeline(&edges)?;
+                    println!("{}", serde_json::to_string(&tl)?);
+                    Ok(())
+                }
+                "coffee-origin" => {
+                    let cpath = PathBuf::from(next_str(&mut args, "Missing coffee CQI CSV")?);
+                    let res = pb::summarize_coffee_origin_vs_cultivar(&cpath)?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                _ => Err("Unknown pb-check subcommand".into()),
+            }
+        }
         _ => Err(
-            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <subcommand> ..."
+            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...>"
                 .into(),
         ),
     }
