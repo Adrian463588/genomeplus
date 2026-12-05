@@ -1,0 +1,9 @@
+##fileformat=VCFv4.2
+##reference=GRCh38
+##contig=<ID=chr7,length=159345973>
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	S01	S02	S03	S04	S05	S06	S07	S08	S09	S10	S11	S12
+chr7	117559590	rs_hwe_ok	A	G	99	PASS	.	GT	0/0	0/0	0/0	0/1	0/1	0/1	0/1	0/1	0/1	1/1	1/1	1/1
+chr7	117559650	rs_het_excess	C	T	95	PASS	.	GT	0/1	0/1	0/1	0/1	0/1	0/1	0/1	0/1	0/1	0/1	0/1	0/1
+chr7	117559720	rs_missing	G	A	80	PASS	.	GT	0/0	0/0	0/1	0/1	1/1	./.	./.	0/0	0/1	1/1	0/0	0/1
+chr7	117559800	rs_fixed_alt	T	C	99	PASS	.	GT	1/1	1/1	1/1	1/1	1/1	1/1	1/1	1/1	1/1	1/1	1/1	1/1

@@ -24,13 +24,51 @@ entity!(project, "projects", name: String, created_at: i64);
 entity!(artifact, "artifacts", project_id: i64, name: String, sha256: String, bytes: i64);
 entity!(run, "runs", project_id: i64, artifact_id: i64, state: String, created_at: i64,
         finished_at: Option<i64>, error: Option<String>, report_json: Option<String>);
+entity!(sample, "samples", project_id: i64, label: String, organism: String, notes: String, created_at: i64);
+entity!(reference, "references", project_id: i64, assembly: String, accession: String, name: String,
+        path: String, index_path: Option<String>, sha256: String, bytes: i64, contig_manifest_json: String, created_at: i64);
+entity!(project_file, "project_files", project_id: i64, sample_id: Option<i64>, kind: String, name: String,
+        path: String, index_path: Option<String>, sha256: String, bytes: i64, reference_id: Option<i64>,
+        assembly_declared: Option<String>, metadata_json: String, created_at: i64);
+entity!(workflow_run, "workflow_runs", project_id: i64, workflow_kind: String, workflow_version: String,
+        state: String, params_json: String, progress_current: i64, progress_total: i64, stage_label: String,
+        created_at: i64, finished_at: Option<i64>, error: Option<String>, result_json: Option<String>,
+        logs_json: String);
+entity!(chat_message, "chat_messages", project_id: i64, run_id: Option<i64>, role: String, content: String,
+        evidence_json: String, model: String, digest: String, status: String, created_at: i64);
+entity!(audit_event, "audit_events", project_id: Option<i64>, event_type: String, occurred_at: i64,
+        details_redacted: String);
+
+pub mod knowledge_entry {
+    use sea_orm::entity::prelude::*;
+    use serde::Serialize;
+
+    #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel, Serialize)]
+    #[sea_orm(table_name = "knowledge_entries")]
+    pub struct Model {
+        #[sea_orm(primary_key, auto_increment = false)]
+        pub id: String,
+        pub topic: String,
+        pub title: String,
+        pub text: String,
+        pub source_url: String,
+        pub review_status: String,
+        pub source_checked_on: Option<String>,
+        pub content_hash: String,
+    }
+
+    #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+    pub enum Relation {}
+
+    impl ActiveModelBehavior for ActiveModel {}
+}
 
 pub struct Migrator;
 
 #[async_trait::async_trait]
 impl MigratorTrait for Migrator {
     fn migrations() -> Vec<Box<dyn MigrationTrait>> {
-        vec![Box::new(InitialSchema)]
+        vec![Box::new(InitialSchema), Box::new(FullWorkbenchSchema)]
     }
 }
 
@@ -80,6 +118,140 @@ impl MigrationTrait for InitialSchema {
             "DROP TABLE runs",
             "DROP TABLE artifacts",
             "DROP TABLE projects",
+        ] {
+            manager
+                .get_connection()
+                .execute_unprepared(statement)
+                .await?;
+        }
+        Ok(())
+    }
+}
+
+struct FullWorkbenchSchema;
+impl MigrationName for FullWorkbenchSchema {
+    fn name(&self) -> &str {
+        "m20261205_000002_full_workbench"
+    }
+}
+
+#[async_trait::async_trait]
+impl MigrationTrait for FullWorkbenchSchema {
+    async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        use sea_orm::TransactionTrait;
+        let db = manager.get_connection().begin().await?;
+        for statement in [
+            "CREATE TABLE IF NOT EXISTS samples (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                label TEXT NOT NULL,
+                organism TEXT NOT NULL DEFAULT '',
+                notes TEXT NOT NULL DEFAULT '',
+                created_at INTEGER NOT NULL
+            )",
+            "CREATE INDEX IF NOT EXISTS samples_project_id ON samples(project_id)",
+            "CREATE TABLE IF NOT EXISTS \"references\" (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                assembly TEXT NOT NULL,
+                accession TEXT NOT NULL DEFAULT '',
+                name TEXT NOT NULL,
+                path TEXT NOT NULL,
+                index_path TEXT,
+                sha256 TEXT NOT NULL,
+                bytes INTEGER NOT NULL CHECK(bytes > 0),
+                contig_manifest_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                UNIQUE(project_id, sha256)
+            )",
+            "CREATE INDEX IF NOT EXISTS references_project_id ON \"references\"(project_id)",
+            "CREATE TABLE IF NOT EXISTS project_files (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                sample_id INTEGER REFERENCES samples(id) ON DELETE SET NULL,
+                kind TEXT NOT NULL,
+                name TEXT NOT NULL,
+                path TEXT NOT NULL,
+                index_path TEXT,
+                sha256 TEXT NOT NULL,
+                bytes INTEGER NOT NULL CHECK(bytes > 0),
+                reference_id INTEGER REFERENCES \"references\"(id) ON DELETE SET NULL,
+                assembly_declared TEXT,
+                metadata_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                UNIQUE(project_id, kind, sha256)
+            )",
+            "CREATE INDEX IF NOT EXISTS project_files_project_id ON project_files(project_id)",
+            "CREATE TABLE IF NOT EXISTS workflow_runs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                workflow_kind TEXT NOT NULL,
+                workflow_version TEXT NOT NULL,
+                state TEXT NOT NULL CHECK(state IN ('queued','running','completed','failed','cancelled','interrupted')),
+                params_json TEXT NOT NULL,
+                progress_current INTEGER NOT NULL DEFAULT 0,
+                progress_total INTEGER NOT NULL DEFAULT 0,
+                stage_label TEXT NOT NULL DEFAULT '',
+                created_at INTEGER NOT NULL,
+                finished_at INTEGER,
+                error TEXT,
+                result_json TEXT,
+                logs_json TEXT NOT NULL DEFAULT '[]'
+            )",
+            "CREATE INDEX IF NOT EXISTS workflow_runs_project_state ON workflow_runs(project_id, state)",
+            "CREATE TABLE IF NOT EXISTS chat_messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                run_id INTEGER,
+                role TEXT NOT NULL,
+                content TEXT NOT NULL,
+                evidence_json TEXT NOT NULL DEFAULT '[]',
+                model TEXT NOT NULL DEFAULT '',
+                digest TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT '',
+                created_at INTEGER NOT NULL
+            )",
+            "CREATE INDEX IF NOT EXISTS chat_messages_project_id ON chat_messages(project_id)",
+            "CREATE TABLE IF NOT EXISTS audit_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER REFERENCES projects(id) ON DELETE SET NULL,
+                event_type TEXT NOT NULL,
+                occurred_at INTEGER NOT NULL,
+                details_redacted TEXT NOT NULL
+            )",
+            "CREATE INDEX IF NOT EXISTS audit_events_occurred ON audit_events(occurred_at)",
+            "CREATE TABLE IF NOT EXISTS knowledge_entries (
+                id TEXT PRIMARY KEY,
+                topic TEXT NOT NULL,
+                title TEXT NOT NULL,
+                text TEXT NOT NULL,
+                source_url TEXT NOT NULL,
+                review_status TEXT NOT NULL,
+                source_checked_on TEXT,
+                content_hash TEXT NOT NULL
+            )",
+        ] {
+            db.execute_unprepared(statement).await?;
+        }
+        // Probe SQLite FTS5 support cleanly without failing migration if compiled without FTS5.
+        let _ = db
+            .execute_unprepared(
+                "CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_fts USING fts5(id UNINDEXED, topic, title, text)",
+            )
+            .await;
+        db.commit().await
+    }
+
+    async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        for statement in [
+            "DROP TABLE IF EXISTS knowledge_fts",
+            "DROP TABLE IF EXISTS knowledge_entries",
+            "DROP TABLE IF EXISTS audit_events",
+            "DROP TABLE IF EXISTS chat_messages",
+            "DROP TABLE IF EXISTS workflow_runs",
+            "DROP TABLE IF EXISTS project_files",
+            "DROP TABLE IF EXISTS \"references\"",
+            "DROP TABLE IF EXISTS samples",
         ] {
             manager
                 .get_connection()

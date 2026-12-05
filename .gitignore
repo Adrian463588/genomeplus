@@ -2,6 +2,7 @@
 /data/
 /output/
 /GenomePlus_Harness.zip
+/GenomePlus_Harness/docsPRDPrompt/
 **/node_modules/
 **/dist/
 **/src-tauri/gen/schemas/
@@ -10,3 +11,4 @@
 *.db
 *.db-shm
 *.db-wal
+*.sqlite

@@ -11,7 +11,7 @@ const MAX_LINE: usize = 100_000;
 const MAX_RECORDS: u64 = 25_000_000;
 const MAX_BASES: u64 = 2_000_000_000;
 
-#[derive(Debug, Deserialize, Serialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct Metrics {
     pub reads: u64,
     pub bases: u64,

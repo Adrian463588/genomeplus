@@ -1,0 +1,304 @@
+{
+  "schema_version": "1.0",
+  "status": "reviewed_starter_v2",
+  "language": "en",
+  "entries": [
+    {
+      "id": "KB-001",
+      "topic": "genetics",
+      "title": "Mendelian inheritance",
+      "text": "Mendelian segregation describes separation of alleles during gamete formation. Simple dominant/recessive ratios assume a specified cross and do not generalize to polygenic traits.",
+      "source_url": "https://www.genome.gov/genetics-glossary/Mendelian-Inheritance",
+      "review_status": "pending",
+      "source_checked_on": null
+    },
+    {
+      "id": "KB-002",
+      "topic": "genetics",
+      "title": "Genotype and phenotype",
+      "text": "Genotype refers to genetic constitution at a locus or loci; phenotype is an observable trait influenced by genetic and environmental factors.",
+      "source_url": "https://www.genome.gov/genetics-glossary",
+      "review_status": "pending",
+      "source_checked_on": null
+    },
+    {
+      "id": "KB-003",
+      "topic": "genetics",
+      "title": "DNA RNA and protein",
+      "text": "DNA stores genetic information; RNA participates in expression and regulation; ribosomes translate messenger RNA into protein. Not all RNA is translated.",
+      "source_url": "https://www.genome.gov/genetics-glossary",
+      "review_status": "pending",
+      "source_checked_on": null
+    },
+    {
+      "id": "KB-004",
+      "topic": "formats",
+      "title": "FASTA",
+      "text": "FASTA represents sequences with a header and sequence lines; it does not contain per-base quality scores.",
+      "source_url": "https://samtools.github.io/hts-specs/",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-005",
+      "topic": "formats",
+      "title": "FASTQ",
+      "text": "FASTQ includes sequence identifiers, bases and encoded quality scores. Sequence and quality lengths must match; encoding must be known.",
+      "source_url": "https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-control/tutorial.html",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-006",
+      "topic": "qc",
+      "title": "Phred score",
+      "text": "Phred quality Q = -10 log10(P error). Q20 corresponds to estimated error probability 0.01, Q30 to 0.001. This is a base-level estimate, not a diagnostic confidence.",
+      "source_url": "https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-control/tutorial.html",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-007",
+      "topic": "qc",
+      "title": "GC content",
+      "text": "GC fraction is the proportion of G and C among the declared denominator. GenomePlus uses canonical A/C/G/T bases and reports ambiguous bases separately. Expected GC varies by organism and library.",
+      "source_url": "https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-control/tutorial.html",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-008",
+      "topic": "qc",
+      "title": "Per-base quality",
+      "text": "A per-base quality plot summarizes quality across read positions. Declining quality may motivate review or trimming, but thresholds depend on protocol and downstream method.",
+      "source_url": "https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-control/tutorial.html",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-009",
+      "topic": "qc",
+      "title": "Read length and adapters",
+      "text": "Read length distribution and adapter content can reveal library or sequencing artifacts. Trimming can remove useful sequence; compare QC before and after and preserve originals.",
+      "source_url": "https://training.galaxyproject.org/training-material/topics/sequence-analysis/tutorials/quality-control/tutorial.html",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-010",
+      "topic": "formats",
+      "title": "SAM BAM CRAM",
+      "text": "SAM is a textual alignment format, BAM a binary representation, and CRAM a compressed alignment format that can depend on reference sequences. Indexed region access requires a compatible index.",
+      "source_url": "https://samtools.github.io/hts-specs/",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-011",
+      "topic": "formats",
+      "title": "Coordinates",
+      "text": "VCF POS uses one-based coordinates; BED uses zero-based half-open intervals. A single base at VCF position 10 corresponds to BED [9,10). Reference assembly must match.",
+      "source_url": "https://samtools.github.io/hts-specs/",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-012",
+      "topic": "formats",
+      "title": "VCF",
+      "text": "VCF records describe reference and alternate alleles and may include genotype, quality and filter fields. Missing genotype is not equivalent to homozygous reference.",
+      "source_url": "https://samtools.github.io/hts-specs/",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-013",
+      "topic": "genomics",
+      "title": "Reference assembly",
+      "text": "Genome coordinates are meaningful only with the correct reference assembly and contig. GRCh37 and GRCh38 are not interchangeable; validated coordinate conversion is required.",
+      "source_url": "https://samtools.github.io/hts-specs/",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-014",
+      "topic": "genomics",
+      "title": "Coverage",
+      "text": "Depth is the number of qualifying aligned reads covering a position. Mean depth and fraction of bases covered at a threshold are distinct measures; filtering rules matter.",
+      "source_url": "https://samtools.github.io/hts-specs/",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-015",
+      "topic": "genomics",
+      "title": "Variant calling",
+      "text": "Variant calling estimates differences from a reference using sequencing evidence and a statistical model. A call is not proof of biological or clinical significance.",
+      "source_url": "https://github.com/broadinstitute/gatk",
+      "review_status": "pending",
+      "source_checked_on": null
+    },
+    {
+      "id": "KB-016",
+      "topic": "genomics",
+      "title": "Variant normalization",
+      "text": "Equivalent variants can have different representations; use a validated normalization method and matching reference. Preserve original allele and genotype information.",
+      "source_url": "https://samtools.github.io/hts-specs/",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-017",
+      "topic": "annotation",
+      "title": "ClinVar evidence",
+      "text": "ClinVar aggregates submitted interpretations of variants. Review status, condition, date and conflicting submissions matter; absence of a record is not evidence of benignity.",
+      "source_url": "https://www.ncbi.nlm.nih.gov/clinvar/docs/maintenance_use/",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-018",
+      "topic": "annotation",
+      "title": "Prediction scores",
+      "text": "Protein effect, splicing and regulatory prediction scores measure different targets. Do not combine uncalibrated scores or treat them as definitive clinical classifications.",
+      "source_url": "https://github.com/Illumina/SpliceAI",
+      "review_status": "pending",
+      "source_checked_on": null
+    },
+    {
+      "id": "KB-019",
+      "topic": "statistics",
+      "title": "Precision recall F1",
+      "text": "Precision = TP/(TP+FP); recall = TP/(TP+FN); F1 is their harmonic mean. Undefined denominators must be reported, not replaced silently.",
+      "source_url": "https://www.nist.gov/programs-projects/genome-bottle",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-020",
+      "topic": "statistics",
+      "title": "Benchmark scope",
+      "text": "GIAB truth variants and confidence regions support comparison of calls on matched reference assemblies. A subset benchmark cannot establish whole-genome accuracy.",
+      "source_url": "https://www.nist.gov/programs-projects/genome-bottle",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-021",
+      "topic": "rna",
+      "title": "RNA-seq counts",
+      "text": "Raw gene counts reflect sequencing depth and expression. Between-sample comparisons require appropriate normalization and a valid experimental design.",
+      "source_url": "https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html",
+      "review_status": "pending",
+      "source_checked_on": null
+    },
+    {
+      "id": "KB-022",
+      "topic": "rna",
+      "title": "Differential expression",
+      "text": "Differential expression estimates changes between conditions with biological replicates and a statistical model. Adjusted p-values address multiple testing; effect size and uncertainty remain important.",
+      "source_url": "https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html",
+      "review_status": "pending",
+      "source_checked_on": null
+    },
+    {
+      "id": "KB-023",
+      "topic": "rna",
+      "title": "PCA and heatmap",
+      "text": "PCA is exploratory dimensionality reduction; separation can reflect treatment, batch or other variation. Heatmaps show relative patterns depending on transformation and scaling.",
+      "source_url": "https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html",
+      "review_status": "pending",
+      "source_checked_on": null
+    },
+    {
+      "id": "KB-024",
+      "topic": "rna",
+      "title": "Volcano plot",
+      "text": "A volcano plot commonly displays log2 fold change and negative log10 p-value or adjusted p-value. The axis and threshold must be explicitly identified.",
+      "source_url": "https://training.galaxyproject.org/training-material/topics/transcriptomics/tutorials/ref-based/tutorial.html",
+      "review_status": "pending",
+      "source_checked_on": null
+    },
+    {
+      "id": "KB-025",
+      "topic": "rna",
+      "title": "Pasilla experiment",
+      "text": "The Pasilla dataset examines gene expression and splicing in Drosophila after knockdown, with three treated and four untreated biological replicates in the Bioconductor dataset.",
+      "source_url": "https://bioconductor.org/packages/release/data/experiment/vignettes/pasilla/inst/doc/create_objects.html",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-026",
+      "topic": "workflow",
+      "title": "Reproducibility",
+      "text": "Record input hashes, software versions, reference assembly, parameters and output hashes. A cached result should be labeled and distinguishable from a new run.",
+      "source_url": "https://github.com/nf-core/sarek",
+      "review_status": "pending",
+      "source_checked_on": null
+    },
+    {
+      "id": "KB-027",
+      "topic": "safety",
+      "title": "Research interpretation",
+      "text": "Explain observed results and limitations; do not diagnose disease, recommend treatment or invent missing metrics. Seek qualified review for clinical interpretation.",
+      "source_url": "https://www.ncbi.nlm.nih.gov/clinvar/docs/maintenance_use/",
+      "review_status": "pending",
+      "source_checked_on": "2026-12-04"
+    },
+    {
+      "id": "KB-028",
+      "topic": "browser",
+      "title": "BED interval union",
+      "text": "BED intervals use 0-based half-open coordinates; overlapping intervals must be merged before summing covered bases so shared positions are not double-counted.",
+      "source_url": "https://samtools.github.io/hts-specs/",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-029",
+      "topic": "variants",
+      "title": "VCF FILTER semantics",
+      "text": "A PASS value in the VCF FILTER column indicates that all applied filters succeeded; a missing dot (.) filter value means filters were not evaluated or recorded, not that the call passed.",
+      "source_url": "https://samtools.github.io/hts-specs/",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-030",
+      "topic": "variants",
+      "title": "Truth set scope",
+      "text": "A GIAB benchmark truth set defines reference variants inside confident BED intervals; importing a truth VCF does not show that the workstation performed de novo variant calling.",
+      "source_url": "https://www.nist.gov/programs-projects/genome-bottle",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-031",
+      "topic": "rna",
+      "title": "Adjusted p-value missingness",
+      "text": "Adjusted p-values control false discovery rate across tested genes; a missing (NA) padj value caused by independent filtering or zero counts is not evidence of significance or nonsignificance.",
+      "source_url": "https://bioconductor.org/packages/release/bioc/html/DESeq2.html",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-032",
+      "topic": "assistant",
+      "title": "Evidence grounding",
+      "text": "General scientific explanations from the local knowledge base and project-specific run measurements are distinct; numeric claims must come from verified deterministic run outputs rather than estimates.",
+      "source_url": "https://docs.ollama.com/api",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    },
+    {
+      "id": "KB-033",
+      "topic": "assistant",
+      "title": "Local retrieval vs fine-tuning",
+      "text": "Indexing curated JSON knowledge records in SQLite FTS5 retrieves relevant context at inference time and constrains citations; loading a JSON corpus is retrieval, not model fine-tuning.",
+      "source_url": "https://docs.ollama.com/api",
+      "review_status": "reviewed_starter",
+      "source_checked_on": "2026-12-05"
+    }
+  ]
+}

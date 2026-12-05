@@ -79,3 +79,123 @@ async fn reopening_marks_persisted_running_jobs_interrupted() {
     assert!(runs[0].finished_at.is_some());
     assert!(reopened.report(project.id, run.id).await.is_err());
 }
+
+#[tokio::test]
+async fn sample_crud_reference_compatibility_backup_and_delete() {
+    let dir = tempfile::tempdir().unwrap();
+    let workspace = Workspace::open(dir.path()).await.unwrap();
+    let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .unwrap();
+
+    // Sample CRUD + SQLi-safe strings
+    let p = workspace
+        .create_project("Sample & Ref '; DROP TABLE projects;--")
+        .await
+        .unwrap();
+    let s1 = workspace
+        .create_sample(p.id, "S1", "Homo sapiens", "Initial note")
+        .await
+        .unwrap();
+    let s1_renamed = workspace
+        .rename_sample(p.id, s1.id, "S1-Renamed", "Homo sapiens", "Updated")
+        .await
+        .unwrap();
+    assert_eq!(s1_renamed.label, "S1-Renamed");
+    assert_eq!(workspace.samples(p.id).await.unwrap().len(), 1);
+
+    // Reference registration + assembly mismatch rejection
+    let fa = repo_root.join("output/hg002-region-verified/chr20.fa");
+    let fai = repo_root.join("output/hg002-region-verified/chr20.fa.fai");
+    let ref_grch37 = workspace
+        .register_reference(p.id, "GRCh37", "test-37", &fa, Some(&fai))
+        .await
+        .unwrap();
+    let d07 = repo_root.join("data/D07/S4.vcf.gz");
+    let d07_tbi = repo_root.join("data/D07/S4.vcf.gz.tbi");
+    // S4 declares Homo_sapiens_assembly38.fasta -> must fail against GRCh37
+    assert!(
+        workspace
+            .register_project_file(
+                p.id,
+                Some(s1.id),
+                Some(ref_grch37.id),
+                "vcf",
+                &d07,
+                Some(&d07_tbi)
+            )
+            .await
+            .is_err()
+    );
+
+    // Backup test
+    let backup_path = dir.path().join("backup.sqlite");
+    let backup_bytes = workspace.backup_workspace(&backup_path).await.unwrap();
+    assert!(backup_bytes > 0);
+    assert!(workspace.backup_workspace(&backup_path).await.is_err());
+
+    // Delete sample and project
+    workspace.delete_sample(p.id, s1.id).await.unwrap();
+    assert!(workspace.samples(p.id).await.unwrap().is_empty());
+    workspace.delete_project(p.id).await.unwrap();
+    assert!(workspace.projects().await.unwrap().is_empty());
+
+    // Offline demo provisioning
+    let demo = workspace.provision_demo_project(&repo_root).await.unwrap();
+    assert!(demo.name.contains("Demo"));
+    assert!(!workspace.project_files(demo.id).await.unwrap().is_empty());
+    assert!(!workspace.references(demo.id).await.unwrap().is_empty());
+}
+
+#[test]
+fn rejects_path_traversal_and_malformed_inputs() {
+    use genomeplus_workbench::formats;
+    assert!(
+        formats::inspect_file("bed", PathBuf::from("relative/path.bed").as_path(), None).is_err()
+    );
+    assert!(
+        formats::inspect_file("bed", PathBuf::from("C:\\..\\evil.bed").as_path(), None).is_err()
+    );
+}
+
+#[tokio::test]
+async fn isolates_reports_and_syncs_all_33_knowledge_entries() {
+    let dir = tempfile::tempdir().unwrap();
+    let workspace = Workspace::open(dir.path()).await.unwrap();
+    let p_a = workspace.create_project("Project Alpha").await.unwrap();
+    let p_b = workspace.create_project("Project Beta").await.unwrap();
+    let art_a = workspace.import_fastq(p_a.id, &input()).await.unwrap();
+    let job_a = workspace.start_qc(p_a.id, art_a.id).await.unwrap();
+    workspace.wait_for_run(p_a.id, job_a.id).await.unwrap();
+
+    // Cross-project isolation: Project B cannot read Project A's report.
+    assert!(workspace.report(p_b.id, job_a.id).await.is_err());
+    assert!(workspace.runs(p_b.id).await.unwrap().is_empty());
+
+    // Delete Project A leaves Project B intact.
+    workspace.delete_project(p_a.id).await.unwrap();
+    let projects = workspace.projects().await.unwrap();
+    assert_eq!(projects.len(), 1);
+    assert_eq!(projects[0].id, p_b.id);
+
+    // FTS5 active in SQLite and 33 KB entries indexed on workspace open/sync.
+    let info = workspace.workspace_info().await.unwrap();
+    assert!(info.fts5_enabled);
+    drop(workspace);
+
+    let pool = SqlitePoolOptions::new()
+        .connect_with(SqliteConnectOptions::new().filename(dir.path().join("workspace.sqlite")))
+        .await
+        .unwrap();
+    let kb_count: i64 = sea_orm::sqlx::query_scalar("SELECT COUNT(*) FROM knowledge_entries")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let fts_count: i64 = sea_orm::sqlx::query_scalar("SELECT COUNT(*) FROM knowledge_fts")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(kb_count, 33);
+    assert_eq!(fts_count, 33);
+}

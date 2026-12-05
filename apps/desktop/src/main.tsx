@@ -2,23 +2,127 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, desktop, explain } from './api';
-import type { Dataset, Format, Project, Report, Run } from './api';
+import type { Dataset, Format, Project, ProjectFile, Reference, Report, Run, Sample, WorkflowRun } from './api';
+import { Overview } from './overview';
+import { SamplesAndFiles } from './samples';
 import { QualityResult } from './quality-result';
-import { Assistant } from './assistant';
+import { GenomeBrowser } from './browser';
 import { Variants } from './variants';
+import { Expression } from './expression';
+import { Workflows } from './workflows';
+import { Reports } from './reports';
+import { AdvancedGenetics } from './advanced';
+import { Assistant } from './assistant';
+import { Settings } from './settings';
 import './style.css';
 
+export type Tab =
+  | 'overview'
+  | 'samples'
+  | 'qc'
+  | 'browser'
+  | 'variants'
+  | 'expression'
+  | 'advanced'
+  | 'workflows'
+  | 'reports'
+  | 'assistant'
+  | 'settings';
+
 const active = (run: Run) => run.state === 'queued' || run.state === 'running';
+
+const WORKSPACE_TABS: { id: Tab; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'samples', label: 'Samples & files' },
+  { id: 'qc', label: 'Quality control' },
+  { id: 'browser', label: 'Genome browser' },
+  { id: 'variants', label: 'Variants' },
+  { id: 'expression', label: 'Gene expression' },
+  { id: 'advanced', label: 'Advanced genetics' },
+  { id: 'workflows', label: 'Workflows' },
+  { id: 'reports', label: 'Reports' },
+];
+
+const ALL_TABS: { id: Tab; label: string; group: string }[] = [
+  ...WORKSPACE_TABS.map((t) => ({ ...t, group: 'Workspace' })),
+  { id: 'assistant', label: 'Research assistant', group: 'Workspace' },
+  { id: 'settings', label: 'Settings', group: 'Workspace' },
+];
+
+function NavIcon({ tab }: { tab: Tab }) {
+  const props = { className: 'nav-icon', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const };
+  switch (tab) {
+    case 'overview':
+      return <svg {...props}><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>;
+    case 'samples':
+      return <svg {...props}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></svg>;
+    case 'qc':
+      return <svg {...props}><path d="M3 3v18h18" /><path d="M7 15l4-5 4 3 5-7" /></svg>;
+    case 'browser':
+      return <svg {...props}><line x1="3" y1="6" x2="21" y2="6" /><rect x="5" y="10" width="9" height="4" rx="1" /><rect x="10" y="16" width="9" height="4" rx="1" /></svg>;
+    case 'variants':
+      return <svg {...props}><circle cx="7" cy="8" r="2.5" /><line x1="7" y1="10.5" x2="7" y2="20" /><circle cx="15" cy="12" r="2.5" /><line x1="15" y1="14.5" x2="15" y2="20" /><line x1="3" y1="20" x2="21" y2="20" /></svg>;
+    case 'expression':
+      return <svg {...props}><rect x="4" y="4" width="4" height="4" rx="1" /><rect x="10" y="4" width="4" height="4" rx="1" /><rect x="16" y="4" width="4" height="4" rx="1" /><rect x="4" y="10" width="4" height="4" rx="1" /><rect x="10" y="10" width="4" height="4" rx="1" /><rect x="16" y="10" width="4" height="4" rx="1" /></svg>;
+    case 'advanced':
+      return <svg {...props}><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><line x1="8.3" y1="11" x2="15.7" y2="7" /><line x1="8.3" y1="13" x2="15.7" y2="17" /></svg>;
+    case 'workflows':
+      return <svg {...props}><polygon points="6 4 20 12 6 20 6 4" /></svg>;
+    case 'reports':
+      return <svg {...props}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="13" y2="17" /></svg>;
+    case 'assistant':
+      return <svg {...props}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>;
+    case 'settings':
+      return <svg {...props}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>;
+  }
+}
 
 function App() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
-  const [tab, setTab] = useState<'qc' | 'variants'>('qc');
+  const [tab, setTab] = useState<Tab>('overview');
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [switcherQuery, setSwitcherQuery] = useState('');
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState('');
+  const [trackPickerOpen, setTrackPickerOpen] = useState(false);
+
   const [editing, setEditing] = useState<'new' | 'rename' | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState('');
   const [loading, setLoading] = useState(desktop);
   const [error, setError] = useState('');
+  const [theme, setTheme] = useState<'system' | 'light' | 'dark'>(() => {
+    const saved = window.localStorage.getItem('genomeplus.theme');
+    return saved === 'light' || saved === 'dark' ? saved : 'system';
+  });
+
+  useEffect(() => {
+    if (theme === 'system') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+    window.localStorage.setItem('genomeplus.theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((open) => !open);
+        setPaletteQuery('');
+      } else if (e.key === 'Escape') {
+        setPaletteOpen(false);
+        setSwitcherOpen(false);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const project = projects.find((item) => item.id === selected);
 
   const refresh = useCallback(() => {
@@ -26,7 +130,7 @@ function App() {
     setError('');
     api.projects().then((items) => {
       setProjects(items);
-      setSelected((current) => current ?? items[0]?.id ?? null);
+      setSelected((current) => (current && items.some((p) => p.id === current) ? current : items[0]?.id ?? null));
     }).catch((reason) => setError(explain(reason))).finally(() => setLoading(false));
   }, []);
   useEffect(() => { if (desktop) refresh(); }, [refresh]);
@@ -42,6 +146,7 @@ function App() {
       setProjects((items) => [item, ...items.filter((entry) => entry.id !== item.id)]);
       setSelected(item.id);
       setEditing(null);
+      setSwitcherOpen(false);
     } catch (reason) {
       setError(explain(reason));
     } finally {
@@ -49,64 +154,394 @@ function App() {
     }
   }
 
+  async function removeProject() {
+    if (!project) return;
+    setError('');
+    setBusy('Deleting project…');
+    try {
+      await api.deleteProject(project.id);
+      const remaining = projects.filter((p) => p.id !== project.id);
+      setProjects(remaining);
+      setSelected(remaining[0]?.id ?? null);
+      setConfirmDelete(false);
+      setSwitcherOpen(false);
+    } catch (reason) {
+      setError(explain(reason));
+    } finally {
+      setBusy('');
+    }
+  }
+
+  async function loadDemo() {
+    setError('');
+    setBusy('Loading offline demo project…');
+    setSwitcherOpen(false);
+    try {
+      const demo = await api.provisionDemo();
+      setProjects((items) => [demo, ...items.filter((entry) => entry.id !== demo.id)]);
+      setSelected(demo.id);
+      setTab('overview');
+    } catch (reason) {
+      setError(explain(reason));
+    } finally {
+      setBusy('');
+    }
+  }
+
+  const meta = ALL_TABS.find((t) => t.id === tab) ?? ALL_TABS[0];
+  const filteredProjects = projects.filter((p) =>
+    p.name.toLowerCase().includes(switcherQuery.trim().toLowerCase()),
+  );
+  const filteredCommands = ALL_TABS.filter((item) =>
+    item.label.toLowerCase().includes(paletteQuery.trim().toLowerCase()),
+  );
+
+  function selectTab(next: Tab) {
+    setTab(next);
+    setTrackPickerOpen(false);
+    setSwitcherOpen(false);
+  }
+
   return (
-    <div className="workspace">
+    <div className={railCollapsed ? 'workspace rail-collapsed' : 'workspace'}>
       <a className="skip" href="#main">Skip to workspace</a>
-      <aside className="rail" aria-label="Project navigation">
-        <header className="brand"><span className="brand-mark" aria-hidden="true">✳</span><div>
-          <strong>GenomePlus</strong><small>Local research workspace</small>
-        </div></header>
-        <div className="rail-heading"><h2>Projects</h2>{desktop && <button className="compact" type="button"
-          onClick={() => { setName(''); setEditing('new'); }} aria-label="New project">+</button>}</div>
-        {projects.length > 0 && <nav aria-label="Projects">{projects.map((item) => (
-          <button type="button" key={item.id} className="project-link" aria-current={selected === item.id ? 'page' : undefined}
-            onClick={() => { setSelected(item.id); setEditing(null); setError(''); }}>{item.name}</button>
-        ))}</nav>}
-        {desktop && !loading && !projects.length && <p className="muted">Your projects will appear here.</p>}
-        <p className="research">Research use only</p>
+
+      <aside className="rail" aria-label="Workspace navigation">
+        <div className="brand-row">
+          <span className="brand-title">GenomePlus</span>
+        </div>
+
+        <div className="project-switcher-wrap">
+          <button
+            type="button"
+            className="project-switcher-btn"
+            aria-expanded={switcherOpen}
+            aria-haspopup="dialog"
+            disabled={!desktop}
+            onClick={() => { setSwitcherOpen((open) => !open); setConfirmDelete(false); }}
+          >
+            <span>
+              <span className="project-switcher-label">Current project</span>
+              <span className="project-switcher-name">
+                {project ? project.name : desktop ? 'No project open' : 'Windows desktop'}
+              </span>
+            </span>
+            <span aria-hidden="true">▾</span>
+          </button>
+
+          {desktop && switcherOpen && (
+            <div className="project-popover" role="dialog" aria-label="Switch or manage projects">
+              <input
+                type="search"
+                aria-label="Filter projects"
+                placeholder="Search projects…"
+                value={switcherQuery}
+                onChange={(e) => setSwitcherQuery(e.target.value)}
+              />
+              {filteredProjects.length > 0 && (
+                <div className="project-popover-list">
+                  {filteredProjects.map((item) => (
+                    <button
+                      type="button"
+                      key={item.id}
+                      className="project-popover-item"
+                      aria-current={selected === item.id ? 'page' : undefined}
+                      onClick={() => {
+                        setSelected(item.id);
+                        setEditing(null);
+                        setConfirmDelete(false);
+                        setSwitcherOpen(false);
+                        setError('');
+                      }}
+                    >
+                      <span>{item.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="actions" style={{ marginTop: 2 }}>
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => { setName(''); setEditing('new'); setSwitcherOpen(false); setConfirmDelete(false); }}
+                >
+                  New project
+                </button>
+                <button type="button" onClick={() => void loadDemo()} disabled={Boolean(busy)}>
+                  Offline demo
+                </button>
+              </div>
+              {project && (
+                <div className="actions" style={{ marginTop: 0 }}>
+                  <button
+                    type="button"
+                    onClick={() => { setName(project.name); setEditing('rename'); setSwitcherOpen(false); setConfirmDelete(false); }}
+                  >
+                    Rename
+                  </button>
+                  {confirmDelete ? (
+                    <>
+                      <button type="button" className="danger" onClick={() => void removeProject()} disabled={Boolean(busy)}>
+                        Confirm delete
+                      </button>
+                      <button type="button" onClick={() => setConfirmDelete(false)}>Keep</button>
+                    </>
+                  ) : (
+                    <button type="button" onClick={() => setConfirmDelete(true)}>Delete</button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <span className="nav-section-label">Workspace</span>
+        <nav className="nav-list" aria-label="Analysis screens">
+          {WORKSPACE_TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="nav-item"
+              aria-current={tab === item.id ? 'page' : undefined}
+              onClick={() => selectTab(item.id)}
+            >
+              <NavIcon tab={item.id} />
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="rail-utilities">
+          <button
+            type="button"
+            className="nav-item"
+            aria-current={tab === 'assistant' ? 'page' : undefined}
+            onClick={() => selectTab('assistant')}
+          >
+            <NavIcon tab="assistant" />
+            <span>Research assistant</span>
+          </button>
+          <button
+            type="button"
+            className="nav-item"
+            aria-current={tab === 'settings' ? 'page' : undefined}
+            onClick={() => selectTab('settings')}
+          >
+            <NavIcon tab="settings" />
+            <span>Settings</span>
+          </button>
+          <div className="local-status">
+            <span className="status-dot" aria-hidden="true" />
+            <span>Local workspace</span>
+          </div>
+        </div>
       </aside>
+
       <main id="main" tabIndex={-1}>
         <header className="page-head">
-          <div>{project && <p className="project-name">{project.name}</p>}
-            <h1>{tab === 'qc' ? 'Quality control' : 'Variants'}</h1><p className="muted">
-              {tab === 'qc' ? 'Inspect sequencing reads and keep a record of each analysis.' : 'Inspect a local indexed VCF by genomic region.'}
-            </p></div>
-          {project && <button type="button" onClick={() => { setName(project.name); setEditing('rename'); }}>Rename project</button>}
+          <div className="page-head-left">
+            <div className="breadcrumb">
+              <span>{meta.group}</span>
+              <span aria-hidden="true">/</span>
+              <span>{meta.label}</span>
+            </div>
+            <h1>{meta.label}</h1>
+          </div>
+
+          <div className="page-head-actions">
+            {desktop && project && (
+              <>
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => setRailCollapsed((c) => !c)}
+                  aria-label={railCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+                  title={railCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+                >
+                  {railCollapsed ? 'Sidebar' : 'Collapse'}
+                </button>
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => { setPaletteOpen(true); setPaletteQuery(''); }}
+                  aria-label="Quick command palette (Ctrl+K)"
+                >
+                  <span>Jump</span>
+                  <span className="kbd-hint">Ctrl+K</span>
+                </button>
+                {tab === 'browser' && (
+                  <button
+                    type="button"
+                    className="primary"
+                    onClick={() => setTrackPickerOpen((open) => !open)}
+                  >
+                    Add track
+                  </button>
+                )}
+              </>
+            )}
+          </div>
         </header>
-        {error && <div className="notice alert" role="alert">{error}
-          {!project && !editing && <button type="button" onClick={refresh}>Retry</button>}</div>}
-        {!desktop && <section className="paper empty"><h2>Open GenomePlus for Windows</h2>
-          <p>Project storage and file selection are available in the desktop application.</p></section>}
+
+        {error && (
+          <div className="notice alert" role="alert">
+            <span>{error}</span>
+            {!project && !editing && <button type="button" onClick={refresh}>Retry</button>}
+          </div>
+        )}
+
+        {!desktop && (
+          <section className="paper empty">
+            <h2>Open GenomePlus for Windows</h2>
+            <p>Project storage, local indexed genomics tracks, and file selection run in the Windows desktop application.</p>
+          </section>
+        )}
+
         {desktop && loading && <p role="status">Opening workspace…</p>}
-        {desktop && !loading && editing && <form className="paper editor" onSubmit={save}>
-          <h2>{editing === 'new' ? 'Create project' : 'Rename project'}</h2>
-          <label htmlFor="project-name">Project name</label>
-          <input id="project-name" autoFocus maxLength={100} required value={name}
-            aria-describedby={error ? 'project-error' : undefined} aria-invalid={Boolean(error)}
-            onChange={(event) => setName(event.target.value)} />
-          {error && <p id="project-error" className="muted">{error}</p>}
-          <div className="actions"><button type="submit" className="primary" disabled={Boolean(busy)}>{busy || 'Save project'}</button>
-            <button type="button" disabled={Boolean(busy)} onClick={() => { setEditing(null); setError(''); }}>Cancel</button></div>
-        </form>}
-        {desktop && !loading && !project && !editing && !error && <section className="paper empty">
-          <h2>Create your first project</h2>
-          <p>Keep FASTQ files, quality results, and exports together in a local project.</p>
-          <button type="button" className="primary" onClick={() => { setName(''); setEditing('new'); }}>Create project</button>
-        </section>}
-        {project && <nav className="view-nav" aria-label="Project views">
-          <button type="button" aria-current={tab === 'qc' ? 'page' : undefined} onClick={() => setTab('qc')}>Quality control</button>
-          <button type="button" aria-current={tab === 'variants' ? 'page' : undefined} onClick={() => setTab('variants')}>Variants</button>
-        </nav>}
-        {project && (tab === 'qc' ? <Assay key={project.id} projectId={project.id} /> :
-          <Variants key={project.id} projectId={project.id} />)}
+
+        {desktop && !loading && editing && (
+          <form className="paper editor" onSubmit={save}>
+            <h2>{editing === 'new' ? 'Create project' : 'Rename project'}</h2>
+            <label htmlFor="project-name">Project name</label>
+            <input
+              id="project-name"
+              autoFocus
+              maxLength={100}
+              required
+              value={name}
+              aria-describedby={error ? 'project-error' : undefined}
+              aria-invalid={Boolean(error)}
+              onChange={(event) => setName(event.target.value)}
+            />
+            {error && <p id="project-error" className="muted">{error}</p>}
+            <div className="actions">
+              <button type="submit" className="primary" disabled={Boolean(busy)}>{busy || 'Save project'}</button>
+              <button type="button" disabled={Boolean(busy)} onClick={() => { setEditing(null); setError(''); }}>Cancel</button>
+            </div>
+          </form>
+        )}
+
+        {desktop && !loading && !project && !editing && !error && (
+          <section className="paper empty">
+            <h2>Welcome to GenomePlus</h2>
+            <p>Create a local research project or load the offline demo with public Galaxy, GIAB HG002, ClinVar, Pasilla, and sprint fixtures.</p>
+            <div className="actions" style={{ marginTop: 4 }}>
+              <button type="button" className="primary" onClick={() => { setName(''); setEditing('new'); }}>New project</button>
+              <button type="button" onClick={() => void loadDemo()} disabled={Boolean(busy)}>Offline demo</button>
+            </div>
+          </section>
+        )}
+
+        {project && (
+          <ProjectWorkspace
+            key={project.id}
+            project={project}
+            tab={tab}
+            onTabChange={selectTab}
+            theme={theme}
+            onThemeChange={setTheme}
+            onProvisionDemo={() => void loadDemo()}
+            demoBusy={Boolean(busy)}
+            trackPickerOpen={trackPickerOpen}
+            onToggleTrackPicker={() => setTrackPickerOpen((open) => !open)}
+          />
+        )}
+
+        <footer className="main-footer">
+          <span className="research">Research use only</span>
+          {desktop && project && tab !== 'assistant' && (
+            <button
+              type="button"
+              className="assistant-pill"
+              onClick={() => selectTab('assistant')}
+            >
+              Ask assistant
+            </button>
+          )}
+        </footer>
       </main>
+
+      {paletteOpen && (
+        <div
+          className="cmd-backdrop"
+          role="presentation"
+          onClick={() => setPaletteOpen(false)}
+        >
+          <div
+            className="cmd-palette"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Quick navigation"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <input
+              type="search"
+              autoFocus
+              aria-label="Jump to screen or project"
+              placeholder="Jump to menu or switch project…"
+              value={paletteQuery}
+              onChange={(e) => setPaletteQuery(e.target.value)}
+            />
+            <div className="cmd-list">
+              {filteredCommands.map((cmd) => (
+                <button
+                  key={cmd.id}
+                  type="button"
+                  className="project-popover-item"
+                  aria-current={tab === cmd.id ? 'page' : undefined}
+                  onClick={() => { selectTab(cmd.id); setPaletteOpen(false); }}
+                >
+                  <span>{cmd.label}</span>
+                  <small>Screen</small>
+                </button>
+              ))}
+              {projects.map((p) => (
+                <button
+                  key={`proj-${p.id}`}
+                  type="button"
+                  className="project-popover-item"
+                  onClick={() => { setSelected(p.id); setPaletteOpen(false); }}
+                >
+                  <span>Switch: {p.name}</span>
+                  <small>Project</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-function Assay({ projectId }: { projectId: number }) {
+function ProjectWorkspace({
+  project,
+  tab,
+  onTabChange,
+  theme,
+  onThemeChange,
+  onProvisionDemo,
+  demoBusy,
+  trackPickerOpen,
+  onToggleTrackPicker,
+}: {
+  project: Project;
+  tab: Tab;
+  onTabChange: (tab: Tab) => void;
+  theme: 'system' | 'light' | 'dark';
+  onThemeChange: (next: 'system' | 'light' | 'dark') => void;
+  onProvisionDemo: () => void;
+  demoBusy: boolean;
+  trackPickerOpen: boolean;
+  onToggleTrackPicker: () => void;
+}) {
+  const projectId = project.id;
+  const [samples, setSamples] = useState<Sample[]>([]);
+  const [references, setReferences] = useState<Reference[]>([]);
+  const [files, setFiles] = useState<ProjectFile[]>([]);
   const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [runs, setRuns] = useState<Run[]>([]);
+  const [workflowRuns, setWorkflowRuns] = useState<WorkflowRun[]>([]);
   const [view, setView] = useState<number | null>(null);
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState('');
@@ -121,9 +556,20 @@ function Assay({ projectId }: { projectId: number }) {
     setLoading(true);
     setError('');
     try {
-      const [files, jobs] = await Promise.all([api.datasets(projectId), api.runs(projectId)]);
-      setDatasets(files);
+      const [s, refs, pf, fastqs, jobs, wfs] = await Promise.all([
+        api.samples(projectId),
+        api.references(projectId),
+        api.projectFiles(projectId),
+        api.datasets(projectId),
+        api.runs(projectId),
+        api.workflowRuns(projectId),
+      ]);
+      setSamples(s);
+      setReferences(refs);
+      setFiles(pf);
+      setDatasets(fastqs);
       setRuns(jobs);
+      setWorkflowRuns(wfs);
       setView((current) => current ?? jobs.find((run) => run.state === 'completed')?.id ?? null);
     } catch (reason) {
       setError(explain(reason));
@@ -150,7 +596,7 @@ function Assay({ projectId }: { projectId: number }) {
     return () => { current = false; window.clearInterval(timer); };
   }, [projectId, hasActive]);
 
-  const completed = runs.find((run) => run.id === view && run.state === 'completed')?.id;
+  const completed = runs.find((run) => run.id === view && run.state === 'completed')?.id ?? null;
   useEffect(() => {
     if (!completed) return;
     let current = true;
@@ -177,48 +623,117 @@ function Assay({ projectId }: { projectId: number }) {
 
   return (
     <>
-      {error && <div className="notice alert" role="alert">{error} <button type="button" onClick={() => void load()}>Refresh</button></div>}
-      {(busy || hasActive) && <p className="notice" role="status">{busy || 'Processing FASTQ records…'}</p>}
-      {note && <p className="notice" role="status">{note}</p>}
-      <section className="paper" aria-labelledby="dataset-heading" aria-busy={loading}>
-        <header className="panel-head"><div><h2 id="dataset-heading">FASTQ datasets</h2>
-          <p className="muted">Four-line FASTQ · plain or gzip · Phred+33</p></div>
-          <button className="primary" type="button" disabled={Boolean(busy) || loading} onClick={() => void action('Checking the selected file…', async () => {
-            const file = await api.import(projectId);
-            if (file) { setDatasets((items) => [file, ...items]); setNote('Dataset imported. Ready for quality control.'); }
-          })}>Import FASTQ</button>
-        </header>
-        {loading ? <p role="status">Loading datasets…</p> : datasets.length === 0 ?
-          <p className="inset">Choose a sequence file to start your first analysis.</p> :
-          <ul className="data-list">{datasets.map((file) => <li key={file.id}>
-            <div><strong>{file.name}</strong><small>{file.bytes.toLocaleString()} bytes</small></div>
-            <button type="button" disabled={Boolean(busy) || hasActive} onClick={() => void action('Starting quality control…', async () => {
-              const job = await api.start(projectId, file.id);
-              setRuns((items) => [job, ...items]);
-              setView(job.id);
-            })}>Run QC</button>
-          </li>)}</ul>}
-      </section>
-      {runs.length > 0 && <section className="paper" aria-labelledby="runs-heading">
-        <header className="panel-head"><h2 id="runs-heading">Analysis history</h2></header>
-        <ul className="data-list">{runs.map((run) => <li key={run.id}>
-          <div><strong>{datasets.find((file) => file.id === run.artifact_id)?.name ?? 'FASTQ sample'}</strong>
-            <small>Run {run.id} · {run.state}{run.error ? ' · ' + run.error : ''}</small></div>
-          {active(run) && <button type="button" disabled={Boolean(busy)} onClick={() => void action('Cancelling run…', async () => {
-            await api.cancel(projectId, run.id);
-          })}>Cancel run</button>}
-          {run.state === 'completed' && <button type="button" aria-pressed={view === run.id} onClick={() => setView(run.id)}>View result</button>}
-        </li>)}</ul>
-      </section>}
-      {completed && reportLoading && <p role="status">Loading report…</p>}
-      {completed && report?.run_id === completed && <><QualityResult report={report}>
-        <label htmlFor="format">Export format</label><select id="format" value={format} onChange={(event) => setFormat(event.target.value as Format)}>
-          <option value="json">JSON</option><option value="csv">CSV</option><option value="html">HTML</option>
-        </select>
-        <button type="button" disabled={Boolean(busy)} onClick={() => void action('Preparing report…', async () => {
-          if (await api.export(projectId, completed, format)) setNote('Report saved.');
-        })}>Export report</button>
-      </QualityResult><Assistant key={completed} projectId={projectId} runId={completed} /></>}
+      {error && <div className="notice alert" role="alert"><span>{error}</span> <button type="button" onClick={() => void load()}>Refresh</button></div>}
+
+      {tab === 'overview' && (
+        <Overview
+          project={project}
+          samples={samples}
+          references={references}
+          files={files}
+          fastqCount={datasets.length}
+          runs={runs}
+          workflowRuns={workflowRuns}
+          onNavigate={onTabChange}
+          onProvisionDemo={onProvisionDemo}
+          demoBusy={demoBusy}
+        />
+      )}
+
+      {tab === 'samples' && (
+        <SamplesAndFiles projectId={projectId} samples={samples} references={references} files={files} onChanged={load} />
+      )}
+
+      {tab === 'qc' && (
+        <>
+          {(busy || hasActive) && <p className="notice" role="status">{busy || 'Processing FASTQ records…'}</p>}
+          {note && <p className="notice" role="status">{note}</p>}
+          <section className="paper" aria-labelledby="dataset-heading" aria-busy={loading}>
+            <header className="panel-head">
+              <div>
+                <h2 id="dataset-heading">FASTQ datasets</h2>
+                <p className="muted">Four-line FASTQ · plain or gzip · Phred+33</p>
+              </div>
+              <button className="primary" type="button" disabled={Boolean(busy) || loading} onClick={() => void action('Checking the selected file…', async () => {
+                const file = await api.import(projectId);
+                if (file) { setDatasets((items) => [file, ...items]); setNote('Dataset imported. Ready for quality control.'); }
+              })}>Import FASTQ</button>
+            </header>
+            {loading ? <p role="status">Loading datasets…</p> : datasets.length === 0 ? (
+              <p className="inset">Choose a sequence file to start your first analysis.</p>
+            ) : (
+              <ul className="data-list">
+                {datasets.map((file) => (
+                  <li key={file.id}>
+                    <div><strong>{file.name}</strong><small className="num">{file.bytes.toLocaleString()} bytes</small></div>
+                    <button type="button" disabled={Boolean(busy) || hasActive} onClick={() => void action('Starting quality control…', async () => {
+                      const job = await api.start(projectId, file.id);
+                      setRuns((items) => [job, ...items]);
+                      setView(job.id);
+                    })}>Run QC</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {runs.length > 0 && (
+            <section className="paper" aria-labelledby="runs-heading">
+              <header className="panel-head"><h2 id="runs-heading">Analysis history</h2></header>
+              <ul className="data-list">
+                {runs.map((run) => (
+                  <li key={run.id}>
+                    <div>
+                      <strong>{datasets.find((file) => file.id === run.artifact_id)?.name ?? 'FASTQ sample'}</strong>
+                      <small>Run {run.id} · {run.state}{run.error ? ' · ' + run.error : ''}</small>
+                    </div>
+                    {active(run) && (
+                      <button type="button" disabled={Boolean(busy)} onClick={() => void action('Cancelling run…', async () => {
+                        await api.cancel(projectId, run.id);
+                      })}>Cancel run</button>
+                    )}
+                    {run.state === 'completed' && (
+                      <button type="button" aria-pressed={view === run.id} onClick={() => setView(run.id)}>View result</button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {completed && reportLoading && <p role="status">Loading report…</p>}
+          {completed && report?.run_id === completed && (
+            <QualityResult report={report}>
+              <label htmlFor="format">Export format</label>
+              <select id="format" value={format} onChange={(event) => setFormat(event.target.value as Format)}>
+                <option value="json">JSON</option>
+                <option value="csv">CSV</option>
+                <option value="html">HTML</option>
+              </select>
+              <button type="button" disabled={Boolean(busy)} onClick={() => void action('Preparing report…', async () => {
+                if (await api.export(projectId, completed, format)) setNote('Report saved.');
+              })}>Export report</button>
+            </QualityResult>
+          )}
+        </>
+      )}
+
+      {tab === 'browser' && (
+        <GenomeBrowser
+          projectId={projectId}
+          references={references}
+          files={files}
+          trackPickerOpen={trackPickerOpen}
+          onToggleTrackPicker={onToggleTrackPicker}
+        />
+      )}
+      {tab === 'variants' && <Variants projectId={projectId} files={files} references={references} />}
+      {tab === 'expression' && <Expression projectId={projectId} files={files} onWorkflowDone={load} />}
+      {tab === 'advanced' && <AdvancedGenetics projectId={projectId} files={files} onWorkflowDone={load} />}
+      {tab === 'workflows' && <Workflows projectId={projectId} files={files} workflowRuns={workflowRuns} onChanged={load} />}
+      {tab === 'reports' && <Reports projectId={projectId} projectName={project.name} runs={runs} workflowRuns={workflowRuns} datasets={datasets} />}
+      {tab === 'assistant' && <Assistant projectId={projectId} runId={completed} qcRuns={runs} workflowRuns={workflowRuns} />}
+      {tab === 'settings' && <Settings theme={theme} onThemeChange={onThemeChange} />}
     </>
   );
 }

@@ -1,13 +1,26 @@
+pub mod annotation;
 pub mod assistant;
+pub mod benchmark;
+pub mod browser;
+pub mod formats;
+pub mod genetics;
 mod local_file;
+pub mod pangenome;
 pub mod qc;
 pub mod report;
-mod store;
+pub mod rnaseq;
+pub mod single_cell;
+pub mod store;
 pub mod variants;
 mod workspace;
 
-pub use store::{artifact::Model as Artifact, project::Model as Project};
-pub use workspace::{Run, Workspace};
+pub use serde_json;
+pub use store::{
+    artifact::Model as Artifact, audit_event::Model as AuditEvent,
+    chat_message::Model as ChatMessage, project::Model as Project,
+    project_file::Model as ProjectFile, reference::Model as Reference, sample::Model as Sample,
+};
+pub use workspace::{Run, WorkflowRunView, Workspace, WorkspaceInfo};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {

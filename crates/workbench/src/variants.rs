@@ -1,5 +1,5 @@
 //! Read-only regional queries against a local BGZF VCF and its Tabix index.
-use crate::{Error, local_file};
+use crate::{Error, formats, local_file};
 use noodles::{
     bgzf,
     core::Region,
@@ -106,7 +106,7 @@ pub fn verify_sources(vcf_path: &Path, index_path: &Path) -> Result<(), Error> {
     Ok(())
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Debug, Serialize, serde::Deserialize, PartialEq)]
 pub struct VariantPage {
     pub region: String,
     pub reference: Option<String>,
@@ -115,7 +115,7 @@ pub struct VariantPage {
     pub next_offset: Option<usize>,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Debug, Serialize, serde::Deserialize, PartialEq)]
 pub struct Variant {
     pub chromosome: String,
     pub position: usize,
@@ -124,7 +124,21 @@ pub struct Variant {
     pub alternate: String,
     pub quality: Option<f32>,
     pub filter: String,
+    pub info_summary: String,
+    pub is_multiallelic: bool,
+    pub ref_match: Option<bool>,
+    pub expected_ref: Option<String>,
     pub genotype: Vec<Option<String>>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct VariantFilter<'a> {
+    pub pass_only: bool,
+    pub min_qual: Option<f32>,
+    pub genotype_filter: Option<&'a str>,
+    pub search_text: Option<&'a str>,
+    pub fasta_path: Option<&'a Path>,
+    pub fai_path: Option<&'a Path>,
 }
 
 fn parse_record(line: &str) -> Result<Variant, Error> {
@@ -149,7 +163,12 @@ fn parse_record(line: &str) -> Result<Variant, Error> {
         ),
     };
     let filter = field()?.to_owned();
-    field()?; // INFO remains in the source VCF.
+    let info_raw = field()?;
+    let info_summary = if info_raw == "." {
+        String::new()
+    } else {
+        info_raw.split(';').take(6).collect::<Vec<_>>().join("; ")
+    };
     let gt = field()
         .ok()
         .and_then(|format| format.split(':').position(|key| key == "GT"));
@@ -160,6 +179,7 @@ fn parse_record(line: &str) -> Result<Variant, Error> {
                 .map(str::to_owned)
         })
         .collect();
+    let is_multiallelic = alternate.contains(',');
     Ok(Variant {
         chromosome,
         position,
@@ -168,6 +188,10 @@ fn parse_record(line: &str) -> Result<Variant, Error> {
         alternate,
         quality,
         filter,
+        info_summary,
+        is_multiallelic,
+        ref_match: None,
+        expected_ref: None,
         genotype,
     })
 }
@@ -178,6 +202,51 @@ pub fn query(
     region: &str,
     offset: usize,
     pass_only: bool,
+) -> Result<VariantPage, Error> {
+    query_filtered(
+        vcf_path,
+        index_path,
+        region,
+        offset,
+        VariantFilter {
+            pass_only,
+            ..Default::default()
+        },
+    )
+}
+
+fn genotype_matches(row: &Variant, mode: &str) -> bool {
+    match mode {
+        "" | "all" => true,
+        "multiallelic" => row.is_multiallelic,
+        "missing" => {
+            row.genotype.is_empty()
+                || row.genotype.iter().any(|gt| {
+                    gt.as_deref()
+                        .is_none_or(|g| g == "." || g.split(['/', '|']).any(|a| a == "."))
+                })
+        }
+        "het" => row.genotype.iter().flatten().any(|gt| {
+            let alleles: Vec<_> = gt.split(['/', '|']).collect();
+            alleles.len() >= 2 && alleles.windows(2).any(|w| w[0] != w[1])
+        }),
+        "hom_alt" => row.genotype.iter().flatten().any(|gt| {
+            let alleles: Vec<_> = gt.split(['/', '|']).collect();
+            !alleles.is_empty()
+                && alleles
+                    .iter()
+                    .all(|a| *a != "0" && *a != "." && a.chars().all(|c| c.is_ascii_digit()))
+        }),
+        _ => true,
+    }
+}
+
+pub fn query_filtered(
+    vcf_path: &Path,
+    index_path: &Path,
+    region: &str,
+    offset: usize,
+    filter: VariantFilter<'_>,
 ) -> Result<VariantPage, Error> {
     if region.len() > 140 || offset > 1_000_000 {
         return Err(Error::Invalid("Region or offset exceeds the query limit."));
@@ -255,11 +324,45 @@ pub fn query(
         let text = std::str::from_utf8(&encoded)
             .map_err(|_| Error::Invalid("The VCF record is not UTF-8."))?;
         let mut row = parse_record(text)?;
-        if pass_only && row.filter != "PASS" {
+        if filter.pass_only && row.filter != "PASS" {
             continue;
+        }
+        if let Some(min_q) = filter.min_qual
+            && row.quality.is_none_or(|q| q < min_q)
+        {
+            continue;
+        }
+        if let Some(gt_mode) = filter.genotype_filter
+            && !genotype_matches(&row, gt_mode)
+        {
+            continue;
+        }
+        if let Some(needle) = filter.search_text.map(str::trim).filter(|s| !s.is_empty()) {
+            let n = needle.to_ascii_lowercase();
+            let hay = format!(
+                "{} {} {} {} {}",
+                row.id, row.reference, row.alternate, row.filter, row.info_summary
+            )
+            .to_ascii_lowercase();
+            if !hay.contains(&n) {
+                continue;
+            }
         }
         if matched >= offset {
             row.genotype.resize(sample_names.len(), None);
+            if let (Some(fa), Some(fai)) = (filter.fasta_path, filter.fai_path)
+                && !row.reference.is_empty()
+                && let Ok(expected) = formats::fetch_fasta_region(
+                    fa,
+                    fai,
+                    &row.chromosome,
+                    row.position as u64,
+                    (row.position + row.reference.len() - 1) as u64,
+                )
+            {
+                row.ref_match = Some(expected.eq_ignore_ascii_case(&row.reference));
+                row.expected_ref = Some(expected);
+            }
             rows.push(row);
         }
         matched += 1;
@@ -281,4 +384,135 @@ pub fn query(
         rows,
         next_offset: None,
     })
+}
+
+fn csv_escape(field: &str) -> String {
+    if field.contains([',', '"', '\n', '\r']) {
+        format!("\"{}\"", field.replace('"', "\"\""))
+    } else {
+        field.to_owned()
+    }
+}
+
+pub fn export_variants_csv(page: &VariantPage) -> String {
+    let mut out =
+        String::from("chromosome,position,id,reference,alternate,quality,filter,ref_match");
+    for sample in &page.sample_names {
+        out.push(',');
+        out.push_str(&csv_escape(&format!("{sample}_GT")));
+    }
+    out.push_str("\r\n");
+    for row in &page.rows {
+        let qual = row.quality.map_or_else(String::new, |q| q.to_string());
+        let ref_match = row.ref_match.map_or_else(String::new, |v| v.to_string());
+        out.push_str(&format!(
+            "{},{},{},{},{},{},{},{}",
+            csv_escape(&row.chromosome),
+            row.position,
+            csv_escape(&row.id),
+            csv_escape(&row.reference),
+            csv_escape(&row.alternate),
+            qual,
+            csv_escape(&row.filter),
+            ref_match
+        ));
+        for gt in &row.genotype {
+            out.push(',');
+            out.push_str(&csv_escape(gt.as_deref().unwrap_or(".")));
+        }
+        out.push_str("\r\n");
+    }
+    out
+}
+
+pub fn export_variants_json(page: &VariantPage) -> Result<String, Error> {
+    Ok(serde_json::to_string_pretty(page)?)
+}
+
+pub fn parse_exported_variants_csv(csv_text: &str) -> Result<Vec<Variant>, Error> {
+    let mut lines = csv_text.lines();
+    let header = lines
+        .next()
+        .ok_or(Error::Invalid("Variant CSV export is empty."))?;
+    let cols: Vec<_> = split_csv_line(header);
+    if cols.len() < 8 || cols[0] != "chromosome" || cols[1] != "position" {
+        return Err(Error::Invalid("Unexpected variant CSV header."));
+    }
+    let mut rows = Vec::new();
+    for line in lines {
+        if line.trim().is_empty() {
+            continue;
+        }
+        let fields = split_csv_line(line);
+        if fields.len() != cols.len() {
+            return Err(Error::Invalid("Variant CSV column count mismatch."));
+        }
+        let position = fields[1]
+            .parse::<usize>()
+            .map_err(|_| Error::Invalid("Invalid position in variant CSV."))?;
+        let quality = if fields[5].is_empty() {
+            None
+        } else {
+            Some(
+                fields[5]
+                    .parse::<f32>()
+                    .map_err(|_| Error::Invalid("Invalid quality in variant CSV."))?,
+            )
+        };
+        let ref_match = match fields[7].as_str() {
+            "true" => Some(true),
+            "false" => Some(false),
+            _ => None,
+        };
+        let alternate = fields[4].clone();
+        let is_multiallelic = alternate.contains(',');
+        let genotype = fields[8..]
+            .iter()
+            .map(|gt| if gt == "." { None } else { Some(gt.clone()) })
+            .collect();
+        rows.push(Variant {
+            chromosome: fields[0].clone(),
+            position,
+            id: fields[2].clone(),
+            reference: fields[3].clone(),
+            alternate,
+            quality,
+            filter: fields[6].clone(),
+            info_summary: String::new(),
+            is_multiallelic,
+            ref_match,
+            expected_ref: None,
+            genotype,
+        });
+    }
+    Ok(rows)
+}
+
+fn split_csv_line(line: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let mut in_quotes = false;
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        if in_quotes {
+            if c == '"' {
+                if chars.peek() == Some(&'"') {
+                    chars.next();
+                    cur.push('"');
+                } else {
+                    in_quotes = false;
+                }
+            } else {
+                cur.push(c);
+            }
+        } else if c == '"' {
+            in_quotes = true;
+        } else if c == ',' {
+            out.push(std::mem::take(&mut cur));
+        } else {
+            cur.push(c);
+        }
+    }
+    out.push(cur);
+    out
 }
