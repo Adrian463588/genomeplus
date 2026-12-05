@@ -16,6 +16,7 @@ pub mod qc;
 pub mod quantgen;
 pub mod report;
 pub mod rnaseq;
+pub mod sc_sparse;
 pub mod seq_engine;
 pub mod single_cell;
 pub mod store;

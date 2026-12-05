@@ -836,6 +836,80 @@ export const api = {
       filterChrom,
       maxRows,
     }),
+
+  // AG5 — Bounded Sparse Single-Cell CSR & H5AD Pipeline (`R08 brisc` adaptation)
+  scProbeH5adRuntime: () => invoke<H5adRuntimeCapability>('sc_probe_h5ad_runtime'),
+  scRunSparsePipeline: (
+    projectId: number,
+    matrixFileId: number,
+    barcodesFileId: number | null,
+    featuresFileId: number | null,
+    config: SparseScConfig,
+  ) =>
+    invoke<SparseSingleCellResult>('sc_run_sparse_pipeline', {
+      projectId,
+      matrixFileId,
+      barcodesFileId,
+      featuresFileId,
+      config,
+    }),
+};
+
+export type SparseScConfig = {
+  k_clusters: number;
+  n_pcs: number;
+  top_hvgs: number;
+  min_genes: number;
+  min_counts: number;
+  max_mito_pct: number;
+  seed: number;
+  genes_as_rows: boolean;
+};
+
+export type H5adRuntimeCapability = {
+  available: boolean;
+  python_path: string | null;
+  anndata_version: string | null;
+  h5py_version: string | null;
+  brisc_installed: boolean;
+  note: string;
+};
+
+export type SparseCellPoint = {
+  cell_id: string;
+  pc1: number;
+  pc2: number;
+  cluster: number;
+  total_counts: number;
+  genes_detected: number;
+  mito_pct: number;
+};
+
+export type SparseClusterSummary = {
+  cluster: number;
+  cell_count: number;
+  mean_counts: number;
+  mean_genes: number;
+  pseudobulk_total: number;
+  top_markers: string[];
+};
+
+export type SparseSingleCellResult = {
+  input_sha256: string;
+  input_format: string;
+  n_cells_raw: number;
+  n_cells_retained: number;
+  n_genes: number;
+  nnz_raw: number;
+  hvg_selected: number;
+  n_pcs: number;
+  k_clusters: number;
+  seed: number;
+  explained_variance_ratio: number[];
+  points_preview: SparseCellPoint[];
+  clusters: SparseClusterSummary[];
+  top_hvg_genes: string[];
+  limitations: string[];
 };
 
 export type CohortPhenotypeFilter = {

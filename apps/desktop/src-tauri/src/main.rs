@@ -31,6 +31,7 @@ use genomeplus_workbench::{
     },
     report::{self, Format, Report},
     rnaseq::{self, RnaDesignValidation, RnaSeqResult},
+    sc_sparse::{H5adRuntimeCapability, SparseScConfig, SparseSingleCellResult},
     seq_engine::{
         AlignmentPreset, AssemblyMetrics, BwaMem3Capability, KmerSummary, ReferenceIndexReport,
         SamAlignmentSummary, TrimMode,
@@ -2158,6 +2159,31 @@ async fn cohort_query_trio_genotypes(
         .await?)
 }
 
+#[tauri::command]
+async fn sc_probe_h5ad_runtime(workspace: State<'_, Workspace>) -> Reply<H5adRuntimeCapability> {
+    Ok(workspace.sc_probe_h5ad_runtime().await)
+}
+
+#[tauri::command]
+async fn sc_run_sparse_pipeline(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    matrix_file_id: i64,
+    barcodes_file_id: Option<i64>,
+    features_file_id: Option<i64>,
+    config: SparseScConfig,
+) -> Reply<SparseSingleCellResult> {
+    Ok(workspace
+        .sc_run_sparse_pipeline(
+            project_id,
+            matrix_file_id,
+            barcodes_file_id,
+            features_file_id,
+            config,
+        )
+        .await?)
+}
+
 fn main() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -2267,7 +2293,9 @@ fn main() {
             variant_inspect_gvcf,
             cohort_query_phenotypes,
             cohort_audit_pedigree,
-            cohort_query_trio_genotypes
+            cohort_query_trio_genotypes,
+            sc_probe_h5ad_runtime,
+            sc_run_sparse_pipeline
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {

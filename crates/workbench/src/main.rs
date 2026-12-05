@@ -2,7 +2,7 @@ use genomeplus_workbench::{
     assistant::{AssistantContext, Ollama},
     breeding, cohort_query, dataset_hub, deepvariant, hgvs, pb, qc, quantgen,
     report::{Input, Report},
-    seq_engine, serde_json, variants,
+    sc_sparse, seq_engine, serde_json, variants,
 };
 use std::{fs::File, io::BufReader, path::PathBuf};
 
@@ -418,8 +418,45 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 _ => Err("Unknown cohort-check subcommand".into()),
             }
         }
+        (Some("sc-check"), Some(subcmd)) => {
+            let sub = subcmd.to_string_lossy();
+            let next_str = |iter: &mut std::iter::Skip<std::env::ArgsOs>, msg: &str| {
+                iter.next()
+                    .and_then(|v| v.into_string().ok())
+                    .ok_or_else(|| msg.to_owned())
+            };
+            match sub.as_ref() {
+                "probe" => {
+                    println!(
+                        "{}",
+                        serde_json::to_string(&sc_sparse::detect_h5ad_runtime(PathBuf::from(".").as_path()))?
+                    );
+                    Ok(())
+                }
+                "sparse-mtx" => {
+                    let mpath = std::fs::canonicalize(PathBuf::from(next_str(
+                        &mut args,
+                        "Missing MTX path",
+                    )?))?;
+                    let k: usize = args
+                        .next()
+                        .and_then(|v| v.into_string().ok())
+                        .and_then(|s| s.parse().ok())
+                        .unwrap_or(3);
+                    let csr = sc_sparse::load_mtx_csr(&mpath, None, None, true)?;
+                    let cfg = sc_sparse::SparseScConfig {
+                        k_clusters: k,
+                        ..Default::default()
+                    };
+                    let res = sc_sparse::run_sparse_sc_pipeline(&csr, &cfg, "mtx")?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                _ => Err("Unknown sc-check subcommand".into()),
+            }
+        }
         _ => Err(
-            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...> | cohort-check <...>"
+            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...> | cohort-check <...> | sc-check <...>"
                 .into(),
         ),
     }

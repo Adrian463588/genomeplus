@@ -320,6 +320,11 @@ pub fn inspect_file(
         "sample_sheet_csv" => inspect_sample_sheet(path),
         "prediction_tsv" => inspect_prediction_tsv(path),
         "single_cell_csv" => inspect_single_cell_csv(path),
+        "single_cell_mtx" => inspect_single_cell_mtx(path),
+        "h5ad" => inspect_h5ad(path),
+        "newick" => inspect_delimited_or_tree(kind, path, "(", ";"),
+        "phyloxml" => inspect_delimited_or_tree(kind, path, "<", ">"),
+        "hmmer_tblout" | "network_csv" | "regulatory_tsv" => inspect_nonempty_text(kind, path),
         "gfa" => inspect_gfa(path),
         _ => Err(Error::Invalid("Unsupported genomic file kind.")),
     }
@@ -1079,4 +1084,113 @@ pub fn sha256_str(text: &str) -> String {
     let mut hasher = Sha256::new();
     hasher.update(text.as_bytes());
     format!("{:x}", hasher.finalize())
+}
+
+fn inspect_single_cell_mtx(path: &Path) -> Result<FileInspection, Error> {
+    let (mut reader, sha256, bytes) = open_text_reader(path)?;
+    let mut line = Vec::new();
+    if !read_bounded_line(&mut *reader, &mut line)? {
+        return Err(Error::Invalid("MatrixMarket file is empty."));
+    }
+    let header = std::str::from_utf8(&line)
+        .map_err(|_| Error::Invalid("MatrixMarket header is not valid UTF-8."))?;
+    if !header.trim_start().starts_with("%%MatrixMarket") {
+        return Err(Error::Invalid("Missing %%MatrixMarket header banner."));
+    }
+    Ok(FileInspection {
+        kind: "single_cell_mtx".into(),
+        sha256,
+        bytes,
+        assembly_declared: None,
+        contigs: Vec::new(),
+        metadata_json: serde_json::json!({ "header": header.trim() }).to_string(),
+    })
+}
+
+fn inspect_h5ad(path: &Path) -> Result<FileInspection, Error> {
+    let (sha256, bytes) = hash_regular_file(path)?;
+    let mut file = local_file::open_regular(path)?;
+    let mut magic = [0u8; 8];
+    if file.read_exact(&mut magic).is_err() || &magic != b"\x89HDF\r\n\x1a\n" {
+        return Err(Error::Invalid(
+            "Invalid .h5ad file: missing HDF5 magic signature.",
+        ));
+    }
+    Ok(FileInspection {
+        kind: "h5ad".into(),
+        sha256,
+        bytes,
+        assembly_declared: None,
+        contigs: Vec::new(),
+        metadata_json: serde_json::json!({ "hdf5": true }).to_string(),
+    })
+}
+
+fn inspect_delimited_or_tree(
+    kind: &str,
+    path: &Path,
+    required_a: &str,
+    required_b: &str,
+) -> Result<FileInspection, Error> {
+    let (mut reader, sha256, bytes) = open_text_reader(path)?;
+    let mut line = Vec::new();
+    let mut non_empty = 0usize;
+    let mut found_a = false;
+    let mut found_b = false;
+    while read_bounded_line(&mut *reader, &mut line)? {
+        let s = std::str::from_utf8(&line)
+            .map_err(|_| Error::Invalid("Text genomic file contains non-UTF-8 characters."))?;
+        if !s.trim().is_empty() {
+            non_empty += 1;
+            if s.contains(required_a) {
+                found_a = true;
+            }
+            if s.contains(required_b) {
+                found_b = true;
+            }
+        }
+        if non_empty > MAX_INSPECT_LINES {
+            break;
+        }
+    }
+    if non_empty == 0 || !found_a || !found_b {
+        return Err(Error::Invalid(
+            "Input file does not match required tree or XML structure.",
+        ));
+    }
+    Ok(FileInspection {
+        kind: kind.to_owned(),
+        sha256,
+        bytes,
+        assembly_declared: None,
+        contigs: Vec::new(),
+        metadata_json: serde_json::json!({ "lines": non_empty }).to_string(),
+    })
+}
+
+fn inspect_nonempty_text(kind: &str, path: &Path) -> Result<FileInspection, Error> {
+    let (mut reader, sha256, bytes) = open_text_reader(path)?;
+    let mut line = Vec::new();
+    let mut lines = 0usize;
+    while read_bounded_line(&mut *reader, &mut line)? {
+        let s = std::str::from_utf8(&line)
+            .map_err(|_| Error::Invalid("Text genomic file contains non-UTF-8 characters."))?;
+        if !s.trim().is_empty() {
+            lines += 1;
+        }
+        if lines > MAX_INSPECT_LINES {
+            break;
+        }
+    }
+    if lines == 0 {
+        return Err(Error::Invalid("Genomic table file is empty."));
+    }
+    Ok(FileInspection {
+        kind: kind.to_owned(),
+        sha256,
+        bytes,
+        assembly_declared: None,
+        contigs: Vec::new(),
+        metadata_json: serde_json::json!({ "lines": lines }).to_string(),
+    })
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, explain } from './api';
 import type { ProjectFile, RnaDesignValidation, RnaSeqResult } from './api';
+import { SparseSingleCellPanel } from './sc-sparse-panel';
 
 type Props = {
   projectId: number;
@@ -54,7 +55,8 @@ export function Expression({ projectId, files, onWorkflowDone }: Props) {
   }
 
   return (
-    <section className="paper" aria-labelledby="expr-heading">
+    <div style={{ display: 'grid', gap: 16 }}>
+      <section className="paper" aria-labelledby="expr-heading">
       <header className="panel-head">
         <div>
           <h2 id="expr-heading">Gene expression (RNA-seq)</h2>
@@ -171,7 +173,10 @@ export function Expression({ projectId, files, onWorkflowDone }: Props) {
           <ul className="muted">{result.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
         </div>
       )}
-    </section>
+      </section>
+
+      <SparseSingleCellPanel projectId={projectId} files={files} />
+    </div>
   );
 }
 

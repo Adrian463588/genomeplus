@@ -35,6 +35,7 @@ mod cohort;
 mod dataset_hub;
 mod predictive_breeding;
 mod seq_engine;
+mod single_cell_ag5;
 mod variant_intel;
 pub use breeding_exchange::BrapiImportSummary;
 pub use dataset_hub::{DatasetReleaseView, RegisterDatasetRequest};

@@ -7,7 +7,7 @@ R04,PxA-Labs/interpretable-regulatory-genomics,AG8,methodology,"controlled evalu
 R05,iossifovlab/gpf,AG4,domain adaptation,query and pedigree links,missing genotype not reference; project isolation,PASSED
 R06,fg-labs/bwa-mem3,AG2,adapter,"index lifecycle, worker limits",matched reference; compare flags and alignment metrics,PASSED
 R07,fulcrumgenomics/ferro-hgvs,AG3,Rust dependency candidate,typed warnings and transcript reference,known examples and mismatched reference rejection,PASSED
-R08,briscverse/brisc,AG5,reference adapter,"QC, sparse matrix, PCA, clusters",compare reference counts and numerical invariants,NOT_RUN
+R08,briscverse/brisc,AG5,reference adapter,"QC, sparse matrix, PCA, clusters",compare reference counts and numerical invariants,PASSED
 R09,GeiserX/OwnGenome,AG9,architecture,"DAG, checkpoint, reports",interrupt resume with same hashes; no mandatory Docker,NOT_RUN
 R10,cmzmasek/forester,AG7,domain adaptation,"Newick/phyloXML, clades, annotation",topology roundtrip; branch lengths retained,NOT_RUN
 R11,JLSteenwyk/BioKIT,AG2,native incremental,"FASTA stats, filters, validation",exact counts and documented GC denominator,PASSED
