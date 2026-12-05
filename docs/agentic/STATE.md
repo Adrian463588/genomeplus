@@ -1,8 +1,9 @@
 # GenomePlus Agentic Continuation State
 
-- **Active Phase:** **Sprints 0–10 complete locally** (UI/UX wireframe overhaul, BED union fix, 33-entry KB + 40-case bilingual eval, REA binary hardening, single SHA-pinned CI workflow, portfolio `README.md` with ERD/flow/11 screenshots, staged unsigned installer). Remote GitHub creation/push/release is **BLOCKED** by sandbox TLS (`x509` proxy CA untrusted by `gh`) and expired credentials.
-- **Branch / Base Commit:** `main` (`f7c0cca` on top of `1eb0821`, updated with Sprint 10 verification ledger).
-- **Release Status:** `LOCAL CANDIDATE (HARDENED, UNSIGNED)` in `output/release-0.1.0/`.
+- **Active Phase:** **Sprints 0–10 complete and published on GitHub** (`https://github.com/Adrian463588/genomeplus`, release `v0.1.0`, CI passing on `windows-latest`).
+- **Repository / Branch:** `https://github.com/Adrian463588/genomeplus` · `main` (pushed through `674c05e` + Sprint 10 ledger update).
+- **CI Run:** `https://github.com/Adrian463588/genomeplus/actions/runs/47472413681` (`completed` / `success`).
+- **Release Status:** `PUBLISHED (UNSIGNED WINDOWS x64)`: `https://github.com/Adrian463588/genomeplus/releases/tag/v0.1.0`.
 
 ## Key Sprint 10 Updates Beyond Sprints 0–9
 - **UI/UX Overhaul (`apps/desktop/src/`):** Persistent collapsible sidebar, searchable `Current project` switcher popover, quiet breadcrumb, `Ctrl+K` command palette, unified Genome Browser (`Reference | region | Go | < − + >`, `Add track` picker, shared coordinate ruler, aligned FASTA/BAM/BED/VCF lollipops, collapsible `Details` inspector), dedicated `Reports` view (`reports.tsx`), PCA label spacing fix (`expression.tsx`), and username redaction (`settings.tsx`).
@@ -17,9 +18,6 @@
   - `scripts/eval_assistant.py` (40 held-out EN/ID cases, `OLLAMA_NO_CLOUD=1`): `gemma4:e2b` `39/40` (`100%` valid citations, p50 `736.5 ms`), `qwen2.5-coder:3b` `38/40` (`100%` valid citations, p50 `727.5 ms`)
   - `scripts/native_smoke.py`: PASS across all 11 menus (`docs/screenshots/*.png`), `Ctrl+K`, DPI `150%`, `320–1920 px`, `page_errors: []`
 
-## External Blockers & Next Action (Run on Host Shell Outside Sandbox)
-1. **GitHub CLI Publication:** `gh` fails in this sandbox with `tls: failed to verify certificate: x509: certificate signed by unknown authority` and `github-mcp-server` reports `Authentication Failed: Bad credentials`. From a normal Windows PowerShell terminal outside the sandbox:
-   - Run `gh auth refresh -h github.com`
-   - Run `gh repo create genomeplus --public --source=. --remote=origin --push --description "Offline-first Windows x64 genomics research workstation with local indexed tracks and citation-grounded Ollama assistant"`
-   - Set topics & upload release: `gh repo edit --add-topic bioinformatics,genomics,tauri,rust,sqlite,ollama` and `gh release create v0.1.0 output\release-0.1.0\GenomePlus_0.1.0_x64-setup.exe output\release-0.1.0\SHA256SUMS.txt --title "GenomePlus v0.1.0" --notes-file RELEASE_NOTES.md --verify-tag`
-2. **Optional Downstream Gates:** Provision a clean Windows 11 x64 VM for clean-install + offline packet capture, configure Authenticode signing, and optionally run R `DESeq2` cross-check.
+## Remaining Optional Release Gates
+1. **Clean Windows 11 VM & Code Signing:** Provision a clean Windows 11 x64 VM (without dev toolchain), install `GenomePlus_0.1.0_x64-setup.exe`, capture network egress with `OLLAMA_NO_CLOUD=1` active, and sign artifacts if an Authenticode code-signing certificate is provisioned.
+2. **Optional Downstream Cross-Checks:** Optionally install R + Bioconductor `DESeq2` in WSL to cross-check `PyDESeq2 0.5.4` Pasilla results.

@@ -1,7 +1,9 @@
 # Sprint 10 Verification, Real-Data UAT & GitHub Release Readiness
 
 - **Date:** 2026-12-05
-- **Commit (prior to adding this ledger):** `f7c0cca` (`main`)
+- **Repository:** `https://github.com/Adrian463588/genomeplus` (`public`, `main`)
+- **CI Run (`windows-latest`):** `https://github.com/Adrian463588/genomeplus/actions/runs/47472413681` (`completed` / `success`)
+- **Published Release:** `https://github.com/Adrian463588/genomeplus/releases/tag/v0.1.0`
 - **Executable:** `output/release-0.1.0/GenomePlus.exe` (`21,216,768` B, SHA-256 `98ca1dfbfe8725750b14271f9a81370de1a034e0978b4f9f6f9d854382ac8800`)
 - **Installer:** `output/release-0.1.0/GenomePlus_0.1.0_x64-setup.exe` (`4,910,705` B, SHA-256 `0f92f0fde286a6911acf2a7e805a5cd463f121e5d8f611a10b1443e1f0025b11`, unsigned)
 - **Scope note:** Agent-executed technical verification is recorded separately from human UAT signoff and clean-VM validation.
@@ -21,7 +23,7 @@
 | N09 | Local AI | PASS | 33-entry curated KB ([knowledge_base.json](../../../crates/workbench/data/knowledge_base.json)) synced to SQLite FTS5 (`33`/`33` in `workspace.rs`), `OLLAMA_NO_CLOUD=1` guard tested live (`native-smoke.json`), stale request sequence guard on project switch |
 | N10 | Evaluation | PASS | 40-case held-out EN/ID suite on isolated `127.0.0.1:11435`: `gemma4:e2b` `39/40` (`97.5%`, `100%` valid citations, p50 `736.5 ms`), `qwen2.5-coder:3b` `38/40` (`95.0%`, `100%` valid citations) in [ai-eval.json](ai-eval.json) |
 | N11 | Offline security | PARTIAL | REA PE hardening (`guard_cf=enabled`, `native.pdb_path=not_observed`, `exposed=0` in [rea-audit.md](../security/rea-audit.md)), `cargo-audit` (`0` vulns), `0` secret/PII hits; clean-VM egress packet capture & `npm audit` (proxy TLS block) not run |
-| N12 | UAT & portfolio | PARTIAL | All 11 `docs/screenshots/*.png` captured and visually inspected, `README.md` with ERD & flow written, staged release + `430`-component `SBOM.json`; clean separate VM install & remote GitHub publish blocked locally |
+| N12 | UAT & portfolio | PARTIAL | All 11 `docs/screenshots/*.png` captured and visually inspected, `README.md` with ERD & flow published at `Adrian463588/genomeplus`, staged release + `430`-component `SBOM.json` published at `v0.1.0`; clean separate Windows VM install not run |
 
 ## 2. Real-Data UAT Journeys (`U01`–`U17`)
 
@@ -47,11 +49,11 @@
 
 ## 3. GitHub DevSecOps Release Checklist (`GH-01`–`GH-06`)
 
-| ID | Deliverable | Status | Notes / Blocker |
+| ID | Deliverable | Status | Notes / Evidence |
 | --- | --- | --- | --- |
-| GH-01 | Repo audit & GitHub creation | PARTIAL (Local PASS / Remote BLOCKED) | Local git clean on `main` (`f7c0cca`); `gh` CLI fails inside sandbox with `x509: certificate signed by unknown authority` against proxy CA (`gh auth status` reports invalid keyring token for `Adrian463588`) and `github-mcp-server` returns `Authentication Failed: Bad credentials` |
+| GH-01 | Repo audit & GitHub creation | PASS | Created `https://github.com/Adrian463588/genomeplus` (`public`), set 9 topics, configured `origin`, pushed `main` and `v0.1.0` cleanly with zero secrets |
 | GH-02 | Reference-driven improvements & REA | PASS | Fixed BED overlap union calculation, merged 33-entry KB, 40-case eval, UI overhaul, and REA PE hardening |
 | GH-03 | Lightweight DevSecOps hygiene | PASS | Single SHA-pinned workflow `.github/workflows/ci.yml` (`permissions: contents: read`), `.node-version`, `rust-toolchain.toml`, `dependabot.yml`, `SECURITY.md`, `THIRD_PARTY_NOTICES.md`, `cargo-audit` `0` vulns, `0` secret/PII hits |
-| GH-04 | Portfolio README, ERD, flow, shots | PASS | [README.md](../../../README.md) ordered per specification with all 11 live screenshots, Mermaid ERD, and Mermaid user flow |
-| GH-05 | Windows NSIS release packaging | PARTIAL (Local PASS / Remote BLOCKED) | Hardened `GenomePlus_0.1.0_x64-setup.exe`, `SHA256SUMS.txt`, 430-component `SBOM.json`, and `RELEASE_NOTES.md` staged; GitHub Release upload blocked by `GH-01` auth/TLS blocker |
-| GH-06 | Remote GitHub verification | BLOCKED | Awaits maintainer running `gh auth refresh -h github.com`, `gh repo create`, and `gh release create` outside the sandbox |
+| GH-04 | Portfolio README, ERD, flow, shots | PASS | [README.md](../../../README.md) ordered per specification with all 11 live screenshots verified on remote `main`, Mermaid ERD, and Mermaid user flow |
+| GH-05 | Windows NSIS release packaging | PASS | Hardened `GenomePlus_0.1.0_x64-setup.exe` (`4,910,705` B), `SHA256SUMS.txt` (`254` B), and `SBOM.json` (`213,695` B) uploaded and published at `https://github.com/Adrian463588/genomeplus/releases/tag/v0.1.0` |
+| GH-06 | Remote GitHub verification | PASS | Verified public repo metadata, all 11 screenshots in `docs/screenshots/`, published release assets (`draft: false`), and passing CI run `https://github.com/Adrian463588/genomeplus/actions/runs/47472413681` |
