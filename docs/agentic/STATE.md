@@ -1,25 +1,25 @@
 # GenomePlus Agentic Continuation State
 
-- **Active Phase:** Sprint 0–9 local candidate implementation & verification complete (unsigned local candidate; separate clean-VM & R DESeq2 cross-check noted below).
-- **Branch / Base Commit:** `main` (working tree includes Sprint 0–9 implementation on top of commit `1eb0821`).
-- **Release Status:** `LOCAL CANDIDATE` (unsigned Windows x64 NSIS installer & standalone executable staged in `output/release-0.1.0/`).
+- **Active Phase:** **Sprints 0–10 complete locally** (UI/UX wireframe overhaul, BED union fix, 33-entry KB + 40-case bilingual eval, REA binary hardening, single SHA-pinned CI workflow, portfolio `README.md` with ERD/flow/11 screenshots, staged unsigned installer). Remote GitHub creation/push/release is **BLOCKED** by sandbox TLS (`x509` proxy CA untrusted by `gh`) and expired credentials.
+- **Branch / Base Commit:** `main` (`f7c0cca` on top of `1eb0821`, updated with Sprint 10 verification ledger).
+- **Release Status:** `LOCAL CANDIDATE (HARDENED, UNSIGNED)` in `output/release-0.1.0/`.
 
-## Requirement Coverage (GP-01 through GP-14)
-- **GP-01 (PASS):** SeaORM migrations (`m20261205_000001_workspace`, `m20261205_000002_full_workbench`), project create/rename/delete, sample CRUD, SQLite WAL + `VACUUM INTO` backup, audit log, restart persistence (`crates/workbench/src/store.rs`, `crates/workbench/src/workspace.rs`).
-- **GP-02 (PASS):** Multi-format bounded validation (`fasta` + `.fai`, `fastq`, `bed`, `sam`, `bam` + `.bai`, `vcf` + `.tbi`, `clinvar_vcf`, `counts_tsv`, `sample_sheet_csv`, `prediction_tsv`, `single_cell_csv`, `gfa`), assembly mismatch rejection, duplicate hash rejection (`crates/workbench/src/formats.rs`).
-- **GP-03 (PASS):** Streaming FASTQ QC (812 reads, 240,352 bases, 44.4293% GC, mean Phred 27.6814 on D01), per-base chart, read-length chart, QC warnings (`crates/workbench/src/qc.rs`).
-- **GP-04 (PASS):** Local indexed Genome Browser (`FASTA/FAI`, `BAM/BAI` via `noodles::bgzf`, `BED`, `VCF/TBI`), cross-checked against `samtools view/depth/faidx` (2,138 reads, mean depth 61.854x, max 93x, >=10x 100.0%, `TGAACTCCACCAAAGTTAGAAAATTTTGCT`) (`crates/workbench/src/browser.rs`).
-- **GP-05 (PASS):** Filtered paginated Variant Explorer (PASS, min QUAL, heterozygous/homozygous/missing/multiallelic, search), FASTA reference allele verification, CSV/JSON/HTML export round-trip (`crates/workbench/src/variants.rs`).
-- **GP-06 (PASS):** Unified `workflow_runs` & `runs` persistence, cancellation, restart `interrupted` recovery (`crates/workbench/src/workspace.rs`, `apps/desktop/src/workflows.tsx`).
-- **GP-07 (PASS for evaluated 3B/4B local models; PARTIAL for 1B model):** SQLite FTS5 knowledge base sync across all 27 entries, bilingual EN/ID retrieval, structured JSON schema, 100% citation allowlist validation, deterministic numeric guard, prompt-injection/clinical refusal (`crates/workbench/src/assistant.rs`). Evaluated on isolated `OLLAMA_NO_CLOUD=1` Ollama (`127.0.0.1:11435`): `gemma4:e2b` 31/32 (100% valid citations), `qwen2.5-coder:3b` 31/32 (100% valid citations), `gemma3:1b` 22/32 + passed `isolated_ollama_answers_galaxy_qc`.
-- **GP-08 (PASS):** Offline structured CSP-locked HTML, JSON, and CSV reports for QC and generic workflows with SHA-256 provenance and HTML XSS escaping (`crates/workbench/src/report.rs`).
-- **GP-09 (PARTIAL — clean VM capture & cargo-deny pending):** Restricted Tauri IPC, CSP `default-src 'none'`, path traversal & symlink/reparse rejection, zero remote URLs in `apps/desktop/dist`, `cargo-audit` 0 vulnerabilities (1 pre-existing maintenance advisory for `chrono`). Separate disconnected VM network packet capture remains open.
-- **GP-10 (PASS):** Integrated Rust GIAB regional concordance benchmark (`crates/workbench/src/benchmark.rs`) matching HG002 summary (98,273 confident bases, SNV 182/0/0 F1=1.000, Indel 38/1/5 F1=0.9268) + external tool detection.
-- **GP-11 (PASS):** Integrated Rust ClinVar GRCh38 annotator & precomputed prediction score joiner (`crates/workbench/src/annotation.rs`) matching 0/221 missingness case and 13/633 positive check.
-- **GP-12 (PASS for PyDESeq2; R DESeq2 cross-check deferred):** Rust design validator + pinned PyDESeq2 0.5.4 execution (`crates/workbench/src/rnaseq.rs`) matching Pasilla (14,599 input genes, 9,921 prefiltered, 8,382 adjusted p, 1,113 < 0.05) with interactive PCA, Volcano, and Heatmap SVGs.
-- **GP-13 (PASS on specified fixtures):** Formal spec (`specs/sprint-08-advanced-genetics.md`), Mendelian pedigree simulator, VCF population HWE exact test (`crates/workbench/src/genetics.rs`), Single-cell CP10K + 2D PCA + k-means + Silhouette (`crates/workbench/src/single_cell.rs`), Pangenome GFA v1.0 graph (`crates/workbench/src/pangenome.rs`), verified independently by `scripts/verify_sprint08.py`.
-- **GP-14 (PASS on local workstation; clean VM pending):** One-click offline demo provisioner (`GenomePlus Offline Demo (Public Subsets)`) and full `scripts/native_smoke.py` pass on packaged `GenomePlus.exe` across 320–1920 px, Light/Dark, 150% DPI, and restart persistence.
+## Key Sprint 10 Updates Beyond Sprints 0–9
+- **UI/UX Overhaul (`apps/desktop/src/`):** Persistent collapsible sidebar, searchable `Current project` switcher popover, quiet breadcrumb, `Ctrl+K` command palette, unified Genome Browser (`Reference | region | Go | < − + >`, `Add track` picker, shared coordinate ruler, aligned FASTA/BAM/BED/VCF lollipops, collapsible `Details` inspector), dedicated `Reports` view (`reports.tsx`), PCA label spacing fix (`expression.tsx`), and username redaction (`settings.tsx`).
+- **Backend Correctness & Grounding:** Fixed overlapping BED interval union double-counting in `crates/workbench/src/browser.rs`; merged curated 33-entry KB (`KB-001`–`KB-033`) at `crates/workbench/data/knowledge_base.json`; added cross-project isolation + FTS5 test (`workspace.rs`).
+- **REA Hardening & DevSecOps:** Compiled release binary with `-C control-flow-guard -C link-arg=/DEBUG:NONE` and `debug = false`. Final `GenomePlus.exe` (`98ca1dfb...`): `guard_cf=enabled`, `native.pdb_path=not_observed`, `exposed=0` (`docs/evidence/security/rea-audit.md`). Replaced `.github/workflows/windows.yml` with single SHA-pinned `.github/workflows/ci.yml`, added `.node-version`, `rust-toolchain.toml`, `.github/dependabot.yml`, `THIRD_PARTY_NOTICES.md`.
+- **Verification Snapshot:**
+  - `cargo fmt --all -- --check`: PASS
+  - `cargo clippy --workspace --all-targets --offline --locked -- -D warnings`: PASS (0 warnings)
+  - `cargo test --workspace --offline --locked`: `22` passed, `0` failed (`1` ignored Ollama test); ignored test `isolated_ollama_answers_galaxy_qc` PASS (`6.54s`)
+  - `cargo-audit --no-fetch`: `0` vulnerabilities (`1` unmaintained warning on transitive `chrono 0.4.45`)
+  - `npm run typecheck`, `npm run build`, `npm run test:e2e`: `8/8` Playwright tests PASS
+  - `scripts/eval_assistant.py` (40 held-out EN/ID cases, `OLLAMA_NO_CLOUD=1`): `gemma4:e2b` `39/40` (`100%` valid citations, p50 `736.5 ms`), `qwen2.5-coder:3b` `38/40` (`100%` valid citations, p50 `727.5 ms`)
+  - `scripts/native_smoke.py`: PASS across all 11 menus (`docs/screenshots/*.png`), `Ctrl+K`, DPI `150%`, `320–1920 px`, `page_errors: []`
 
-## Next Safe Action (for production signing / clean VM release)
-1. Provision a clean Windows 11 x64 VM (without dev toolchain), install `output/release-0.1.0/GenomePlus_0.1.0_x64-setup.exe`, capture network egress with `OLLAMA_NO_CLOUD=1` active, and sign artifacts if a code-signing certificate is provisioned.
-2. Optionally install R + Bioconductor `DESeq2` in WSL to cross-check `PyDESeq2 0.5.4` Pasilla results.
+## External Blockers & Next Action (Run on Host Shell Outside Sandbox)
+1. **GitHub CLI Publication:** `gh` fails in this sandbox with `tls: failed to verify certificate: x509: certificate signed by unknown authority` and `github-mcp-server` reports `Authentication Failed: Bad credentials`. From a normal Windows PowerShell terminal outside the sandbox:
+   - Run `gh auth refresh -h github.com`
+   - Run `gh repo create genomeplus --public --source=. --remote=origin --push --description "Offline-first Windows x64 genomics research workstation with local indexed tracks and citation-grounded Ollama assistant"`
+   - Set topics & upload release: `gh repo edit --add-topic bioinformatics,genomics,tauri,rust,sqlite,ollama` and `gh release create v0.1.0 output\release-0.1.0\GenomePlus_0.1.0_x64-setup.exe output\release-0.1.0\SHA256SUMS.txt --title "GenomePlus v0.1.0" --notes-file RELEASE_NOTES.md --verify-tag`
+2. **Optional Downstream Gates:** Provision a clean Windows 11 x64 VM for clean-install + offline packet capture, configure Authenticode signing, and optionally run R `DESeq2` cross-check.
