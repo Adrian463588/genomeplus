@@ -2,10 +2,10 @@
 
 use genomeplus_workbench::{
     Artifact, AuditEvent, BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest, ChatMessage,
-    DatasetReleaseView, DeepVariantPreflightRequest, DomainEvent, Error, GblupRequest, GwasRequest,
-    OrthologGroupView, PbModelCard, PbSyntheticScenario, Project, ProjectFile, Reference,
-    RegisterDatasetRequest, Run, Sample, TrimFastqResponse, WorkflowRunView, Workspace,
-    WorkspaceInfo,
+    DatasetReleaseView, DeepVariantPreflightRequest, DomainEvent, Error, GblupRequest, GraphEdge,
+    GwasRequest, NetworkExportPayload, OrthologGroupView, PbModelCard, PbSyntheticScenario,
+    Project, ProjectFile, Reference, RegisterDatasetRequest, Run, Sample, TrimFastqResponse,
+    WorkflowRunView, Workspace, WorkspaceInfo,
     annotation::{self, ClinVarAnnotationResult},
     assistant::{Answer, AssistantContext, ContextMetric, Model, Ollama},
     benchmark::{self, ExternalToolStatus, GiabBenchmarkResult},
@@ -22,11 +22,13 @@ use genomeplus_workbench::{
     },
     genetics::{self, PedigreeSimulation, PopulationAnalysisResult},
     hgvs::{self, HgvsInspectResult},
+    network::NetworkGraphSummary,
     pangenome::{self, PangenomeGraphResult},
     pb::{
         self, CoffeeOriginCultivarSummary, CompatibilityResult, ModelCardResult,
         ParentComparisonResult, PedigreeTimelineResult, SandboxRequest, SandboxResult,
     },
+    phylo::PhyloTreeInspection,
     quantgen::{
         CvMode, GblupCvResult, GenotypeSummary, GrmResult, GwasResult, LdSummaryResult, PcaResult,
         PedigreeAMatrixResult,
@@ -2241,6 +2243,45 @@ async fn comparative_import_hmmer_hits(
         .await?)
 }
 
+#[tauri::command]
+async fn evo_inspect_tree(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    tree_file_id: i64,
+) -> Reply<PhyloTreeInspection> {
+    Ok(workspace.evo_inspect_tree(project_id, tree_file_id).await?)
+}
+
+#[tauri::command]
+async fn evo_build_network(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    network_file_id: i64,
+    max_distance: f64,
+    graph_name: String,
+) -> Reply<NetworkGraphSummary> {
+    Ok(workspace
+        .evo_build_network(project_id, network_file_id, max_distance, graph_name)
+        .await?)
+}
+
+#[tauri::command]
+async fn evo_list_graph_edges(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<Vec<GraphEdge>> {
+    Ok(workspace.evo_list_graph_edges(project_id).await?)
+}
+
+#[tauri::command]
+async fn evo_export_network(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    format: String,
+) -> Reply<NetworkExportPayload> {
+    Ok(workspace.evo_export_network(project_id, format).await?)
+}
+
 fn main() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -2356,7 +2397,11 @@ fn main() {
             comparative_probe_hmmer,
             comparative_list_groups,
             comparative_run_orthosnap,
-            comparative_import_hmmer_hits
+            comparative_import_hmmer_hits,
+            evo_inspect_tree,
+            evo_build_network,
+            evo_list_graph_edges,
+            evo_export_network
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {

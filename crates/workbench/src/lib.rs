@@ -11,8 +11,10 @@ pub mod formats;
 pub mod genetics;
 pub mod hgvs;
 mod local_file;
+pub mod network;
 pub mod pangenome;
 pub mod pb;
+pub mod phylo;
 pub mod qc;
 pub mod quantgen;
 pub mod report;
@@ -29,15 +31,17 @@ pub use store::{
     artifact::Model as Artifact, audit_event::Model as AuditEvent,
     breeding_trial::Model as BreedingTrial, chat_message::Model as ChatMessage,
     domain_event::Model as DomainEvent, germplasm_accession::Model as GermplasmAccession,
-    pb_model_card::Model as PbModelCard, pb_synthetic_scenario::Model as PbSyntheticScenario,
-    pedigree_edge::Model as PedigreeEdge, phenotype_observation::Model as PhenotypeObservation,
-    project::Model as Project, project_file::Model as ProjectFile, reference::Model as Reference,
-    sample::Model as Sample, trait_evidence::Model as TraitEvidence,
+    graph_edge::Model as GraphEdge, pb_model_card::Model as PbModelCard,
+    pb_synthetic_scenario::Model as PbSyntheticScenario, pedigree_edge::Model as PedigreeEdge,
+    phenotype_observation::Model as PhenotypeObservation, project::Model as Project,
+    project_file::Model as ProjectFile, reference::Model as Reference, sample::Model as Sample,
+    trait_evidence::Model as TraitEvidence,
 };
 pub use workspace::{
     BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest, DatasetReleaseView,
-    DeepVariantPreflightRequest, GblupRequest, GwasRequest, OrthologGroupView,
-    RegisterDatasetRequest, Run, TrimFastqResponse, WorkflowRunView, Workspace, WorkspaceInfo,
+    DeepVariantPreflightRequest, GblupRequest, GwasRequest, NetworkExportPayload,
+    OrthologGroupView, RegisterDatasetRequest, Run, TrimFastqResponse, WorkflowRunView, Workspace,
+    WorkspaceInfo,
 };
 
 #[derive(Debug, thiserror::Error)]

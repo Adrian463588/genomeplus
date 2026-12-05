@@ -888,6 +888,106 @@ export const api = {
       maxEvalue,
       minBitscore,
     }),
+
+  // AG7 — Evolution & Networks (`R10 forester` + `R14 MicrobeTrace` clean-room + schema 000007)
+  evoInspectTree: (projectId: number, treeFileId: number) =>
+    invoke<PhyloTreeInspection>('evo_inspect_tree', { projectId, treeFileId }),
+  evoBuildNetwork: (
+    projectId: number,
+    networkFileId: number,
+    maxDistance: number,
+    graphName: string,
+  ) =>
+    invoke<NetworkGraphSummary>('evo_build_network', {
+      projectId,
+      networkFileId,
+      maxDistance,
+      graphName,
+    }),
+  evoListGraphEdges: (projectId: number) =>
+    invoke<GraphEdge[]>('evo_list_graph_edges', { projectId }),
+  evoExportNetwork: (projectId: number, format: 'csv' | 'json') =>
+    invoke<NetworkExportPayload>('evo_export_network', { projectId, format }),
+};
+
+export type PhyloNodeView = {
+  node_id: number;
+  parent_id: number | null;
+  label: string;
+  branch_length: number | null;
+  confidence: number | null;
+  depth: number;
+  is_leaf: boolean;
+  x: number;
+  y: number;
+};
+
+export type PhyloEdgeView = {
+  parent_id: number;
+  child_id: number;
+  branch_length: number | null;
+};
+
+export type PhyloTreeInspection = {
+  format: string;
+  source_sha256: string;
+  node_count: number;
+  leaf_count: number;
+  max_depth: number;
+  total_branch_length: number;
+  nodes: PhyloNodeView[];
+  edges: PhyloEdgeView[];
+  canonical_newick: string;
+  canonical_phyloxml: string;
+};
+
+export type NetworkNodeView = {
+  node_id: string;
+  degree: number;
+  component_id: number;
+  x: number;
+  y: number;
+};
+
+export type NetworkEdgeRecord = {
+  source_node: string;
+  target_node: string;
+  distance: number;
+  evidence_id: string;
+  relation: string;
+};
+
+export type NetworkGraphSummary = {
+  graph_name: string;
+  source_sha256: string;
+  max_distance_threshold: number;
+  total_raw_edges: number;
+  filtered_edge_count: number;
+  node_count: number;
+  component_count: number;
+  non_causal_notice: string;
+  nodes: NetworkNodeView[];
+  edges: NetworkEdgeRecord[];
+};
+
+export type GraphEdge = {
+  id: number;
+  project_id: number;
+  graph_name: string;
+  source_node: string;
+  target_node: string;
+  distance: string;
+  evidence_id: string;
+  relation: string;
+  source_sha256: string;
+  created_at: number;
+};
+
+export type NetworkExportPayload = {
+  format: string;
+  non_causal_notice: string;
+  edge_count: number;
+  content: string;
 };
 
 export type HmmerCapability = {

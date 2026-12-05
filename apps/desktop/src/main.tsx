@@ -41,6 +41,11 @@ const ComparativeGenomics = lazy(async () => {
   return { default: ComparativeGenomics };
 });
 
+const EvoNetworks = lazy(async () => {
+  const { EvoNetworks } = await import('./evo-networks');
+  return { default: EvoNetworks };
+});
+
 export type Tab =
   | 'overview'
   | 'samples'
@@ -54,6 +59,7 @@ export type Tab =
   | 'breeding'
   | 'cohort'
   | 'comparative'
+  | 'evo_networks'
   | 'workflows'
   | 'reports'
   | 'assistant'
@@ -76,6 +82,7 @@ const WORKSPACE_TABS: { id: Tab; label: string; group: NavGroupId }[] = [
   { id: 'breeding', label: 'Precision breeding', group: 'Research' },
   { id: 'cohort', label: 'Cohort explorer', group: 'Research' },
   { id: 'comparative', label: 'Comparative genomics', group: 'Research' },
+  { id: 'evo_networks', label: 'Evolution & networks', group: 'Research' },
   { id: 'workflows', label: 'Workflows', group: 'Workflows' },
   { id: 'reports', label: 'Reports', group: 'Workflows' },
 ];
@@ -115,6 +122,8 @@ function NavIcon({ tab }: { tab: Tab }) {
       return <svg {...props}><circle cx="8" cy="8" r="2.5" /><circle cx="16" cy="8" r="2.5" /><circle cx="12" cy="17" r="2.5" /><line x1="9.5" y1="10" x2="11.5" y2="14.5" /><line x1="14.5" y1="10" x2="12.5" y2="14.5" /></svg>;
     case 'comparative':
       return <svg {...props}><path d="M5 6h5v12H5z" /><path d="M14 6h5v12h-5z" /><line x1="10" y1="9" x2="14" y2="9" /><line x1="10" y1="15" x2="14" y2="15" /></svg>;
+    case 'evo_networks':
+      return <svg {...props}><circle cx="6" cy="12" r="2" /><circle cx="18" cy="6" r="2" /><circle cx="18" cy="18" r="2" /><path d="M8 12h4l4-6M12 12l4 6" /></svg>;
     case 'workflows':
       return <svg {...props}><polygon points="6 4 20 12 6 20 6 4" /></svg>;
     case 'reports':
@@ -815,6 +824,11 @@ function ProjectWorkspace({
       {tab === 'comparative' && (
         <Suspense fallback={<p role="status">Opening Comparative Genomics…</p>}>
           <ComparativeGenomics projectId={projectId} projectName={project.name} files={files} />
+        </Suspense>
+      )}
+      {tab === 'evo_networks' && (
+        <Suspense fallback={<p role="status">Opening Evolution &amp; Networks…</p>}>
+          <EvoNetworks projectId={projectId} projectName={project.name} files={files} />
         </Suspense>
       )}
       {tab === 'workflows' && <Workflows projectId={projectId} files={files} workflowRuns={workflowRuns} onChanged={load} />}

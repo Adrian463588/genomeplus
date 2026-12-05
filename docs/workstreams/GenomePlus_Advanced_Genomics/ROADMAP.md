@@ -10,7 +10,7 @@ Proposed identifiers, not actual repository sprint status. Reconcile with Git an
 | AG4 | Genotype–phenotype | AG1 | Reuse existing accession, observation, pedigree entities; typed cohort queries | Missingness, taxon/ploidy, graph cycles, ACL, observation provenance | **PASSED (2026-12-05)** |
 | AG5 | Single-cell omics | AG1 | H5AD sparse importer, QC, PCA, clustering, annotated results | Matrix dimensions, sparse counts, reference numerical checks, seeded repeatability | **PASSED (2026-12-05)** |
 | AG6 | Comparative genomics | AG2 | Orthology import, gene search result explorer, ortholog reference adapter | Published examples, paralog ambiguity, source sequence hashes | **PASSED (2026-12-05)** |
-| AG7 | Evolution and networks | AG6 | Newick/phyloXML tree explorer, interactive graph with evidence-linked edges | Roundtrip topology, branch lengths, node identity, keyboard navigation |
+| AG7 | Evolution and networks | AG6 | Newick/phyloXML tree explorer, interactive graph with evidence-linked edges | Roundtrip topology, branch lengths, node identity, keyboard navigation | **PASSED (2026-12-05)** |
 | AG8 | Scientific AI | AG3, AG4 | Regulatory model evaluation and optional read-only plant MCP tools; local evidence assistant | No leakage, baseline metrics, citation validity, offline and injection tests |
 | AG9 | Workflow studio | AG2–AG8 as enabled | Typed DAG, checkpoint/recovery, unified scientific reports | Cycle rejection, cancel descendants, resume hashes, export consistency |
 | AG10 | Production hardening | AG9 | Windows native E2E, installer, accessibility, security and documentation | Clean VM, offline UAT, regression suite, SBOM, actual benchmark evidence |

@@ -9,8 +9,8 @@ R06,fg-labs/bwa-mem3,AG2,adapter,"index lifecycle, worker limits",matched refere
 R07,fulcrumgenomics/ferro-hgvs,AG3,Rust dependency candidate,typed warnings and transcript reference,known examples and mismatched reference rejection,PASSED
 R08,briscverse/brisc,AG5,reference adapter,"QC, sparse matrix, PCA, clusters",compare reference counts and numerical invariants,PASSED
 R09,GeiserX/OwnGenome,AG9,architecture,"DAG, checkpoint, reports",interrupt resume with same hashes; no mandatory Docker,NOT_RUN
-R10,cmzmasek/forester,AG7,domain adaptation,"Newick/phyloXML, clades, annotation",topology roundtrip; branch lengths retained,NOT_RUN
+R10,cmzmasek/forester,AG7,domain adaptation,"Newick/phyloXML, clades, annotation",topology roundtrip; branch lengths retained,PASSED
 R11,JLSteenwyk/BioKIT,AG2,native incremental,"FASTA stats, filters, validation",exact counts and documented GC denominator,PASSED
 R12,JLSteenwyk/orthosnap,AG6,reference adapter,"tree pruning, ortholog groups",published fixtures and ambiguous paralog handling,PASSED
 R13,JLSteenwyk/orthofisher,AG6,reference adapter,gene evidence and search result import,thresholds and sequence provenance retained,PASSED
-R14,CDCgov/MicrobeTrace,AG7,visualization reference,"graph filters, labels, export",node/edge identity roundtrip; no causal inference,NOT_RUN
+R14,CDCgov/MicrobeTrace,AG7,visualization reference,"graph filters, labels, export",node/edge identity roundtrip; no causal inference,PASSED

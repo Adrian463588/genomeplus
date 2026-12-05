@@ -75,6 +75,9 @@ entity!(ortholog_group, "ortholog_groups", project_id: i64, group_code: String,
 entity!(ortholog_member, "ortholog_members", group_id: i64, project_id: i64,
         taxon: String, gene_id: String, sequence_sha256: String, bitscore: Option<String>,
         evalue: Option<String>, status: String, created_at: i64);
+entity!(graph_edge, "graph_edges", project_id: i64, graph_name: String, source_node: String,
+        target_node: String, distance: String, evidence_id: String, relation: String,
+        source_sha256: String, created_at: i64);
 
 pub mod knowledge_entry {
     use sea_orm::entity::prelude::*;
@@ -112,6 +115,7 @@ impl MigratorTrait for Migrator {
             Box::new(PredictiveBreedingSchema),
             Box::new(DatasetHubSchema),
             Box::new(ComparativeSchema),
+            Box::new(NetworksSchema),
         ]
     }
 }
@@ -617,6 +621,47 @@ impl MigrationTrait for ComparativeSchema {
                 .execute_unprepared(statement)
                 .await?;
         }
+        Ok(())
+    }
+}
+
+struct NetworksSchema;
+impl MigrationName for NetworksSchema {
+    fn name(&self) -> &str {
+        "m20261205_000007_ag7_networks"
+    }
+}
+
+#[async_trait::async_trait]
+impl MigrationTrait for NetworksSchema {
+    async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        use sea_orm::TransactionTrait;
+        let db = manager.get_connection().begin().await?;
+        for statement in [
+            "CREATE TABLE IF NOT EXISTS graph_edges (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                graph_name TEXT NOT NULL,
+                source_node TEXT NOT NULL,
+                target_node TEXT NOT NULL,
+                distance TEXT NOT NULL,
+                evidence_id TEXT NOT NULL DEFAULT '',
+                relation TEXT NOT NULL DEFAULT 'genetic_distance',
+                source_sha256 TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            )",
+            "CREATE INDEX IF NOT EXISTS graph_edges_project_id ON graph_edges(project_id)",
+        ] {
+            db.execute_unprepared(statement).await?;
+        }
+        db.commit().await
+    }
+
+    async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        manager
+            .get_connection()
+            .execute_unprepared("DROP TABLE IF EXISTS graph_edges")
+            .await?;
         Ok(())
     }
 }

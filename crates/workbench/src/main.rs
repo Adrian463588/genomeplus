@@ -488,8 +488,46 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 _ => Err("Unknown comparative-check subcommand".into()),
             }
         }
+        (Some("evo-check"), Some(subcmd)) => {
+            let sub = subcmd.to_string_lossy();
+            let next_str = |iter: &mut std::iter::Skip<std::env::ArgsOs>, msg: &str| {
+                iter.next()
+                    .and_then(|v| v.into_string().ok())
+                    .ok_or_else(|| msg.to_owned())
+            };
+            match sub.as_ref() {
+                "tree" => {
+                    let tpath = std::fs::canonicalize(PathBuf::from(next_str(
+                        &mut args,
+                        "Missing Newick/PhyloXML tree path",
+                    )?))?;
+                    let res = genomeplus_workbench::phylo::inspect_tree_file(&tpath)?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                "network" => {
+                    let npath = std::fs::canonicalize(PathBuf::from(next_str(
+                        &mut args,
+                        "Missing network CSV/TSV path",
+                    )?))?;
+                    let dist: f64 = args
+                        .next()
+                        .and_then(|v| v.into_string().ok())
+                        .and_then(|s| s.parse().ok())
+                        .unwrap_or(10.0);
+                    let res = genomeplus_workbench::network::build_evidence_network(
+                        &npath,
+                        dist,
+                        "cli-network",
+                    )?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                _ => Err("Unknown evo-check subcommand".into()),
+            }
+        }
         _ => Err(
-            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...> | cohort-check <...> | sc-check <...> | comparative-check <...>"
+            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...> | cohort-check <...> | sc-check <...> | comparative-check <...> | evo-check <...>"
                 .into(),
         ),
     }
