@@ -2,8 +2,8 @@ id,repository,sprint,strategy,feature,acceptance,status
 AG0,R01..R14 + Baseline,AG0,RAA + Baseline Lock,"14 pinned SHAs, licenses, AST, ADR-003","32 Rust + 8 E2E Golden Baseline PASS; GPL-3 quarantined",PASSED
 R01,K81ta/mona,AG1,native,"manifest, lock, integrity, offline cache",tampered file rejected; repeat resolve identical hashes,PASSED
 R02,google/deepvariant,AG3,adapter,"model registry, BAM-to-VCF/gVCF",GIAB matched truth and confidence intervals; unsupported organism blocked,PASSED
-R03,musharna/plant-genomics-mcp,AG8,optional MCP,"typed read-only tools, evidence cache",offline cache works; egress denied by default,NOT_RUN
-R04,PxA-Labs/interpretable-regulatory-genomics,AG8,methodology,"controlled evaluation, baseline, explanations",held-out chromosome/group split; leakage audit,NOT_RUN
+R03,musharna/plant-genomics-mcp,AG8,optional MCP,"typed read-only tools, evidence cache",offline cache works; egress denied by default,PASSED
+R04,PxA-Labs/interpretable-regulatory-genomics,AG8,methodology,"controlled evaluation, baseline, explanations",held-out chromosome/group split; leakage audit,PASSED
 R05,iossifovlab/gpf,AG4,domain adaptation,query and pedigree links,missing genotype not reference; project isolation,PASSED
 R06,fg-labs/bwa-mem3,AG2,adapter,"index lifecycle, worker limits",matched reference; compare flags and alignment metrics,PASSED
 R07,fulcrumgenomics/ferro-hgvs,AG3,Rust dependency candidate,typed warnings and transcript reference,known examples and mismatched reference rejection,PASSED

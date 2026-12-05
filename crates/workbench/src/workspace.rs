@@ -36,6 +36,7 @@ mod comparative;
 mod dataset_hub;
 mod evo_network;
 mod predictive_breeding;
+mod sci_ai;
 mod seq_engine;
 mod single_cell_ag5;
 mod variant_intel;
@@ -43,6 +44,7 @@ pub use breeding_exchange::BrapiImportSummary;
 pub use comparative::OrthologGroupView;
 pub use dataset_hub::{DatasetReleaseView, RegisterDatasetRequest};
 pub use evo_network::NetworkExportPayload;
+pub use sci_ai::CachedMcpQueryResponse;
 pub use seq_engine::{BwaMem3AlignRequest, TrimFastqResponse};
 pub use variant_intel::DeepVariantPreflightRequest;
 

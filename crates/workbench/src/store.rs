@@ -78,6 +78,9 @@ entity!(ortholog_member, "ortholog_members", group_id: i64, project_id: i64,
 entity!(graph_edge, "graph_edges", project_id: i64, graph_name: String, source_node: String,
         target_node: String, distance: String, evidence_id: String, relation: String,
         source_sha256: String, created_at: i64);
+entity!(evidence_snapshot, "evidence_snapshots", project_id: i64, source: String,
+        query_key: String, content_json: String, content_hash: String, license: String,
+        retrieved_at: i64);
 
 pub mod knowledge_entry {
     use sea_orm::entity::prelude::*;
@@ -116,6 +119,7 @@ impl MigratorTrait for Migrator {
             Box::new(DatasetHubSchema),
             Box::new(ComparativeSchema),
             Box::new(NetworksSchema),
+            Box::new(McpEvidenceSchema),
         ]
     }
 }
@@ -661,6 +665,45 @@ impl MigrationTrait for NetworksSchema {
         manager
             .get_connection()
             .execute_unprepared("DROP TABLE IF EXISTS graph_edges")
+            .await?;
+        Ok(())
+    }
+}
+
+struct McpEvidenceSchema;
+impl MigrationName for McpEvidenceSchema {
+    fn name(&self) -> &str {
+        "m20261205_000008_ag8_mcp_evidence"
+    }
+}
+
+#[async_trait::async_trait]
+impl MigrationTrait for McpEvidenceSchema {
+    async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        use sea_orm::TransactionTrait;
+        let db = manager.get_connection().begin().await?;
+        for statement in [
+            "CREATE TABLE IF NOT EXISTS evidence_snapshots (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+                source TEXT NOT NULL,
+                query_key TEXT NOT NULL,
+                content_json TEXT NOT NULL,
+                content_hash TEXT NOT NULL,
+                license TEXT NOT NULL DEFAULT '',
+                retrieved_at INTEGER NOT NULL
+            )",
+            "CREATE INDEX IF NOT EXISTS evidence_snapshots_project_id ON evidence_snapshots(project_id)",
+        ] {
+            db.execute_unprepared(statement).await?;
+        }
+        db.commit().await
+    }
+
+    async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+        manager
+            .get_connection()
+            .execute_unprepared("DROP TABLE IF EXISTS evidence_snapshots")
             .await?;
         Ok(())
     }

@@ -1,10 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use genomeplus_workbench::{
-    Artifact, AuditEvent, BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest, ChatMessage,
-    DatasetReleaseView, DeepVariantPreflightRequest, DomainEvent, Error, GblupRequest, GraphEdge,
-    GwasRequest, NetworkExportPayload, OrthologGroupView, PbModelCard, PbSyntheticScenario,
-    Project, ProjectFile, Reference, RegisterDatasetRequest, Run, Sample, TrimFastqResponse,
+    Artifact, AuditEvent, BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest,
+    CachedMcpQueryResponse, ChatMessage, DatasetReleaseView, DeepVariantPreflightRequest,
+    DomainEvent, Error, EvidenceSnapshot, GblupRequest, GraphEdge, GwasRequest,
+    NetworkExportPayload, OrthologGroupView, PbModelCard, PbSyntheticScenario, Project,
+    ProjectFile, Reference, RegisterDatasetRequest, Run, Sample, TrimFastqResponse,
     WorkflowRunView, Workspace, WorkspaceInfo,
     annotation::{self, ClinVarAnnotationResult},
     assistant::{Answer, AssistantContext, ContextMetric, Model, Ollama},
@@ -22,6 +23,7 @@ use genomeplus_workbench::{
     },
     genetics::{self, PedigreeSimulation, PopulationAnalysisResult},
     hgvs::{self, HgvsInspectResult},
+    mcp_cache::McpStatusReport,
     network::NetworkGraphSummary,
     pangenome::{self, PangenomeGraphResult},
     pb::{
@@ -33,6 +35,7 @@ use genomeplus_workbench::{
         CvMode, GblupCvResult, GenotypeSummary, GrmResult, GwasResult, LdSummaryResult, PcaResult,
         PedigreeAMatrixResult,
     },
+    regulatory::RegulatoryEvalReport,
     report::{self, Format, Report},
     rnaseq::{self, RnaDesignValidation, RnaSeqResult},
     sc_sparse::{H5adRuntimeCapability, SparseScConfig, SparseSingleCellResult},
@@ -2282,6 +2285,58 @@ async fn evo_export_network(
     Ok(workspace.evo_export_network(project_id, format).await?)
 }
 
+#[tauri::command]
+async fn sci_eval_regulatory(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    file_id: i64,
+    seed: u64,
+) -> Reply<RegulatoryEvalReport> {
+    Ok(workspace
+        .sci_eval_regulatory(project_id, file_id, seed)
+        .await?)
+}
+
+#[tauri::command]
+async fn sci_mcp_status(workspace: State<'_, Workspace>) -> Reply<McpStatusReport> {
+    Ok(workspace.sci_mcp_status().await)
+}
+
+#[tauri::command]
+async fn sci_mcp_store_snapshot(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    source: String,
+    query_key: String,
+    raw_content_json: String,
+    license: String,
+) -> Reply<EvidenceSnapshot> {
+    Ok(workspace
+        .sci_mcp_store_snapshot(project_id, source, query_key, raw_content_json, license)
+        .await?)
+}
+
+#[tauri::command]
+async fn sci_mcp_list_snapshots(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Reply<Vec<EvidenceSnapshot>> {
+    Ok(workspace.sci_mcp_list_snapshots(project_id).await?)
+}
+
+#[tauri::command]
+async fn sci_mcp_query_cached(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+    query_key: String,
+    allow_network_egress: bool,
+    target_host: Option<String>,
+) -> Reply<CachedMcpQueryResponse> {
+    Ok(workspace
+        .sci_mcp_query_cached(project_id, query_key, allow_network_egress, target_host)
+        .await?)
+}
+
 fn main() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -2401,7 +2456,12 @@ fn main() {
             evo_inspect_tree,
             evo_build_network,
             evo_list_graph_edges,
-            evo_export_network
+            evo_export_network,
+            sci_eval_regulatory,
+            sci_mcp_status,
+            sci_mcp_store_snapshot,
+            sci_mcp_list_snapshots,
+            sci_mcp_query_cached
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {

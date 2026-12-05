@@ -908,6 +908,93 @@ export const api = {
     invoke<GraphEdge[]>('evo_list_graph_edges', { projectId }),
   evoExportNetwork: (projectId: number, format: 'csv' | 'json') =>
     invoke<NetworkExportPayload>('evo_export_network', { projectId, format }),
+
+  // AG8 — Scientific AI (`R04` Regulatory Evaluation + `R03` Offline-First MCP Cache + schema 000008)
+  sciEvalRegulatory: (projectId: number, fileId: number, seed: number) =>
+    invoke<RegulatoryEvalReport>('sci_eval_regulatory', { projectId, fileId, seed }),
+  sciMcpStatus: () => invoke<McpStatusReport>('sci_mcp_status'),
+  sciMcpStoreSnapshot: (
+    projectId: number,
+    source: string,
+    queryKey: string,
+    rawContentJson: string,
+    license: string,
+  ) =>
+    invoke<EvidenceSnapshot>('sci_mcp_store_snapshot', {
+      projectId,
+      source,
+      queryKey,
+      rawContentJson,
+      license,
+    }),
+  sciMcpListSnapshots: (projectId: number) =>
+    invoke<EvidenceSnapshot[]>('sci_mcp_list_snapshots', { projectId }),
+  sciMcpQueryCached: (
+    projectId: number,
+    queryKey: string,
+    allowNetworkEgress: boolean,
+    targetHost: string | null,
+  ) =>
+    invoke<CachedMcpQueryResponse>('sci_mcp_query_cached', {
+      projectId,
+      queryKey,
+      allowNetworkEgress,
+      targetHost,
+    }),
+};
+
+export type RegulatoryAttribution = {
+  sample_id: string;
+  chrom: string;
+  group_id: string;
+  y_true: number;
+  y_pred: number;
+  motif_score: number | null;
+};
+
+export type RegulatoryEvalReport = {
+  source_sha256: string;
+  train_count: number;
+  heldout_count: number;
+  heldout_chroms: string[];
+  leakage_audited: boolean;
+  leakage_detected: boolean;
+  pearson_r: number;
+  r_squared: number;
+  model_rmse: number;
+  model_mae: number;
+  naive_baseline_rmse: number;
+  skill_vs_naive: number;
+  null_shuffled_pearson_r: number;
+  null_shuffled_rmse: number;
+  composition_gc_r: number | null;
+  top_attributions: RegulatoryAttribution[];
+};
+
+export type McpStatusReport = {
+  default_network_egress: boolean;
+  mode: string;
+  allowed_readonly_hosts: string[];
+  prerequisite_note: string;
+};
+
+export type EvidenceSnapshot = {
+  id: number;
+  project_id: number;
+  source: string;
+  query_key: string;
+  content_json: string;
+  content_hash: string;
+  license: string;
+  retrieved_at: number;
+};
+
+export type CachedMcpQueryResponse = {
+  query_key: string;
+  offline_hit: boolean;
+  sanitized: boolean;
+  sanitizer_flags: string[];
+  snapshots: EvidenceSnapshot[];
 };
 
 export type PhyloNodeView = {

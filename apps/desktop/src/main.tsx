@@ -46,6 +46,11 @@ const EvoNetworks = lazy(async () => {
   return { default: EvoNetworks };
 });
 
+const ScientificAi = lazy(async () => {
+  const { ScientificAi } = await import('./sci-ai');
+  return { default: ScientificAi };
+});
+
 export type Tab =
   | 'overview'
   | 'samples'
@@ -60,6 +65,7 @@ export type Tab =
   | 'cohort'
   | 'comparative'
   | 'evo_networks'
+  | 'sci_ai'
   | 'workflows'
   | 'reports'
   | 'assistant'
@@ -83,6 +89,7 @@ const WORKSPACE_TABS: { id: Tab; label: string; group: NavGroupId }[] = [
   { id: 'cohort', label: 'Cohort explorer', group: 'Research' },
   { id: 'comparative', label: 'Comparative genomics', group: 'Research' },
   { id: 'evo_networks', label: 'Evolution & networks', group: 'Research' },
+  { id: 'sci_ai', label: 'Scientific AI', group: 'Research' },
   { id: 'workflows', label: 'Workflows', group: 'Workflows' },
   { id: 'reports', label: 'Reports', group: 'Workflows' },
 ];
@@ -124,6 +131,8 @@ function NavIcon({ tab }: { tab: Tab }) {
       return <svg {...props}><path d="M5 6h5v12H5z" /><path d="M14 6h5v12h-5z" /><line x1="10" y1="9" x2="14" y2="9" /><line x1="10" y1="15" x2="14" y2="15" /></svg>;
     case 'evo_networks':
       return <svg {...props}><circle cx="6" cy="12" r="2" /><circle cx="18" cy="6" r="2" /><circle cx="18" cy="18" r="2" /><path d="M8 12h4l4-6M12 12l4 6" /></svg>;
+    case 'sci_ai':
+      return <svg {...props}><path d="M12 3v4M5.6 5.6l2.8 2.8M3 12h4M18.4 5.6l-2.8 2.8M21 12h-4" /><circle cx="12" cy="14" r="4" /></svg>;
     case 'workflows':
       return <svg {...props}><polygon points="6 4 20 12 6 20 6 4" /></svg>;
     case 'reports':
@@ -829,6 +838,11 @@ function ProjectWorkspace({
       {tab === 'evo_networks' && (
         <Suspense fallback={<p role="status">Opening Evolution &amp; Networks…</p>}>
           <EvoNetworks projectId={projectId} projectName={project.name} files={files} />
+        </Suspense>
+      )}
+      {tab === 'sci_ai' && (
+        <Suspense fallback={<p role="status">Opening Scientific AI…</p>}>
+          <ScientificAi projectId={projectId} projectName={project.name} files={files} />
         </Suspense>
       )}
       {tab === 'workflows' && <Workflows projectId={projectId} files={files} workflowRuns={workflowRuns} onChanged={load} />}

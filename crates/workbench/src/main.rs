@@ -526,8 +526,36 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 _ => Err("Unknown evo-check subcommand".into()),
             }
         }
+        (Some("sci-ai-check"), Some(subcmd)) => {
+            let sub = subcmd.to_string_lossy();
+            let next_str = |iter: &mut std::iter::Skip<std::env::ArgsOs>, msg: &str| {
+                iter.next()
+                    .and_then(|v| v.into_string().ok())
+                    .ok_or_else(|| msg.to_owned())
+            };
+            match sub.as_ref() {
+                "regulatory" => {
+                    let rpath = std::fs::canonicalize(PathBuf::from(next_str(
+                        &mut args,
+                        "Missing regulatory TSV path",
+                    )?))?;
+                    let res =
+                        genomeplus_workbench::regulatory::evaluate_regulatory_split(&rpath, 42)?;
+                    println!("{}", serde_json::to_string(&res)?);
+                    Ok(())
+                }
+                "mcp-offline" => {
+                    println!(
+                        "{}",
+                        serde_json::to_string(&genomeplus_workbench::mcp_cache::mcp_status())?
+                    );
+                    Ok(())
+                }
+                _ => Err("Unknown sci-ai-check subcommand".into()),
+            }
+        }
         _ => Err(
-            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...> | cohort-check <...> | sc-check <...> | comparative-check <...> | evo-check <...>"
+            "Usage: genomeplus-workbench qc <FASTQ> | variants <VCF.gz> <TBI> <region> | ask <loopback_url> <model> <question> [qc_metrics.json] | breeding-check <...> | pb-check <...> | dataset-check <...> | seq-engine <...> | hgvs-check <...> | cohort-check <...> | sc-check <...> | comparative-check <...> | evo-check <...> | sci-ai-check <...>"
                 .into(),
         ),
     }
