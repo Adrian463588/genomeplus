@@ -1,3 +1,5 @@
+![GenomePlus repository banner](docs/assets/github-banner.png)
+
 # GenomePlus
 
 **Offline-first Windows x64 bioinformatics & predictive breeding research workstation** built with Rust (`Edition 2024`), Tauri v2, SeaORM/SQLite (WAL + FTS5), and React 19 + TypeScript. Combines deterministic streaming genomic parsers, multi-track region visualization, variant annotation, RNA-seq differential expression, population/single-cell/pangenome tools, computational genomics & precision breeding with safety guards, and a citation-verified local Ollama research assistant.
@@ -61,7 +63,7 @@ GenomePlus/
 ├── apps/desktop/              # React 19 + TypeScript 5.9 + Vite 7 + Playwright E2E tests
 │   └── src-tauri/             # Tauri v2 native shell, hardened CSP, scoped IPC commands, NSIS bundler
 ├── fixtures/                  # Compact checked-in unit fixtures (multi-species, pedigree, Sprint 08)
-├── design/                    # FigCraft design specs & Pastel Scientific Bento tokens
+├── design/                    # FigCraft specs (workbench, breeding-bundle, predictive-breeding, github-banner) & tokens.json
 ├── specs/ & docs/adr/         # Formal specs & Architecture Decision Records (ADR-001, ADR-002)
 ├── docs/evidence/             # Cross-checks, AI evals, REA security/DB audits, native smoke JSONs
 └── scripts/                   # Python dataset provisioning, differential verifiers & live smoke runner
