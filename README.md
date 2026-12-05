@@ -8,14 +8,16 @@ Offline-first Windows x64 bioinformatics research workstation built with Rust, T
 
 ## Download for Windows
 
+- **Latest release**: [GenomePlus v0.1.0](https://github.com/Adrian463588/genomeplus/releases/tag/v0.1.0)
+- **Windows x64 installer**: [`GenomePlus_0.1.0_x64-setup.exe`](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/GenomePlus_0.1.0_x64-setup.exe) (`4,910,705` bytes, NSIS setup)
+- **Checksums file**: [`SHA256SUMS.txt`](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/SHA256SUMS.txt)
 - **Target platform**: Windows 10 / Windows 11 (x64) with Microsoft Edge WebView2 Runtime
-- **Installer artifact**: `GenomePlus_0.1.0_x64-setup.exe` (`4,910,705` bytes, NSIS installer)
 - **Standalone executable**: `GenomePlus.exe` (`21,216,768` bytes)
 - **Verified SHA-256 checksums** (`output/release-0.1.0/SHA256SUMS.txt`):
   - `GenomePlus_0.1.0_x64-setup.exe`: `0f92f0fde286a6911acf2a7e805a5cd463f121e5d8f611a10b1443e1f0025b11`
   - `GenomePlus.exe`: `98ca1dfbfe8725750b14271f9a81370de1a034e0978b4f9f6f9d854382ac8800`
   - `SBOM.json` (430 components, CycloneDX 1.6): `e5bc80c9cad116e1270811697ce4df853aa1dab3e48c1eee885e05134c01ef3d`
-- **Publication & signing status**: Release artifacts are built and locally smoke-tested on Windows x64, but are currently **unsigned** (no Authenticode certificate; Windows Defender SmartScreen may display an unknown-publisher warning until signed). Automated publication to GitHub Releases awaits maintainer `gh` CLI re-authentication.
+- **Signing disclosure**: The Windows installer and executable are currently **unsigned** (no Authenticode certificate; Windows Defender SmartScreen may display an unknown-publisher warning until signed). Always verify the downloaded file against `SHA256SUMS.txt`.
 - **Optional local runtimes**:
   - **Local AI assistant**: requires local Ollama (`OLLAMA_NO_CLOUD=1`) running at `http://127.0.0.1:11434`. Core bioinformatics workflows operate normally without Ollama.
   - **Differential expression (`PyDESeq2`)**: requires a local Python environment containing `pydeseq2` (`0.5.4`), `pandas`, `numpy`, and `scikit-learn`.
