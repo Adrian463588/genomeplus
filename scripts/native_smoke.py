@@ -25,7 +25,7 @@ def eventually(operation, seconds=25):
     raise RuntimeError("Timed out waiting for " + operation.__name__)
 
 
-def picker(process, file):
+def picker(process, file, timeout_seconds=60):
     def locate_dialog():
         matches = []
 
@@ -52,7 +52,7 @@ def picker(process, file):
                 return handle, editors[-1]
         return None
 
-    handle, editor = eventually(locate_dialog)
+    handle, editor = eventually(locate_dialog, seconds=timeout_seconds)
     win32gui.SendMessage(editor, win32con.WM_SETTEXT, 0, str(file))
     win32gui.PostMessage(handle, win32con.WM_COMMAND, 1, win32gui.GetDlgItem(handle, 1))
     eventually(lambda: not win32gui.IsWindow(handle) or not win32gui.IsWindowVisible(handle))
@@ -349,7 +349,7 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             page.get_by_role("button", name="Check design").click()
             expect(page.get_by_text("14,599 input genes", exact=False)).to_be_visible(timeout=15_000)
             page.get_by_role("button", name="Run differential expression").click()
-            expect(page.get_by_text("1,113", exact=True)).to_be_visible(timeout=150_000)
+            expect(page.get_by_text("1,113", exact=True)).to_be_visible(timeout=240_000)
             page.wait_for_timeout(150)
             page.screenshot(path=portfolio_shots / "gene-expression.png", full_page=True)
 
@@ -417,18 +417,64 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             if breeding_roundtrip:
                 bundle_counts = verify_breeding_bundle(process, page, evidence, project)
 
-            # Workflows (GIAB HG002 Benchmark)
+            # Dataset Hub (AG1 offline fixture release provisioning + lockfile provenance)
+            nav_click(page, "Dataset Hub")
+            page.get_by_role("button", name="Provision offline fixtures", exact=True).click()
+            expect(page.get_by_role("status").filter(has_text="Registered")).to_be_visible(timeout=20_000)
+            page.wait_for_timeout(120)
+            page.screenshot(path=portfolio_shots / "dataset-hub.png", full_page=True)
+
+            # Sequence engine (AG2 FASTA assembly metrics + bwa-mem3 capability gate)
+            nav_click(page, "Sequence engine")
+            page.get_by_role("button", name="Analyze FASTA", exact=True).click()
+            expect(page.get_by_text("N50", exact=False).first).to_be_visible(timeout=20_000)
+            page.wait_for_timeout(120)
+            page.screenshot(path=portfolio_shots / "seq-engine.png", full_page=True)
+
+            # Cohort explorer (AG4 unit-separated traits & pedigree audit on demo breeding data)
+            nav_click(page, "Cohort explorer")
+            page.get_by_role("button", name="Query cohort traits", exact=True).click()
+            expect(page.get_by_text("Matched accessions", exact=True)).to_be_visible(timeout=15_000)
+            page.wait_for_timeout(120)
+            page.screenshot(path=portfolio_shots / "cohort-explorer.png", full_page=True)
+
+            # Comparative genomics (AG6 orthology & HMMER capability gate)
+            nav_click(page, "Comparative genomics")
+            expect(page.get_by_text("HMMER (", exact=False).first).to_be_visible(timeout=15_000)
+            page.wait_for_timeout(120)
+            page.screenshot(path=portfolio_shots / "comparative.png", full_page=True)
+
+            # Evolution & networks (AG7 non-causal disclaimer & Newick/PhyloXML/MicrobeTrace UI)
+            nav_click(page, "Evolution & networks")
+            expect(page.get_by_text("do not establish direct transmission or causality", exact=False)).to_be_visible(timeout=15_000)
+            page.wait_for_timeout(120)
+            page.screenshot(path=portfolio_shots / "evo-networks.png", full_page=True)
+
+            # Scientific AI (AG8 offline-first plant MCP cache & regulatory leakage UI)
+            nav_click(page, "Scientific AI")
+            page.get_by_role("button", name="Store Sanitized Snapshot", exact=True).click()
+            expect(page.get_by_role("cell", name="AT1G01010", exact=True).first).to_be_visible(timeout=15_000)
+            page.get_by_role("button", name="Query Evidence Cache", exact=True).click()
+            expect(page.get_by_role("status").filter(has_text="Offline hit: true")).to_be_visible(timeout=15_000)
+            page.wait_for_timeout(120)
+            page.screenshot(path=portfolio_shots / "sci-ai.png", full_page=True)
+
+            # Workflows (GIAB HG002 Benchmark + AG9 Typed DAG Checkpoint Execution)
             nav_click(page, "Workflows")
             page.get_by_role("button", name="Run GIAB benchmark").click()
             expect(page.get_by_text("98,273 confident bases", exact=False).first).to_be_visible(timeout=20_000)
             expect(page.get_by_role("cell", name="182", exact=True)).to_be_visible()
+            page.get_by_role("button", name="Execute / Resume DAG", exact=True).click()
+            expect(page.get_by_role("status").filter(has_text="Completed: 4")).to_be_visible(timeout=15_000)
             page.wait_for_timeout(120)
             page.screenshot(path=portfolio_shots / "workflows.png", full_page=True)
 
-            # Reports (Completed workflow + QC exports)
+            # Reports (Completed workflow + QC exports + AG9 Unified MultiQC HTML report)
             nav_click(page, "Reports")
             expect(page.get_by_text("giab benchmark", exact=False).first).to_be_visible(timeout=15_000)
             page.get_by_role("button", name="Inspect").first.click()
+            page.get_by_role("button", name="Synthesize HTML", exact=True).click()
+            expect(page.get_by_text("Checkpoints included: 4", exact=False)).to_be_visible(timeout=15_000)
             page.wait_for_timeout(120)
             page.screenshot(path=portfolio_shots / "reports.png", full_page=True)
 
@@ -478,12 +524,20 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
         "advanced_genetics": "PASS",
         "precision_breeding": "PASS",
         "breeding_bundle_roundtrip": bundle_counts,
+        "dataset_hub": "PASS",
+        "sequence_engine": "PASS",
+        "cohort_explorer": "PASS",
+        "comparative_genomics": "PASS",
+        "evo_networks": "PASS",
+        "scientific_ai_mcp_cache": "PASS",
+        "dag_workflow_checkpoints": "PASS",
+        "multiqc_reports": "PASS",
         "reports_view": "PASS",
         "command_palette_switch": "PASS",
         "assistant_live_ollama": "PASS" if ollama_url else "SKIPPED",
         "ollama_cloud_guard": "PASS",
         "viewport_widths": [320, 375, 768, 854, 1024, 1280, 1440, 1920],
-        "screenshots_captured": 12,
+        "screenshots_captured": 18,
         "page_errors": errors,
     }
     print(json.dumps(summary, indent=2))

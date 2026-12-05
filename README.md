@@ -30,9 +30,9 @@
 
 | Release Artifact (`v0.1.0`) | Size (bytes) | SHA-256 Digest (`SHA256SUMS.txt`) |
 | --- | --- | --- |
-| [`GenomePlus_0.1.0_x64-setup.exe`](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/GenomePlus_0.1.0_x64-setup.exe) (NSIS Installer) | `5,499,283` | `f8b8446f100dc71471daaa0f388a19c7a2b5df5207dfa8fc1e40ddcd3bf63e68` |
-| `GenomePlus.exe` (Hardened Standalone PE) | `24,518,656` | `763907c1e16d9bc34b1c48351247819017965bdae4d4d557c2e309c567a9736f` |
-| [`SBOM.json`](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/SBOM.json) (CycloneDX 1.6, 430 components) | `213,695` | `e5bc80c9cad116e1270811697ce4df853aa1dab3e48c1eee885e05134c01ef3d` |
+| [`GenomePlus_0.1.0_x64-setup.exe`](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/GenomePlus_0.1.0_x64-setup.exe) (NSIS Installer) | `6,145,238` | `bbf3c139071d5d3bdba274a2b41739570a855f476df7316aeecd9f438610d165` |
+| `GenomePlus.exe` (Hardened Standalone PE) | `28,175,872` | `04ae72f6d8a640ef7ae8e62c54f1b1323b06a6f4b872908100690ec96e38dee1` |
+| [`SBOM.json`](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/SBOM.json) (CycloneDX 1.6, 513 components) | `164,896` | `d4a54cd1c703aac8e0b94b81add4a7b16895f02e8fff17f17beda3a96a667c4e` |
 
 - **Release page**: [GenomePlus v0.1.0](https://github.com/Adrian463588/genomeplus/releases/tag/v0.1.0) · [Checksums (`SHA256SUMS.txt`)](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/SHA256SUMS.txt)
 - **Signing notice**: Currently **unsigned** (no Authenticode certificate; Windows SmartScreen may warn until signed, and external clean-VM installer testing has not yet been run). Verify before running:
@@ -59,25 +59,49 @@ All screenshots below were captured directly from the live packaged Windows exec
 
 ![Genome browser screen](docs/screenshots/genome-browser.png)
 
-### Feature Summary Across All 12 Screens
+### Feature Summary Across All 18 Screens
 
-| Screen | Core Capabilities |
+| Group / Screen | Core Capabilities |
 | --- | --- |
-| **1. Overview** | Project lifecycle (create/rename/delete/switch), offline demo provisioning, Bento metrics, recent analysis ledger. |
-| **2. Samples & files** | Sample metadata CRUD, GRCh38 `FASTA + .fai` assembly compatibility validation, SHA-256 checksum & header inspection. |
-| **3. Quality control** | Streaming Phred+33 FASTQ QC (`D01`: `812` reads, `44.43%` GC, `27.68` mean Phred), cancellation, per-base plots & exports. |
-| **4. Genome browser** | Aligned `FASTA`/`BAM`/`BED`/`VCF` tracks, overlap-merged union BED coverage, `Add track` picker, collapsible `Details`. |
-| **5. Variants** | Indexed BGZF `VCF.gz + .tbi` filtering, `REF` base check vs `FASTA`, exact GRCh38 ClinVar joins (`13/633` matches, explicit missingness). |
-| **6. Gene expression** | Design validation (`~ layout + condition`), `PyDESeq2 0.5.4` runner on `pasilla` (`1,113` DE genes at `padj < 0.05`), PCA/Volcano/Heatmap. |
-| **7. Advanced genetics** | Progressive tabs for Mendelian crosses, multi-sample VCF HWE exact tests, CP10K + 2D PCA single-cell clustering (`0.952`), GFA v1.0 graphs. |
-| **8. Precision breeding** | Lazily loaded (`11.19 kB` gzip) 6-tab computational genomics, BrAPI exchange, taxonomic guard, `SYN-*` sandbox, Model Card, and pedigree workbench. |
-| **9. Workflows** | Deterministic GIAB HG002 regional concordance benchmarks (SNV `F1 = 1.0000`, Indel `F1 = 0.9268`), persistent job queue states & logs. |
-| **10. Reports** | Unified export ledger across QC and scientific workflows (JSON, formula-safe CSV, CSP-locked standalone HTML). |
-| **11. Research assistant** | Local Ollama (`127.0.0.1`, `OLLAMA_NO_CLOUD=1`) grounded in 50 FTS5 KB notes (`KB-001`..`KB-050`) + verified run facts with refusal & citation guards. |
-| **12. Settings** | `System`/`Light`/`Dark` themes, SQLite WAL/FTS5 info + atomic `VACUUM INTO` backup, local runtime probe, redacted audit log. |
+| **1. Data · Overview** | Project lifecycle (create/rename/delete/switch), offline demo provisioning, quick navigation across all modules, Bento metrics, recent analysis ledger. |
+| **2. Data · Samples & files** | Sample CRUD, GRCh38 `FASTA + .fai` check, SHA-256 import across all core & AG5–AG8 formats (`VCF`, `BAM`, `BED`, `SAM`, `.mtx`, `.h5ad`, `newick`, `phyloxml`, `hmmer_tblout`, `network_csv`, `regulatory_tsv`, `GFA`). |
+| **3. Data · Dataset Hub** | Offline CAS SHA-256 staging (`genome.toml` / `.json` Schema v4), URL credential/signature redaction, DOS/traversal blocking, deterministic `genome.lock.json` export. |
+| **4. Analyze · Quality control** | Streaming Phred+33 FASTQ QC (`D01`: `812` reads, `44.43%` GC, `27.68` mean Phred), cancellation, per-base plots & exports. |
+| **5. Analyze · Sequence engine** | Streaming FASTA `N50`/`L50`/`N90`/`L90` & dual GC denominators, canonical k-mer counter, BioKIT-aligned SE FASTQ trimming, index check & `bwa-mem3` gate. |
+| **6. Analyze · Genome browser** | Aligned `FASTA`/`BAM`/`BED`/`VCF` tracks, overlap-merged union BED coverage, `Add track` picker, collapsible `Details`. |
+| **7. Analyze · Variants** | Indexed BGZF `VCF.gz + .tbi` filtering, `REF` check, ClinVar joins (`13/633`), clean-room g.HGVS parser/3' normalizer, DeepVariant registry & `<*>` gVCF inspector. |
+| **8. Research · Gene expression** | Design validation (`~ layout + condition`), `PyDESeq2 0.5.4` runner (`1,113` DE genes on `pasilla`), PCA/Volcano/Heatmap + sparse CSR `.mtx`/`.h5ad` QC & clustering. |
+| **9. Research · Advanced genetics** | Progressive tabs for Mendelian crosses, multi-sample VCF HWE exact tests, CP10K + 2D PCA single-cell clustering (`0.952`), GFA v1.0 graphs. |
+| **10. Research · Precision breeding** | Lazily loaded 6-tab computational genomics, BrAPI exchange (`269` acc / `114` trials), taxonomic guard, `SYN-*` sandbox, GBLUP Model Card & Henderson $A$-matrix. |
+| **11. Research · Cohort explorer** | Unit-separated cohort trait queries, NA/missingness preservation, DFS pedigree cycle/ploidy audit (`72` edges, `ACYCLIC`), trio VCF Mendelian classification. |
+| **12. Research · Comparative genomics** | `R12 orthosnap` single-copy subgroup pruning with paralog ambiguity flagging & `R13 orthofisher` HMMER `--tblout` import with SHA-256 sequence provenance. |
+| **13. Research · Evolution & networks** | Clean-room Newick↔PhyloXML tree explorer (keyboard arrow navigation), distance-filtered evidence networks, and explicit non-causal transmission disclaimers. |
+| **14. Research · Scientific AI** | Held-out chromosome/group split evaluator with `E_SPLIT_LEAKAGE` audit & null control, plus offline-first plant MCP snapshot cache (`E_EGRESS_DISABLED`) + prompt sanitizer. |
+| **15. Workflows · Workflows** | GIAB HG002 benchmarks (`F1 = 1.0000` SNV / `0.9268` Indel), job queue, and clean-room Typed DAG Workflow Studio with SHA-256 checkpoints & descendant cancellation. |
+| **16. Workflows · Reports** | Unified export ledger across QC and workflows plus Unified MultiQC HTML/JSON/CSV checkpoint report synthesizer. |
+| **17. Assistant · Research assistant** | Local Ollama (`127.0.0.1`, `OLLAMA_NO_CLOUD=1`) grounded in 50 FTS5 KB notes (`KB-001`..`KB-050`) + verified run facts with refusal & citation guards. |
+| **18. Utilities · Settings** | `System`/`Light`/`Dark` themes, SQLite WAL/FTS5 info + atomic `VACUUM INTO` backup, local runtime probe, redacted audit log. |
 
 <details>
-<summary><strong>Browse all additional desktop screenshots (11 more views)</strong></summary>
+<summary><strong>Browse all additional desktop screenshots (17 more live views)</strong></summary>
+
+#### Dataset Hub (`Data` — Schema v4 CAS & Lockfile)
+![Dataset Hub screen](docs/screenshots/dataset-hub.png)
+
+#### Sequence engine (`Analyze` — FASTA N50, k-mers & bwa-mem3 gate)
+![Sequence engine screen](docs/screenshots/seq-engine.png)
+
+#### Cohort explorer (`Research` — Unit-safe traits & Pedigree audit)
+![Cohort explorer screen](docs/screenshots/cohort-explorer.png)
+
+#### Comparative genomics (`Research` — Orthosnap & HMMER gate)
+![Comparative genomics screen](docs/screenshots/comparative.png)
+
+#### Evolution & networks (`Research` — Newick/PhyloXML & Non-Causal Network)
+![Evolution and networks screen](docs/screenshots/evo-networks.png)
+
+#### Scientific AI (`Research` — Leakage audit & Offline Plant MCP cache)
+![Scientific AI screen](docs/screenshots/sci-ai.png)
 
 #### Precision breeding (`Quantitative genetics` — VanRaden GRM)
 ![Precision breeding screen](docs/screenshots/precision-breeding.png)
@@ -91,16 +115,16 @@ All screenshots below were captured directly from the live packaged Windows exec
 #### Variants & ClinVar
 ![Variants screen](docs/screenshots/variants.png)
 
-#### Gene expression (`PyDESeq2`)
+#### Gene expression (`PyDESeq2` & Sparse CSR)
 ![Gene expression screen](docs/screenshots/gene-expression.png)
 
 #### Advanced genetics
 ![Advanced genetics screen](docs/screenshots/advanced-genetics.png)
 
-#### Workflows (GIAB HG002)
+#### Workflows (GIAB HG002 + Typed DAG Checkpoints)
 ![Workflows screen](docs/screenshots/workflows.png)
 
-#### Reports
+#### Reports (Unified Exports + MultiQC Synthesizer)
 ![Reports screen](docs/screenshots/reports.png)
 
 #### Research assistant (Local Ollama)
@@ -339,68 +363,64 @@ erDiagram
 
 ## Application User Flow
 
-Derived directly from [main.tsx](apps/desktop/src/main.tsx), [breeding.tsx](apps/desktop/src/breeding.tsx), and workspace guards across all 12 screens:
+Derived directly from [main.tsx](apps/desktop/src/main.tsx), [breeding.tsx](apps/desktop/src/breeding.tsx), and workspace guards across all 18 screens (`Data`, `Analyze`, `Research`, `Workflows`, and `Utilities`):
 
 ```mermaid
 flowchart TD
     Start(["Launch GenomePlus.exe"]) --> CheckProj{"Saved project exists?"}
     CheckProj -->|No| Onboard["Welcome card: New project / Offline demo"]
-    CheckProj -->|Yes| Overview["Workspace / Overview"]
+    CheckProj -->|Yes| Overview["Data / Overview"]
     Onboard --> Overview
 
-    subgraph Shell["Workspace Navigation & Persistence"]
-        Switcher["Project switcher or Ctrl+K palette"]
-        Reports["Reports: JSON / CSV / HTML export"]
-        Settings["Settings: Theme, VACUUM INTO backup, tool probe, audit log"]
-    end
-
-    Overview --> Switcher --> Overview
-    Overview --> Settings
-
-    subgraph CoreGenomics["Core Genomics Modules"]
-        Samples["Samples & files: CRUD + FASTA/BAM/BED/VCF check"]
+    subgraph DataAnalyze["Data & Analyze Groups"]
+        Samples["Samples & files: CRUD + FASTA/BAM/BED/VCF/H5AD/Tree import"]
+        Hub["Dataset Hub: Schema v4 CAS cache, redaction & genome.lock.json"]
         QC["Quality control: Stream Phred+33 FASTQ"]
+        SeqEng["Sequence engine: N50/GC, k-mers, SE trim & bwa-mem3 gate"]
         Browser["Genome browser: Region + Add track -> Aligned SVG tracks + Details"]
-        Variants["Variants: VCF filter + REF check + ClinVar GRCh38 join"]
-        Expr["Gene expression: Validate design -> PyDESeq2 DE"]
-        Adv["Advanced genetics: Mendelian / HWE / Single-cell / Pangenome GFA"]
-        Workflows["Workflows: GIAB HG002 benchmark + job queue"]
+        Variants["Variants: VCF + ClinVar + g.HGVS + DeepVariant/gVCF"]
     end
 
     Overview --> Samples
+    Overview --> Hub
     Overview --> QC
+    Overview --> SeqEng
     Overview --> Browser
     Overview --> Variants
+
+    subgraph ResearchAG["Research Modules (AG4–AG8 & Breeding)"]
+        Expr["Gene expression: PyDESeq2 DE + Bounded Sparse CSR (.mtx/.h5ad)"]
+        Adv["Advanced genetics: Mendelian / HWE / PCA / Pangenome GFA"]
+        Breeding["Precision breeding: GRM / GWAS / GBLUP / Pedigree / SYN-* sandbox"]
+        Cohort["Cohort explorer: Unit-safe traits + DFS pedigree + trio VCF"]
+        Comp["Comparative genomics: Orthosnap single-copy + HMMER tblout"]
+        Evo["Evolution & networks: Newick/PhyloXML + non-causal MicrobeTrace graph"]
+        SciAI["Scientific AI: Regulatory split leakage audit + offline MCP cache"]
+    end
+
     Overview --> Expr
     Overview --> Adv
-    Overview --> Workflows
+    Overview --> Breeding
+    Overview --> Cohort
+    Overview --> Comp
+    Overview --> Evo
+    Overview --> SciAI
 
     Samples -->|"Assembly mismatch or missing index"| SafeErr["Inline alert banner + recovery"]
-    Expr -->|"Invalid design or missing venv"| SafeErr
-    QC -->|"Cancel mid-run"| Cancelled["Persisted cancelled / interrupted state"]
+    SciAI -->|"Train/test chrom overlap or missing offline key"| SafeErr
+    Breeding -->|"Bos taurus x Ovis aries / ploidy != 2"| GuardAlert["Explicit incompatibility / non-fertility guard"]
+
+    subgraph WorkflowsReports["Workflows, Reports & Local AI"]
+        Workflows["Workflows: GIAB HG002 benchmark + Typed DAG checkpoints (No Docker)"]
+        Reports["Reports: QC/WF exports + Unified MultiQC HTML/JSON/CSV"]
+        Assistant["Research assistant: 127.0.0.1 OLLAMA_NO_CLOUD=1 + FTS5 KB (50)"]
+        Settings["Settings: Theme, VACUUM INTO backup, tool probe, audit log"]
+    end
+
+    Overview --> Workflows --> Reports
     QC -->|"Complete"| Reports
-    Workflows --> Reports
-
-    subgraph Breeding["Precision & Predictive Breeding (Lazy Split)"]
-        BrGerm["Germplasm & trials: Demo, MIAPPE CSV, BrAPI v2.1 roundtrip"]
-        BrParents["Parent compare & sandbox: Taxon/ploidy/origin guard + Observed compare + SYN-* sandbox"]
-        BrQuant["Quantitative genetics: Dosage QC -> VanRaden GRM / PCA / LD / GWAS"]
-        BrPred["Prediction & GxE: GBLUP LOEO/K-Fold + Model Card + Finlay-Wilkinson"]
-        BrCrops["Coffee & crops: CQI origin vs cultivar + WCR (117) + QTLs"]
-        BrPed["Livestock pedigree: Timeline F0..Fk + Henderson A + domain_events"]
-    end
-
-    Overview --> Breeding
-    BrGerm -->|"Malformed bundle or re-import"| SafeErr
-    BrParents -->|"Bos taurus x Ovis aries / 4x x 2x / Ambiguous origin"| GuardAlert["Explicit incompatibility block (non-fertility disclaimer)"]
-    BrQuant -->|"ploidy != 2"| GuardAlert
-
-    subgraph AI["Research Assistant (Loopback Only)"]
-        Assistant["Ask assistant"] -->|"Ollama offline or cloud enabled"| RetryOllama["127.0.0.1 + OLLAMA_NO_CLOUD=1 notice"]
-        Assistant -->|"Local GGUF ready"| GroundedAsk["FTS5 KB (50) + Run evidence -> Citation/numeric guard & refusal"]
-    end
-
     Overview --> Assistant
+    Overview --> Settings
 ```
 
 ---
@@ -451,7 +471,7 @@ npm --prefix apps/desktop run tauri -- build -- --offline --locked
 | Precision Breeding | Mrode, Dryad Equus, Rice, CIMMYT Wheat (`6x`) | Henderson $A$ delta `0.0`; GRM/GWAS/GBLUP `<= 2.13e-14`; `ploidy != 2` block | [python-crosscheck.json](docs/evidence/breeding/python-crosscheck.json) |
 | Predictive Breeding (`GP-PB`) | Zenodo Apple (`4912025`), Mango (`24826295`), Soay Sheep (`5004228`), Rice (`21775417`), CQI (`1,338`) | Sandbox diff `0.0`, Model Card LOEO `model_rmse=0.4203` vs `baseline_rmse=0.7826` (`skill=0.7116`), Soay `F0..F2`, CQI `378` origins / `28` cultivars | [python-crosscheck.json](docs/evidence/pb/python-crosscheck.json) · [verification.md](docs/evidence/pb/verification.md) |
 | Grounded Bilingual AI (`58` cases) | `KB-001`..`KB-050` (`OLLAMA_NO_CLOUD=1`) | `gemma4:e2b` **57/58 (98.28%)**, `qwen2.5-coder:3b` **55/58 (94.83%)**, **100%** valid citations | [ai-eval-58.json](docs/evidence/pb/ai-eval-58.json) |
-| Live Packaged WebView2 Smoke | `GenomePlus.exe` across 12 screens + BrAPI | All 12 menus, BrAPI (`269` acc / `114` trials / `43,570` obs), `SYN-*` sandbox, `320–1920 px`, `page_errors: []` | [native-smoke.json](docs/evidence/pb/native-smoke.json) |
+| Live Packaged WebView2 Smoke (`v0.1.0`) | `GenomePlus.exe` (`28,175,872` B) across all 18 screens | All 18 menus, BrAPI (`269` acc / `114` trials / `11,915` obs), `SYN-*` sandbox, Dataset Hub, Sequence engine, Cohort explorer, Comparative, Evo networks, SciAI MCP, DAG + MultiQC, isolated Ollama (`127.0.0.1:11435`), `320–1920 px`, `page_errors: []` | [native-smoke.json](docs/evidence/ag10/native-smoke.json) |
 | Advanced Genomics (`AG0–AG10`) | `R01–R14` upstream fixtures, `tol_156.xml`, `OG0000005`, *S. cerevisiae* R64, `average-graph-links.csv` | **65/65** Rust unit/integration + **3/3** ignored real-dataset/Ollama + **8/8** Playwright PASS; CFG hardened MSVC binaries verified via `rea` (`guard_cf: enabled`, `exposed: 0`) | [ag10/verification.md](docs/evidence/ag10/verification.md) · [ag10/benchmarks.md](docs/evidence/ag10/benchmarks.md) |
 
 <details>
@@ -467,7 +487,7 @@ npm --prefix apps/desktop run tauri -- build -- --offline --locked
 
 ## Security, Licensing & Maintainer
 
-- **PE Binary & DB Hardening (`rea`)**: ASLR (`DYNAMIC_BASE`, `HIGH_ENTROPY_VA`), `NX_COMPAT`, Control Flow Guard (`guard_cf: enabled`, `cfg_instrumented`), stripped CodeView PDB paths (`/DEBUG:NONE`), `0` debug/map companions (`audit_release_exposure exposed: 0`), `30` standard Windows system DLLs (`imphash: 1d82975e4ffd0ff1f88da54379151848`), and verified 18-table SQLite schema. See [rea-audit.md](docs/evidence/security/rea-audit.md).
+- **PE Binary & DB Hardening (`rea`)**: ASLR (`DYNAMIC_BASE`, `HIGH_ENTROPY_VA`), `NX_COMPAT`, Control Flow Guard (`guard_cf: enabled`, `cfg_instrumented`), stripped CodeView PDB paths (`/DEBUG:NONE`), `0` debug/map companions (`audit_release_exposure exposed: 0`), `GenomePlus.exe` SHA-256 `04ae72f6d8a640ef7ae8e62c54f1b1323b06a6f4b872908100690ec96e38dee1`, and verified `25` domain tables (`33` total tables across `000001..000009`). See [rea-audit.md](docs/evidence/security/rea-audit.md).
 - **App & Supply-Chain Security**: CSP `default-src 'none'`, empty UI permissions outside scoped IPC, symlink/traversal guards, CSV formula neutralization, `cargo-audit --no-fetch` with `0` vulnerabilities (1 transitive `chrono` unmaintained advisory), and single minimal CI workflow ([.github/workflows/ci.yml](.github/workflows/ci.yml)). See [SECURITY.md](SECURITY.md) & [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Licensing**: Explicit repository `LICENSE` pending maintainer selection; third-party notices and clean-room algorithmic notes (`AlphaSimR` MIT; `AGHmatrix`/`sommer` specification-only notes) are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Maintainer**: [@Adrian463588](https://github.com/Adrian463588) · [CITATION.cff](CITATION.cff) · [CONTRIBUTING.md](CONTRIBUTING.md)

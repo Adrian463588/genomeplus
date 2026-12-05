@@ -207,7 +207,7 @@ export function EvoNetworks({ projectId, projectName, files }: Props) {
                 viewBox="0 0 760 380"
                 role="img"
                 aria-label="Phylogenetic tree interactive canvas"
-                style={{ width: '100%', maxHeight: 340, background: 'var(--bg-subtle)', borderRadius: 8 }}
+                style={{ width: '100%', maxHeight: 340, background: 'var(--canvas)', borderRadius: 8 }}
               >
                 {treeResult.edges.map((e) => {
                   const p = treeResult.nodes[e.parent_id];
@@ -331,7 +331,7 @@ export function EvoNetworks({ projectId, projectName, files }: Props) {
                 viewBox="0 0 760 380"
                 role="img"
                 aria-label="Evidence network graph"
-                style={{ width: '100%', maxHeight: 340, background: 'var(--bg-subtle)', borderRadius: 8 }}
+                style={{ width: '100%', maxHeight: 340, background: 'var(--canvas)', borderRadius: 8 }}
               >
                 {networkResult.edges.slice(0, 600).map((ed, i) => {
                   const s = networkResult.nodes.find((n) => n.node_id === ed.source_node);

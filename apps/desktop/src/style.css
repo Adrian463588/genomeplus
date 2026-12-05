@@ -660,6 +660,8 @@ td.num, th.num, .table-region button { white-space: nowrap; }
   overflow-y: auto;
 }
 
+.stack { display: grid; gap: 16px; }
+
 @media (max-width: 1060px) {
   .workspace { grid-template-columns: 204px minmax(0, 1fr); }
   main { padding: 16px; }

@@ -8,7 +8,25 @@ type Props = {
   fastqCount: number;
   runs: Run[];
   workflowRuns: WorkflowRun[];
-  onNavigate: (tab: 'samples' | 'qc' | 'browser' | 'variants' | 'expression' | 'workflows' | 'reports' | 'advanced' | 'assistant') => void;
+  onNavigate: (
+    tab:
+      | 'samples'
+      | 'dataset_hub'
+      | 'qc'
+      | 'seq_engine'
+      | 'browser'
+      | 'variants'
+      | 'expression'
+      | 'advanced'
+      | 'breeding'
+      | 'cohort'
+      | 'comparative'
+      | 'evo_networks'
+      | 'sci_ai'
+      | 'workflows'
+      | 'reports'
+      | 'assistant',
+  ) => void;
   onProvisionDemo: () => void;
   demoBusy: boolean;
 };
@@ -81,13 +99,20 @@ export function Overview({
         </header>
         <div className="actions">
           <button type="button" className="primary" onClick={() => onNavigate('samples')}>Manage samples &amp; files</button>
+          <button type="button" onClick={() => onNavigate('dataset_hub')}>Dataset Hub</button>
           <button type="button" onClick={() => onNavigate('qc')}>Quality control</button>
+          <button type="button" onClick={() => onNavigate('seq_engine')}>Sequence engine</button>
           <button type="button" onClick={() => onNavigate('browser')}>Genome browser</button>
           <button type="button" onClick={() => onNavigate('variants')}>Variants &amp; ClinVar</button>
           <button type="button" onClick={() => onNavigate('expression')}>Gene expression</button>
+          <button type="button" onClick={() => onNavigate('advanced')}>Advanced genetics</button>
+          <button type="button" onClick={() => onNavigate('breeding')}>Precision breeding</button>
+          <button type="button" onClick={() => onNavigate('cohort')}>Cohort explorer</button>
+          <button type="button" onClick={() => onNavigate('comparative')}>Comparative genomics</button>
+          <button type="button" onClick={() => onNavigate('evo_networks')}>Evolution &amp; networks</button>
+          <button type="button" onClick={() => onNavigate('sci_ai')}>Scientific AI</button>
           <button type="button" onClick={() => onNavigate('workflows')}>Workflows</button>
           <button type="button" onClick={() => onNavigate('reports')}>Reports</button>
-          <button type="button" onClick={() => onNavigate('advanced')}>Advanced genetics</button>
           <button type="button" onClick={() => onNavigate('assistant')}>Ask research assistant</button>
         </div>
       </section>

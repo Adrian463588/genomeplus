@@ -14,6 +14,13 @@ const FILE_KINDS: { value: string; label: string; supportsIndex: boolean; indexL
   { value: 'sample_sheet_csv', label: 'RNA-seq sample sheet (CSV)', supportsIndex: false },
   { value: 'prediction_tsv', label: 'Predictive scores (TSV)', supportsIndex: false },
   { value: 'single_cell_csv', label: 'Single-cell counts (CSV/TSV)', supportsIndex: false },
+  { value: 'single_cell_mtx', label: 'Single-cell MatrixMarket (.mtx / .mtx.gz)', supportsIndex: false },
+  { value: 'h5ad', label: 'Single-cell AnnData (.h5ad)', supportsIndex: false },
+  { value: 'newick', label: 'Phylogenetic tree (Newick / .treefile)', supportsIndex: false },
+  { value: 'phyloxml', label: 'Phylogenetic tree (PhyloXML)', supportsIndex: false },
+  { value: 'hmmer_tblout', label: 'HMMER table hits (--tblout)', supportsIndex: false },
+  { value: 'network_csv', label: 'Evidence network edges (CSV/TSV)', supportsIndex: false },
+  { value: 'regulatory_tsv', label: 'Regulatory split table (TSV/CSV)', supportsIndex: false },
   { value: 'gfa', label: 'Pangenome graph (GFA v1.0)', supportsIndex: false },
 ];
 

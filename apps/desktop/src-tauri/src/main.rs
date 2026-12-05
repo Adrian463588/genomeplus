@@ -315,6 +315,13 @@ async fn import_genomic_file(
         "vcf" | "clinvar_vcf" => &["vcf", "gz"],
         "counts_tsv" | "prediction_tsv" => &["tsv", "txt", "gz"],
         "sample_sheet_csv" | "single_cell_csv" => &["csv", "tsv", "gz"],
+        "single_cell_mtx" => &["mtx", "gz"],
+        "h5ad" => &["h5ad"],
+        "newick" => &["nwk", "newick", "tree", "treefile"],
+        "phyloxml" => &["xml", "phyloxml"],
+        "hmmer_tblout" => &["tblout", "tbl", "txt"],
+        "network_csv" => &["csv", "tsv"],
+        "regulatory_tsv" => &["tsv", "csv", "txt"],
         "gfa" => &["gfa", "gz"],
         _ => return Err(Error::Invalid("Unsupported genomic file kind.").into()),
     };
