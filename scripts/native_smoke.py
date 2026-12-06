@@ -464,8 +464,23 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             page.get_by_role("button", name="Run GIAB benchmark").click()
             expect(page.get_by_text("98,273 confident bases", exact=False).first).to_be_visible(timeout=20_000)
             expect(page.get_by_role("cell", name="182", exact=True)).to_be_visible()
-            page.get_by_role("button", name="Execute / Resume DAG", exact=True).click()
-            expect(page.get_by_role("status").filter(has_text="Completed: 4")).to_be_visible(timeout=15_000)
+            execute_dag = page.get_by_role("button", name="Execute / Resume DAG", exact=True)
+            expect(execute_dag).to_be_disabled()
+            fastq_picker = page.get_by_label("Project FASTQ", exact=True)
+            fastq_picker.select_option(label=dataset.name)
+            advanced = page.locator("summary").filter(has_text="Advanced DAG specification")
+            for control in [fastq_picker, advanced, execute_dag]:
+                bounds = control.bounding_box()
+                assert bounds and min(bounds["width"], bounds["height"]) >= 44, bounds
+            fastq_picker.focus()
+            page.keyboard.press("Tab")
+            expect(advanced).to_be_focused()
+            page.keyboard.press("Tab")
+            expect(execute_dag).to_be_focused()
+            execute_dag.click()
+            expect(page.get_by_role("status").filter(has_text="Completed: 2")).to_be_visible(timeout=15_000)
+            execute_dag.click()
+            expect(page.get_by_role("status").filter(has_text="Reused checkpoints: 2")).to_be_visible(timeout=15_000)
             page.wait_for_timeout(120)
             page.screenshot(path=portfolio_shots / "workflows.png", full_page=True)
 
@@ -474,7 +489,14 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             expect(page.get_by_text("giab benchmark", exact=False).first).to_be_visible(timeout=15_000)
             page.get_by_role("button", name="Inspect").first.click()
             page.get_by_role("button", name="Synthesize HTML", exact=True).click()
-            expect(page.get_by_text("Checkpoints included: 4", exact=False)).to_be_visible(timeout=15_000)
+            expect(page.get_by_text("Checkpoints included: 2", exact=False)).to_be_visible(timeout=15_000)
+            page.get_by_role("button", name="Synthesize JSON", exact=True).click()
+            report = page.get_by_role("region", name="Unified MultiQC Checkpoint Report").locator("pre")
+            expect(report).to_contain_text("fastq-qc-phred33-v1", timeout=15_000)
+            summary = json.loads(report.inner_text())
+            outputs = [json.loads(node["output_json"]) for node in summary["nodes"]]
+            assert len(outputs) == 2
+            assert all(result["reads"] == 812 and result["bases"] == 240352 for result in outputs), outputs
             page.wait_for_timeout(120)
             page.screenshot(path=portfolio_shots / "reports.png", full_page=True)
 
@@ -532,6 +554,7 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
         "scientific_ai_mcp_cache": "PASS",
         "dag_workflow_checkpoints": "PASS",
         "multiqc_reports": "PASS",
+        "dag_fastq_qc": {"dataset": dataset.name, "reads": 812, "bases": 240352, "reused_checkpoints": 2},
         "reports_view": "PASS",
         "command_palette_switch": "PASS",
         "assistant_live_ollama": "PASS" if ollama_url else "SKIPPED",

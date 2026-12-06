@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { api, explain } from './api';
 import { DagStudioPanel } from './dag-studio-panel';
-import type { ExternalToolStatus, Format, GiabBenchmarkResult, ProjectFile, StratifiedMetrics, WorkflowRun } from './api';
+import type { Dataset, ExternalToolStatus, Format, GiabBenchmarkResult, ProjectFile, StratifiedMetrics, WorkflowRun } from './api';
 
 type Props = {
   projectId: number;
+  datasets: Dataset[];
   files: ProjectFile[];
   workflowRuns: WorkflowRun[];
   onChanged: () => Promise<void>;
 };
 
-export function Workflows({ projectId, files, workflowRuns, onChanged }: Props) {
+export function Workflows({ projectId, datasets, files, workflowRuns, onChanged }: Props) {
   const vcfFiles = files.filter((f) => f.kind === 'vcf');
   const bedFiles = files.filter((f) => f.kind === 'bed');
 
@@ -233,7 +234,7 @@ export function Workflows({ projectId, files, workflowRuns, onChanged }: Props) 
         )}
       </section>
 
-      <DagStudioPanel projectId={projectId} />
+      <DagStudioPanel key={projectId} projectId={projectId} datasets={datasets} />
     </div>
   );
 }

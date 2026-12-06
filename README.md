@@ -124,6 +124,8 @@ All screenshots below were captured directly from the live packaged Windows exec
 #### Workflows (GIAB HG002 + Typed DAG Checkpoints)
 ![Workflows screen](docs/screenshots/workflows.png)
 
+Import a FASTQ into the current project, select it under **Project FASTQ**, then choose **Execute / Resume DAG**. The workflow computes FASTQ quality metrics and aggregates read and base counts. Repeating the same run reuses verified checkpoints. **Advanced DAG specification** accepts `fastq_qc` (one `artifact_id`, no dependencies) and `aggregate_report` (one or more FASTQ QC dependencies). Other step kinds can be topology-validated and require a compatible executor to run. Reports can include historical checkpoints marked `plan_only`.
+
 #### Reports (Unified Exports + MultiQC Synthesizer)
 ![Reports screen](docs/screenshots/reports.png)
 
