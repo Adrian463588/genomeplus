@@ -1,10 +1,10 @@
 //! Offline runtime for the explicitly provisioned GIAB human chr20 benchmark.
-use crate::{Error, benchmark, formats, local_file};
+use crate::{Error, benchmark, formats, local_file, process_util};
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, File},
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::Stdio,
     thread,
     time::{Duration, Instant},
 };
@@ -197,13 +197,8 @@ impl GiabRuntime {
             .transpose()?
             .unwrap_or_default();
         let cancel = self.work.path().join("stop");
-        #[cfg(windows)]
-        let wsl =
-            PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into()))
-                .join("System32/wsl.exe");
-        #[cfg(not(windows))]
-        let wsl = PathBuf::from("wsl.exe");
-        let mut job = Command::new(wsl)
+        let wsl = process_util::wsl_executable();
+        let mut job = process_util::hidden_command(wsl)
             .args([
                 "--distribution",
                 "Ubuntu-22.04",

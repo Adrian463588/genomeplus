@@ -102,6 +102,19 @@ def stop(process):
     process.wait(timeout=10)
 
 
+def count_terminal_windows():
+    classes = {"CASCADIA_HOSTING_WINDOW_CLASS", "ConsoleWindowClass"}
+    handles = []
+
+    def visit(handle, _):
+        if win32gui.IsWindowVisible(handle) and win32gui.GetClassName(handle) in classes:
+            handles.append(handle)
+        return True
+
+    win32gui.EnumWindows(visit, None)
+    return len(handles)
+
+
 def check_no_overflow(page, width, height):
     page.set_viewport_size({"width": width, "height": height})
     page.wait_for_timeout(120)
@@ -203,6 +216,8 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
     project = f"Galaxy D01 validation {time.strftime('%Y%m%d-%H%M%S')}"
 
     with sync_playwright() as playwright:
+        term_baseline = count_terminal_windows()
+        term_delta_max = 0
         # Phase 1: Native project CRUD, D01 QC, Exports, D07 VCF & Ollama cloud-guard check
         process, browser, page = launch(exe, playwright.chromium, asset_root, ollama_url=None)
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -274,6 +289,8 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             expect(page.get_by_text("No calls match this interval and filter.")).to_be_visible()
 
             assert not errors, errors
+            term_delta_max = max(term_delta_max, count_terminal_windows() - term_baseline)
+            assert term_delta_max == 0, f"Detected spawned terminal windows: {term_delta_max}"
         finally:
             browser.close()
             stop(process)
@@ -556,6 +573,8 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
                 check_no_overflow(page, width, 900)
 
             assert not errors, errors
+            term_delta_max = max(term_delta_max, count_terminal_windows() - term_baseline)
+            assert term_delta_max == 0, f"Detected spawned terminal windows: {term_delta_max}"
         finally:
             browser.close()
             stop(process)
@@ -592,6 +611,7 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
         "ollama_cloud_guard": "PASS",
         "viewport_widths": [320, 375, 768, 854, 1024, 1280, 1440, 1920],
         "screenshots_captured": 18,
+        "terminal_windows_spawned": term_delta_max,
         "page_errors": errors,
     }
     print(json.dumps(summary, indent=2))

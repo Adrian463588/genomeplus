@@ -1,5 +1,5 @@
 //! Differential expression (RNA-seq) validation and pinned PyDESeq2 execution.
-use crate::{Error, formats, local_file};
+use crate::{Error, formats, local_file, process_util};
 use flate2::bufread::MultiGzDecoder;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -7,7 +7,7 @@ use std::{
     fs,
     io::{BufRead, BufReader, Read},
     path::Path,
-    process::Command,
+    time::Duration,
 };
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -285,14 +285,15 @@ pub fn run_pydeseq2(
     let temp_dir = tempfile::tempdir()?;
     let out_dir = temp_dir.path().join("rnaseq-out");
 
-    let output = Command::new(&python)
-        .arg(&script)
+    let mut cmd = process_util::hidden_command(&python);
+    cmd.arg(&script)
         .arg(counts_path)
         .arg(metadata_path)
         .arg(&out_dir)
-        .env("PYTHONNOUSERSITE", "1")
-        .output()
-        .map_err(|_| Error::Invalid("Failed to start local PyDESeq2 runner."))?;
+        .env("PYTHONNOUSERSITE", "1");
+    let output =
+        process_util::run_output_with_timeout(&mut cmd, Duration::from_secs(300), 4 * 1024 * 1024)
+            .map_err(|_| Error::Invalid("Failed to start local PyDESeq2 runner."))?;
 
     if !output.status.success() {
         return Err(Error::Invalid(

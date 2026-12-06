@@ -83,15 +83,15 @@ pub fn build_evidence_network(
     let src_idx = cols
         .iter()
         .position(|c| matches!(c.as_str(), "source" | "node1" | "from" | "id1"))
-        .ok_or(Error::Invalid("Network header missing `source` column."))?;
+        .ok_or(Error::Invalid("Network header missing source column."))?;
     let dst_idx = cols
         .iter()
         .position(|c| matches!(c.as_str(), "target" | "node2" | "to" | "id2"))
-        .ok_or(Error::Invalid("Network header missing `target` column."))?;
+        .ok_or(Error::Invalid("Network header missing target column."))?;
     let dist_idx = cols
         .iter()
         .position(|c| matches!(c.as_str(), "distance" | "dist" | "weight"))
-        .ok_or(Error::Invalid("Network header missing `distance` column."))?;
+        .ok_or(Error::Invalid("Network header missing distance column."))?;
     let evid_idx = cols
         .iter()
         .position(|c| matches!(c.as_str(), "evidence_id" | "evidence" | "provenance"));

@@ -88,27 +88,27 @@ pub fn evaluate_regulatory_split(path: &Path, seed: u64) -> Result<RegulatoryEva
     let id_i = cols
         .iter()
         .position(|c| c == "sample_id")
-        .ok_or(Error::Invalid("Missing `sample_id` column."))?;
+        .ok_or(Error::Invalid("Missing sample_id column."))?;
     let chr_i = cols
         .iter()
         .position(|c| c == "chrom")
-        .ok_or(Error::Invalid("Missing `chrom` column."))?;
+        .ok_or(Error::Invalid("Missing chrom column."))?;
     let grp_i = cols
         .iter()
         .position(|c| c == "group_id")
-        .ok_or(Error::Invalid("Missing `group_id` column."))?;
+        .ok_or(Error::Invalid("Missing group_id column."))?;
     let spl_i = cols
         .iter()
         .position(|c| c == "split")
-        .ok_or(Error::Invalid("Missing `split` column."))?;
+        .ok_or(Error::Invalid("Missing split column."))?;
     let yt_i = cols
         .iter()
         .position(|c| c == "y_true")
-        .ok_or(Error::Invalid("Missing `y_true` column."))?;
+        .ok_or(Error::Invalid("Missing y_true column."))?;
     let yp_i = cols
         .iter()
         .position(|c| c == "y_pred")
-        .ok_or(Error::Invalid("Missing `y_pred` column."))?;
+        .ok_or(Error::Invalid("Missing y_pred column."))?;
     let motif_i = cols.iter().position(|c| c == "motif_score");
     let gc_i = cols.iter().position(|c| c == "gc_frac");
 
@@ -189,7 +189,7 @@ pub fn evaluate_regulatory_split(path: &Path, seed: u64) -> Result<RegulatoryEva
 
     if train_y.is_empty() || held_true.len() < 2 {
         return Err(Error::Invalid(
-            "Regulatory split requires non-empty `train` and at least 2 held-out rows.",
+            "Regulatory split requires non-empty train and at least 2 held-out rows.",
         ));
     }
 

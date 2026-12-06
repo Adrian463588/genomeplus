@@ -1,14 +1,14 @@
 //! Clean-room AG6 Comparative Genomics (`R12 orthosnap` single-copy subgroup pruning
 //! + `R13 orthofisher` HMMER tblout importer & sequence SHA provenance).
 
-use crate::{Error, formats, local_file};
+use crate::{Error, formats, local_file, process_util};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     io::{BufRead, BufReader},
     path::Path,
-    process::Command,
+    time::Duration,
 };
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -482,7 +482,10 @@ pub fn import_orthofisher_hits(
 /// Probes optional HMMER (`hmmsearch`) on native PATH or WSL2.
 pub fn detect_hmmer() -> HmmerCapability {
     for candidate in ["hmmsearch.exe", "hmmsearch"] {
-        if let Ok(out) = Command::new(candidate).arg("-h").output()
+        let mut cmd = process_util::hidden_command(candidate);
+        cmd.arg("-h");
+        if let Ok(out) =
+            process_util::run_output_with_timeout(&mut cmd, Duration::from_secs(5), 64 * 1024)
             && out.status.success()
         {
             let first = String::from_utf8_lossy(&out.stdout)
@@ -498,24 +501,23 @@ pub fn detect_hmmer() -> HmmerCapability {
             };
         }
     }
-    if Command::new("wsl")
-        .args(["--status"])
-        .output()
-        .is_ok_and(|o| o.status.success())
-        && let Ok(out) = Command::new("wsl")
-            .args(["-e", "which", "hmmsearch"])
-            .output()
-        && out.status.success()
-    {
-        let p = String::from_utf8_lossy(&out.stdout).trim().to_owned();
-        if !p.is_empty() {
-            return HmmerCapability {
-                available: true,
-                runtime: "wsl".into(),
-                binary_path: Some(p),
-                version: None,
-                prerequisite_note: "Detected hmmsearch via WSL2 Linux runtime.".into(),
-            };
+    if process_util::wsl_is_available() {
+        let mut cmd = process_util::hidden_command(process_util::wsl_executable());
+        cmd.args(["-e", "which", "hmmsearch"]);
+        if let Ok(out) =
+            process_util::run_output_with_timeout(&mut cmd, Duration::from_secs(10), 64 * 1024)
+            && out.status.success()
+        {
+            let p = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+            if !p.is_empty() {
+                return HmmerCapability {
+                    available: true,
+                    runtime: "wsl".into(),
+                    binary_path: Some(p),
+                    version: None,
+                    prerequisite_note: "Detected hmmsearch via WSL2 Linux runtime.".into(),
+                };
+            }
         }
     }
     HmmerCapability {
@@ -523,6 +525,6 @@ pub fn detect_hmmer() -> HmmerCapability {
         runtime: "unavailable".into(),
         binary_path: None,
         version: None,
-        prerequisite_note: "HMMER (`hmmsearch`) not installed; import pre-computed `--tblout` files directly or install `hmmer` via bioconda in WSL2.".into(),
+        prerequisite_note: "HMMER (hmmsearch) is not installed; import pre-computed --tblout files directly or install hmmer via bioconda in WSL2.".into(),
     }
 }

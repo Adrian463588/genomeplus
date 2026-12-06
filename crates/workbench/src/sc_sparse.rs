@@ -2,7 +2,7 @@
 //! Operates strictly on sparse CSR counts (`MAX_NNZ = 5_000_000`) to stay well under
 //! 16 GB Windows x64 workstation RAM limits; preserves existing `single_cell.rs` untouched.
 
-use crate::{Error, local_file};
+use crate::{Error, local_file, process_util};
 use flate2::bufread::MultiGzDecoder;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -10,7 +10,7 @@ use std::{
     fs::{self, File},
     io::{BufRead, BufReader, Read, Write},
     path::Path,
-    process::Command,
+    time::Duration,
 };
 
 pub const MAX_NNZ: usize = 5_000_000;
@@ -337,7 +337,10 @@ pub fn detect_h5ad_runtime(repo_root: &Path) -> H5adRuntimeCapability {
         \nif u.find_spec('anndata'): import anndata; out['ad']=getattr(anndata,'__version__','installed')\n\
         if u.find_spec('h5py'): import h5py; out['h5']=getattr(h5py,'__version__','installed')\n\
         print(json.dumps(out))";
-    if let Ok(out) = Command::new(bin).args(["-c", probe_code]).output()
+    let mut probe = process_util::hidden_command(bin);
+    probe.args(["-c", probe_code]);
+    if let Ok(out) =
+        process_util::run_output_with_timeout(&mut probe, Duration::from_secs(10), 64 * 1024)
         && out.status.success()
         && let Ok(v) = serde_json::from_slice::<serde_json::Value>(&out.stdout)
     {
@@ -426,15 +429,19 @@ with open(mtx_p, "w", encoding="utf-8") as fh:
     sf.write_all(script.as_bytes())?;
     drop(sf);
 
-    let out = Command::new(&py)
-        .args([
-            script_path.to_string_lossy().as_ref(),
-            h5ad_path.to_string_lossy().as_ref(),
-            mtx_out.to_string_lossy().as_ref(),
-            obs_out.to_string_lossy().as_ref(),
-            var_out.to_string_lossy().as_ref(),
-        ])
-        .output()?;
+    let mut extract = process_util::hidden_command(&py);
+    extract.args([
+        script_path.to_string_lossy().as_ref(),
+        h5ad_path.to_string_lossy().as_ref(),
+        mtx_out.to_string_lossy().as_ref(),
+        obs_out.to_string_lossy().as_ref(),
+        var_out.to_string_lossy().as_ref(),
+    ]);
+    let out = process_util::run_output_with_timeout(
+        &mut extract,
+        Duration::from_secs(120),
+        2 * 1024 * 1024,
+    )?;
     if !out.status.success() {
         return Err(Error::Invalid(
             "Bounded .h5ad sparse extraction failed (unsupported matrix or exceeded dimension/NNZ guard).",

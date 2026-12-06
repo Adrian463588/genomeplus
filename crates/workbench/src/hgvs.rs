@@ -413,7 +413,7 @@ fn parse_na_edit(raw_edit: &str, rna_mode: bool) -> Result<HgvsEdit, HgvsDiagnos
             return Err(diag_err(
                 "E1007",
                 format!("Invalid deleted sequence '{rest}' in '{e}'."),
-                "Use ACGT bases or omit deleted sequence (`del`).",
+                "Use ACGT bases or omit deleted sequence (del).",
             ));
         }
         return Ok(HgvsEdit::Deletion {
@@ -519,7 +519,7 @@ pub fn parse_hgvs_expression(input: &str) -> Result<ParsedHgvs, HgvsDiagnosticEr
         return Err(diag_err(
             "E1002",
             "Input appears to be SPDI notation (4 colon fields), not standard HGVS.",
-            "Convert SPDI to `<Accession>:<g./c./n.><coord><edit>` HGVS format.",
+            "Convert SPDI to <Accession>:<g./c./n.><coord><edit> HGVS format.",
         ));
     }
 
@@ -527,7 +527,7 @@ pub fn parse_hgvs_expression(input: &str) -> Result<ParsedHgvs, HgvsDiagnosticEr
         diag_err(
             "E1005",
             "Missing ':' separator between accession and variant description.",
-            "Expected `<Accession>:<type>.<position><edit>`.",
+            "Expected <Accession>:<type>.<position><edit>.",
         )
     })?;
 

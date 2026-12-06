@@ -122,7 +122,7 @@ impl Workspace {
         let content = match fmt.as_str() {
             "csv" => network::format_network_csv(&edges),
             "json" => serde_json::to_string_pretty(&edges)?,
-            _ => return Err(Error::Invalid("Export format must be `csv` or `json`.")),
+            _ => return Err(Error::Invalid("Export format must be csv or json.")),
         };
         Ok(NetworkExportPayload {
             format: fmt,
