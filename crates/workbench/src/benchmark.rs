@@ -1,12 +1,12 @@
 //! GIAB regional small-variant concordance benchmark and external bioinformatics tool detection.
-use crate::{Error, browser, formats, local_file};
+use crate::{Error, browser, formats, local_file, process_util};
 use flate2::bufread::MultiGzDecoder;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::HashSet,
     io::{BufRead, BufReader, Read},
     path::Path,
-    process::Command,
+    time::Duration,
 };
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -47,10 +47,7 @@ pub struct GiabBenchmarkResult {
 pub fn detect_external_tools(repo_root: &Path) -> ExternalToolStatus {
     let pydeseq2 = detect_pydeseq2(repo_root);
     let hts_root = repo_root.join("output/hts-tools/root");
-    let wsl_available = Command::new("wsl")
-        .args(["--status"])
-        .output()
-        .is_ok_and(|o| o.status.success());
+    let wsl_available = process_util::wsl_is_available();
 
     let (samtools, bcftools, minimap2, r_deseq2) = if wsl_available {
         (
@@ -78,13 +75,13 @@ fn detect_pydeseq2(repo_root: &Path) -> Option<String> {
     if !py.is_file() {
         return None;
     }
-    let out = Command::new(py)
-        .args([
-            "-c",
-            "import pydeseq2; print(f'PyDESeq2 {pydeseq2.__version__}')",
-        ])
-        .output()
-        .ok()?;
+    let mut cmd = process_util::hidden_command(py);
+    cmd.args([
+        "-c",
+        "import pydeseq2; print(f'PyDESeq2 {pydeseq2.__version__}')",
+    ]);
+    let out =
+        process_util::run_output_with_timeout(&mut cmd, Duration::from_secs(10), 64 * 1024).ok()?;
     if out.status.success() {
         let s = String::from_utf8_lossy(&out.stdout).trim().to_owned();
         (!s.is_empty()).then_some(s)
@@ -103,10 +100,11 @@ fn probe_wsl_tool(hts_root: &Path, name: &str) -> Option<String> {
     } else {
         format!("command -v {name} >/dev/null 2>&1 && {name} --version 2>&1 | head -n 1")
     };
-    let out = Command::new("wsl")
-        .args(["bash", "-lc", &cmd])
-        .output()
-        .ok()?;
+    let mut cmd_exec = process_util::hidden_command(process_util::wsl_executable());
+    cmd_exec.args(["bash", "-lc", &cmd]);
+    let out =
+        process_util::run_output_with_timeout(&mut cmd_exec, Duration::from_secs(10), 64 * 1024)
+            .ok()?;
     if out.status.success() {
         let text = String::from_utf8_lossy(&out.stdout).trim().to_owned();
         (!text.is_empty()).then_some(text)
@@ -116,14 +114,14 @@ fn probe_wsl_tool(hts_root: &Path, name: &str) -> Option<String> {
 }
 
 fn probe_wsl_r_deseq2() -> Option<String> {
-    let out = Command::new("wsl")
-        .args([
-            "bash",
-            "-lc",
-            "command -v Rscript >/dev/null 2>&1 && Rscript -e \"cat(as.character(packageVersion('DESeq2')))\"",
-        ])
-        .output()
-        .ok()?;
+    let mut cmd = process_util::hidden_command(process_util::wsl_executable());
+    cmd.args([
+        "bash",
+        "-lc",
+        "command -v Rscript >/dev/null 2>&1 && Rscript -e \"cat(as.character(packageVersion('DESeq2')))\"",
+    ]);
+    let out =
+        process_util::run_output_with_timeout(&mut cmd, Duration::from_secs(10), 64 * 1024).ok()?;
     if out.status.success() {
         let text = String::from_utf8_lossy(&out.stdout).trim().to_owned();
         (!text.is_empty()).then_some(format!("R DESeq2 {text}"))

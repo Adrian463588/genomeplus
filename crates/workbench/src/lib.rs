@@ -17,6 +17,7 @@ pub mod network;
 pub mod pangenome;
 pub mod pb;
 pub mod phylo;
+pub mod process_util;
 pub mod qc;
 pub mod quantgen;
 pub mod regulatory;

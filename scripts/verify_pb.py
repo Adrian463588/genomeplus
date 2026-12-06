@@ -22,7 +22,8 @@ WORKBENCH_BIN = ROOT / "target" / "debug" / "genomeplus-workbench.exe"
 
 def run_pb(*args: str) -> dict:
     cmd = [str(WORKBENCH_BIN), "pb-check", *args]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    res = subprocess.run(cmd, capture_output=True, text=True, check=True, creationflags=flags)
     return json.loads(res.stdout)
 
 
@@ -65,7 +66,7 @@ def verify_model_card() -> dict:
     gblup = json.loads(
         subprocess.run(
             [str(WORKBENCH_BIN), "breeding-check", "gblup", str(gp), "2", str(pp), "grain_yield", "loeo", "2", "1.0", "0.05"],
-            capture_output=True, text=True, check=True
+            capture_output=True, text=True, check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         ).stdout
     )
     pts = gblup["predictions"]

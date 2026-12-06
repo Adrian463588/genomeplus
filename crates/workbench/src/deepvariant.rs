@@ -1,13 +1,13 @@
 //! AG3 DeepVariant adapter (`R02 google/deepvariant`, BSD-3-Clause),
 //! published model registry with strict species guard, and gVCF `<*>` non-variant inspector.
 
-use crate::{Error, local_file};
+use crate::{Error, local_file, process_util};
 use flate2::bufread::MultiGzDecoder;
 use serde::{Deserialize, Serialize};
 use std::{
     io::{BufRead, BufReader, Read},
     path::Path,
-    process::Command,
+    time::Duration,
 };
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -132,16 +132,17 @@ pub fn list_deepvariant_models() -> Vec<DeepVariantModelProfile> {
 
 /// Probes Docker image (`google/deepvariant`) and WSL2 Linux runtime without guessing availability.
 pub fn detect_deepvariant() -> DeepVariantCapability {
-    let hw_warn = "DeepVariant requires Linux x86_64/AVX container (`google/deepvariant:1.10.0`); whole-genome inference typically exceeds 16 GB Windows x64 workstations unless restricted to targeted `--regions`.".to_owned();
+    let hw_warn = "DeepVariant requires a Linux x86_64/AVX container (google/deepvariant:1.10.0); whole-genome inference typically exceeds 16 GB Windows x64 RAM limits unless restricted to targeted --regions.".to_owned();
 
-    if let Ok(out) = Command::new("docker")
-        .args([
-            "images",
-            "--format",
-            "{{.Repository}}:{{.Tag}}",
-            "google/deepvariant",
-        ])
-        .output()
+    let mut docker_cmd = process_util::hidden_command("docker");
+    docker_cmd.args([
+        "images",
+        "--format",
+        "{{.Repository}}:{{.Tag}}",
+        "google/deepvariant",
+    ]);
+    if let Ok(out) =
+        process_util::run_output_with_timeout(&mut docker_cmd, Duration::from_secs(8), 64 * 1024)
         && out.status.success()
     {
         let imgs = String::from_utf8_lossy(&out.stdout);
@@ -157,25 +158,24 @@ pub fn detect_deepvariant() -> DeepVariantCapability {
         }
     }
 
-    if Command::new("wsl")
-        .args(["--status"])
-        .output()
-        .is_ok_and(|o| o.status.success())
-        && let Ok(out) = Command::new("wsl")
-            .args(["-e", "which", "run_deepvariant"])
-            .output()
-        && out.status.success()
-    {
-        let p = String::from_utf8_lossy(&out.stdout).trim().to_owned();
-        if !p.is_empty() {
-            return DeepVariantCapability {
-                available: true,
-                runtime: "wsl".into(),
-                docker_image: None,
-                binary_path: Some(p),
-                hardware_warning: hw_warn,
-                prerequisite_note: "Detected `run_deepvariant` inside WSL2.".into(),
-            };
+    if process_util::wsl_is_available() {
+        let mut wsl_cmd = process_util::hidden_command(process_util::wsl_executable());
+        wsl_cmd.args(["-e", "which", "run_deepvariant"]);
+        if let Ok(out) =
+            process_util::run_output_with_timeout(&mut wsl_cmd, Duration::from_secs(10), 64 * 1024)
+            && out.status.success()
+        {
+            let p = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+            if !p.is_empty() {
+                return DeepVariantCapability {
+                    available: true,
+                    runtime: "wsl".into(),
+                    docker_image: None,
+                    binary_path: Some(p),
+                    hardware_warning: hw_warn,
+                    prerequisite_note: "Detected run_deepvariant inside WSL2.".into(),
+                };
+            }
         }
     }
 
@@ -185,7 +185,7 @@ pub fn detect_deepvariant() -> DeepVariantCapability {
         docker_image: None,
         binary_path: None,
         hardware_warning: hw_warn,
-        prerequisite_note: "Neither Docker image `google/deepvariant` nor WSL2 `run_deepvariant` is installed. Pull `google/deepvariant:1.10.0` (Docker Desktop) to run external calling; existing BCFtools/GIAB tools remain unaffected.".into(),
+        prerequisite_note: "Neither Docker image google/deepvariant nor WSL2 run_deepvariant is installed. Pull google/deepvariant:1.10.0 (Docker Desktop) to run external calling; existing BCFtools/GIAB tools remain unaffected.".into(),
     }
 }
 

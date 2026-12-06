@@ -18,7 +18,8 @@ WORKBENCH_BIN = ROOT / "target" / "debug" / "genomeplus-workbench.exe"
 
 def run_rust_cli(*args: str) -> dict:
     cmd = [str(WORKBENCH_BIN), "breeding-check", *args]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    res = subprocess.run(cmd, capture_output=True, text=True, check=True, creationflags=flags)
     return json.loads(res.stdout)
 
 

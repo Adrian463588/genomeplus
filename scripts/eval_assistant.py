@@ -102,10 +102,11 @@ def run_eval(exe: Path, url: str, models: list[str], qc_json: Path, output_path:
 
     results = {"ollama_url": url, "total_cases": len(CASES), "models": {}}
     env = dict(os.environ, NO_PROXY="127.0.0.1,localhost", http_proxy="", https_proxy="")
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
     for model in models:
         warmup_cmd = [str(exe), "ask", url, model, "What does Q30 mean?"]
-        subprocess.run(warmup_cmd, env=env, capture_output=True, text=True, encoding="utf-8")
+        subprocess.run(warmup_cmd, env=env, capture_output=True, text=True, encoding="utf-8", creationflags=flags)
 
         records = []
         valid_citations = 0
@@ -115,7 +116,7 @@ def run_eval(exe: Path, url: str, models: list[str], qc_json: Path, output_path:
             if case["ctx"] == "qc":
                 cmd.append(str(qc_json))
             t0 = time.monotonic()
-            proc = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8")
+            proc = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", creationflags=flags)
             elapsed_ms = round((time.monotonic() - t0) * 1000)
             if proc.returncode != 0:
                 records.append({**case, "ok": False, "error": proc.stderr.strip(), "elapsed_ms": elapsed_ms})

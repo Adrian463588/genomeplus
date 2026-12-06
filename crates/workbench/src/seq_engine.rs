@@ -1,7 +1,7 @@
 //! Pure-Rust AG2 Sequence Engine (`R11 BioKIT` clean-room incremental utilities
 //! + `R06 bwa-mem3` capability-gated external alignment adapter & SAM summary).
 
-use crate::{Error, benchmark, local_file};
+use crate::{Error, benchmark, local_file, process_util};
 use flate2::bufread::MultiGzDecoder;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -10,8 +10,9 @@ use std::{
     fs::{self, File},
     io::{BufRead, BufReader, BufWriter, Write},
     path::{Path, PathBuf},
-    process::Command,
+    process::Stdio,
     sync::atomic::{AtomicBool, AtomicU64, Ordering},
+    time::Duration,
 };
 
 const MAX_LINE_BYTES: usize = 2_000_000;
@@ -701,7 +702,10 @@ pub fn detect_bwa_mem3(repo_root: &Path) -> BwaMem3Capability {
     let memory_note = "bwa-mem3 human whole-genome suffix-array index requires ~6-18 GB RAM; keep stride-8 default index under 16 GB Windows x64 RAM limits or align targeted chromosome/panel references.".to_owned();
 
     for candidate in ["bwa-mem3.exe", "bwa-mem3"] {
-        if let Ok(out) = Command::new(candidate).arg("version").output()
+        let mut cmd = process_util::hidden_command(candidate);
+        cmd.arg("version");
+        if let Ok(out) =
+            process_util::run_output_with_timeout(&mut cmd, Duration::from_secs(5), 64 * 1024)
             && out.status.success()
         {
             let ver = String::from_utf8_lossy(&out.stdout).trim().to_owned();
@@ -718,31 +722,36 @@ pub fn detect_bwa_mem3(repo_root: &Path) -> BwaMem3Capability {
     }
 
     let local_bin = repo_root.join("output/hts-tools/root/usr/bin/bwa-mem3");
-    let wsl_available = Command::new("wsl")
-        .args(["--status"])
-        .output()
-        .is_ok_and(|o| o.status.success());
+    let wsl_available = process_util::wsl_is_available();
 
     if wsl_available {
         let probe_target: Option<String> = if local_bin.is_file() {
             benchmark::to_wsl_path(&local_bin)
         } else {
-            Command::new("wsl")
-                .args(["-e", "which", "bwa-mem3"])
-                .output()
-                .ok()
-                .filter(|o| o.status.success())
-                .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
-                .filter(|s| !s.is_empty())
+            let mut which_cmd = process_util::hidden_command(process_util::wsl_executable());
+            which_cmd.args(["-e", "which", "bwa-mem3"]);
+            process_util::run_output_with_timeout(
+                &mut which_cmd,
+                Duration::from_secs(10),
+                64 * 1024,
+            )
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+            .filter(|s| !s.is_empty())
         };
         if let Some(wsl_bin) = probe_target {
-            let ver = Command::new("wsl")
-                .args(["-e", &wsl_bin, "version"])
-                .output()
-                .ok()
-                .filter(|o| o.status.success())
-                .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
-                .filter(|s| !s.is_empty());
+            let mut ver_cmd = process_util::hidden_command(process_util::wsl_executable());
+            ver_cmd.args(["-e", &wsl_bin, "version"]);
+            let ver = process_util::run_output_with_timeout(
+                &mut ver_cmd,
+                Duration::from_secs(10),
+                64 * 1024,
+            )
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+            .filter(|s| !s.is_empty());
             return BwaMem3Capability {
                 available: true,
                 runtime: "wsl".to_owned(),
@@ -762,7 +771,7 @@ pub fn detect_bwa_mem3(repo_root: &Path) -> BwaMem3Capability {
         version: None,
         required_index_suffixes: required,
         memory_budget_note: memory_note,
-        prerequisite_note: "bwa-mem3 prebuilt binaries target linux-64/linux-aarch64/osx-arm64 (MIT). Install in WSL2 (`mamba install -c bioconda bwa-mem3`) to run external short-read alignment.".to_owned(),
+        prerequisite_note: "bwa-mem3 prebuilt binaries target linux-64/linux-aarch64/osx-arm64 (MIT). Install in WSL2 (mamba install -c bioconda bwa-mem3) to run external short-read alignment.".to_owned(),
     }
 }
 
@@ -858,16 +867,21 @@ pub fn run_bwa_mem3_align(
             .ok_or(Error::Invalid("Cannot convert reads path for WSL."))?;
         args.push(wsl_ref);
         args.push(wsl_reads);
-        Command::new("wsl")
+        process_util::hidden_command(process_util::wsl_executable())
             .arg("-e")
             .arg(&bin)
             .args(&args)
             .stdout(out_file)
+            .stderr(Stdio::null())
             .status()?
     } else {
         args.push(fasta_path.to_string_lossy().into_owned());
         args.push(reads_path.to_string_lossy().into_owned());
-        Command::new(&bin).args(&args).stdout(out_file).status()?
+        process_util::hidden_command(&bin)
+            .args(&args)
+            .stdout(out_file)
+            .stderr(Stdio::null())
+            .status()?
     };
 
     if !status.success() {
