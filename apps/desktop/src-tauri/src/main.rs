@@ -2355,11 +2355,27 @@ async fn dag_validate_spec(
 
 #[tauri::command]
 async fn dag_execute_or_resume(
+    app: tauri::AppHandle,
     workspace: State<'_, Workspace>,
     project_id: i64,
     spec: DagSpec,
 ) -> Reply<DagExecutionResult> {
-    Ok(workspace.dag_execute_or_resume(project_id, spec).await?)
+    Ok(workspace
+        .dag_execute_with_assets(project_id, spec, Some(find_asset_root(&app)))
+        .await?)
+}
+
+#[tauri::command]
+fn dag_active_run(
+    workspace: State<'_, Workspace>,
+    project_id: i64,
+) -> Option<genomeplus_workbench::DagActiveRun> {
+    workspace.dag_active_run(project_id)
+}
+
+#[tauri::command]
+fn dag_cancel_run(workspace: State<'_, Workspace>, project_id: i64, attempt_id: u32) -> bool {
+    workspace.dag_cancel_run(project_id, attempt_id)
 }
 
 #[tauri::command]
@@ -2508,6 +2524,8 @@ fn main() {
             sci_mcp_query_cached,
             dag_validate_spec,
             dag_execute_or_resume,
+            dag_active_run,
+            dag_cancel_run,
             dag_list_checkpoints,
             dag_export_multiqc_report
         ])

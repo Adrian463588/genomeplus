@@ -41,6 +41,7 @@ pub use store::{
     sample::Model as Sample, trait_evidence::Model as TraitEvidence,
     workflow_checkpoint::Model as WorkflowCheckpoint,
 };
+pub use workspace::DagActiveRun;
 pub use workspace::{
     BrapiImportSummary, BreedingOverview, BwaMem3AlignRequest, CachedMcpQueryResponse,
     DatasetReleaseView, DeepVariantPreflightRequest, GblupRequest, GwasRequest,

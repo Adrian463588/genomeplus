@@ -24,7 +24,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         Arc,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU32, Ordering},
     },
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
@@ -33,6 +33,7 @@ use tokio::sync::Mutex;
 mod breeding_exchange;
 mod cohort;
 mod comparative;
+mod dag_hg002;
 mod dag_studio;
 mod dataset_hub;
 mod evo_network;
@@ -43,7 +44,7 @@ mod single_cell_ag5;
 mod variant_intel;
 pub use breeding_exchange::BrapiImportSummary;
 pub use comparative::OrthologGroupView;
-pub use dag_studio::MultiQcReportPayload;
+pub use dag_studio::{DagActiveRun, MultiQcReportPayload};
 pub use dataset_hub::{DatasetReleaseView, RegisterDatasetRequest};
 pub use evo_network::NetworkExportPayload;
 pub use sci_ai::CachedMcpQueryResponse;
@@ -60,6 +61,8 @@ struct Inner {
     objects: PathBuf,
     _lock: File,
     active: Mutex<Option<ActiveRun>>,
+    active_dag: std::sync::Mutex<std::sync::Weak<dag_studio::DagAttempt>>,
+    next_dag_attempt: AtomicU32,
     active_workflows: Mutex<HashMap<i64, Arc<AtomicBool>>>,
     import: Mutex<()>,
 }
@@ -240,6 +243,8 @@ impl Workspace {
             objects,
             _lock: lock,
             active: Mutex::new(None),
+            active_dag: std::sync::Mutex::default(),
+            next_dag_attempt: AtomicU32::new(1),
             active_workflows: Mutex::new(HashMap::new()),
             import: Mutex::new(()),
         })))
@@ -801,6 +806,35 @@ impl Workspace {
             ));
         }
 
+        let saved = Self::project_file_model(
+            project_id,
+            sample_id,
+            reference_id,
+            kind,
+            path,
+            index_path,
+            inspection,
+        )?
+        .insert(&self.0.db)
+        .await?;
+        self.record_audit(
+            Some(project_id),
+            "file_registered",
+            &format!("{}:{}", saved.kind, saved.name),
+        )
+        .await;
+        Ok(saved)
+    }
+
+    fn project_file_model(
+        project_id: i64,
+        sample_id: Option<i64>,
+        reference_id: Option<i64>,
+        kind: &str,
+        path: &Path,
+        index_path: Option<&Path>,
+        inspection: formats::FileInspection,
+    ) -> Result<project_file::ActiveModel, Error> {
         let name = path
             .file_name()
             .and_then(|s| s.to_str())
@@ -811,7 +845,7 @@ impl Workspace {
             .map(|p| p.canonicalize().map(|c| c.to_string_lossy().into_owned()))
             .transpose()?;
 
-        let saved = project_file::ActiveModel {
+        Ok(project_file::ActiveModel {
             project_id: Set(project_id),
             sample_id: Set(sample_id),
             kind: Set(kind.to_owned()),
@@ -825,16 +859,7 @@ impl Workspace {
             metadata_json: Set(inspection.metadata_json),
             created_at: Set(timestamp()),
             ..Default::default()
-        }
-        .insert(&self.0.db)
-        .await?;
-        self.record_audit(
-            Some(project_id),
-            "file_registered",
-            &format!("{}:{}", saved.kind, saved.name),
-        )
-        .await;
-        Ok(saved)
+        })
     }
 
     pub async fn workflow_runs(&self, project_id: i64) -> Result<Vec<WorkflowRunView>, Error> {
@@ -1700,24 +1725,35 @@ impl Workspace {
         asset_root: &Path,
     ) -> Result<BreedingOverview, Error> {
         self.project(project_id).await?;
+        let existing_trials: HashSet<String> = breeding_trial::Entity::find()
+            .filter(breeding_trial::Column::ProjectId.eq(project_id))
+            .all(&self.0.db)
+            .await?
+            .into_iter()
+            .map(|t| t.trial_code)
+            .collect();
         let wheat_germ = asset_root.join("data/breeding/cimmyt_wheat_germplasm.csv");
         if wheat_germ.is_file() {
             let _ = self.import_germplasm_csv(project_id, &wheat_germ).await;
         }
         let wheat_pheno = asset_root.join("data/breeding/cimmyt_wheat_phenotypes.csv");
-        if wheat_pheno.is_file() {
+        if wheat_pheno.is_file()
+            && !existing_trials
+                .iter()
+                .any(|t| t.starts_with("CIMMYT_WHEAT_"))
+        {
             let _ = self
                 .import_phenotypes_csv(project_id, &wheat_pheno, "Triticum aestivum")
                 .await;
         }
         let cqi_pheno = asset_root.join("data/breeding/coffee_cqi_trials.csv");
-        if cqi_pheno.is_file() {
+        if cqi_pheno.is_file() && !existing_trials.iter().any(|t| t.starts_with("CQI_")) {
             let _ = self
                 .import_phenotypes_csv(project_id, &cqi_pheno, "Coffea arabica")
                 .await;
         }
         let fix_pheno = asset_root.join("fixtures/breeding/diploid_phenotypes.csv");
-        if fix_pheno.is_file() {
+        if fix_pheno.is_file() && !existing_trials.contains("TRIAL_A") {
             let _ = self
                 .import_phenotypes_csv(project_id, &fix_pheno, "Diploid Reference")
                 .await;
