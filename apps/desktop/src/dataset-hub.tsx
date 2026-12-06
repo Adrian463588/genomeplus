@@ -82,7 +82,7 @@ export function DatasetHub({ projectId, projectName, onChanged }: Props) {
           <div>
             <h2 id="dh-actions-title">Offline Dataset Hub · {projectName}</h2>
             <p className="muted">
-              Content-addressed SHA-256 dataset cache (`genome.toml` / `.json` Schema v4), URL secret redaction, and reproducible `genome.lock.json` provenance.
+              Content-addressed SHA-256 dataset cache (<code>genome.toml</code> / <code>.json</code> Schema v4), URL secret redaction, and reproducible <code>genome.lock.json</code> provenance.
             </p>
           </div>
           <div className="actions" style={{ marginTop: 0 }}>
@@ -119,7 +119,7 @@ export function DatasetHub({ projectId, projectName, onChanged }: Props) {
 
         <div className="split-pane" style={{ marginTop: 14 }}>
           <div className="inset" style={{ display: 'grid', gap: 10 }}>
-            <h3>Import manifest (`genome.toml` / `.json` / `.lock`)</h3>
+            <h3>Import manifest (<code>genome.toml</code> / <code>.json</code> / <code>.lock</code>)</h3>
             <div className="field">
               <label htmlFor="dh-manifest-path">Manifest or lockfile path</label>
               <div className="actions" style={{ marginTop: 0 }}>

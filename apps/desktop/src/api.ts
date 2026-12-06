@@ -947,10 +947,18 @@ export const api = {
     invoke<DagValidationReport>('dag_validate_spec', { spec }),
   dagExecuteOrResume: (projectId: number, spec: DagSpec) =>
     invoke<DagExecutionResult>('dag_execute_or_resume', { projectId, spec }),
+  dagActiveRun: (projectId: number) => invoke<DagActiveRun | null>('dag_active_run', { projectId }),
+  dagCancelRun: (projectId: number, attemptId: number) => invoke<boolean>('dag_cancel_run', { projectId, attemptId }),
   dagListCheckpoints: (projectId: number) =>
     invoke<WorkflowCheckpoint[]>('dag_list_checkpoints', { projectId }),
   dagExportMultiqcReport: (projectId: number, format: 'html' | 'json' | 'csv') =>
     invoke<MultiQcReportPayload>('dag_export_multiqc_report', { projectId, format }),
+};
+
+export type DagActiveRun = {
+  attempt_id: number;
+  dag_run_id: string;
+  state: 'running' | 'cancelling' | 'committing';
 };
 
 export type DagNodeSpec = {

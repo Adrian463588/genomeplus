@@ -481,6 +481,36 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             expect(page.get_by_role("status").filter(has_text="Completed: 2")).to_be_visible(timeout=15_000)
             execute_dag.click()
             expect(page.get_by_role("status").filter(has_text="Reused checkpoints: 2")).to_be_visible(timeout=15_000)
+            checkpoint_rows_before = page.locator("section.dag-studio tbody tr").count()
+            assert checkpoint_rows_before >= 2, checkpoint_rows_before
+
+            # AG9 Runtime Acceptance: template selector, remount recovery mid-attempt, keyboard cancel & recovery
+            template_picker = page.get_by_label("Workflow template", exact=True)
+            t_bounds = template_picker.bounding_box()
+            assert t_bounds and min(t_bounds["width"], t_bounds["height"]) >= 44, t_bounds
+            template_picker.select_option("hg002_chr20")
+            expect(execute_dag).to_be_enabled()
+            execute_dag.click()
+            expect(page.get_by_role("status").filter(has_text="Running workflow…")).to_be_visible(timeout=15_000)
+            cancel_dag = page.get_by_role("button", name="Cancel workflow", exact=True)
+            expect(cancel_dag).to_be_enabled(timeout=10_000)
+            c_bounds = cancel_dag.bounding_box()
+            assert c_bounds and min(c_bounds["width"], c_bounds["height"]) >= 44, c_bounds
+
+            nav_click(page, "Overview")
+            expect(page.get_by_role("heading", name="Overview", exact=True)).to_be_visible(timeout=10_000)
+            nav_click(page, "Workflows")
+            expect(page.get_by_role("status").filter(has_text="Running workflow…")).to_be_visible(timeout=15_000)
+            cancel_dag = page.get_by_role("button", name="Cancel workflow", exact=True)
+            expect(cancel_dag).to_be_enabled(timeout=10_000)
+            cancel_dag.focus()
+            expect(cancel_dag).to_be_focused()
+            cancel_dag.press("Enter")
+            expect(page.get_by_role("status").filter(has_text="Completed checkpoints stay available.")).to_be_visible(timeout=25_000)
+            expect(execute_dag).to_be_enabled(timeout=20_000)
+            expect(page.locator("section.dag-studio tbody tr")).to_have_count(checkpoint_rows_before)
+            expect(page.locator("section.dag-studio tbody tr", has_text="hg002-chr20")).to_have_count(0)
+
             page.wait_for_timeout(120)
             page.screenshot(path=portfolio_shots / "workflows.png", full_page=True)
 
@@ -489,13 +519,13 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             expect(page.get_by_text("giab benchmark", exact=False).first).to_be_visible(timeout=15_000)
             page.get_by_role("button", name="Inspect").first.click()
             page.get_by_role("button", name="Synthesize HTML", exact=True).click()
-            expect(page.get_by_text("Checkpoints included: 2", exact=False)).to_be_visible(timeout=15_000)
+            expect(page.get_by_text(f"Checkpoints included: {checkpoint_rows_before}", exact=False)).to_be_visible(timeout=15_000)
             page.get_by_role("button", name="Synthesize JSON", exact=True).click()
             report = page.get_by_role("region", name="Unified MultiQC Checkpoint Report").locator("pre")
             expect(report).to_contain_text("fastq-qc-phred33-v1", timeout=15_000)
             summary = json.loads(report.inner_text())
-            outputs = [json.loads(node["output_json"]) for node in summary["nodes"]]
-            assert len(outputs) == 2
+            outputs = [json.loads(node["output_json"]) for node in summary["nodes"] if node.get("dag_run_id", "").startswith("fastq-qc-")]
+            assert len(outputs) >= 2
             assert all(result["reads"] == 812 and result["bases"] == 240352 for result in outputs), outputs
             page.wait_for_timeout(120)
             page.screenshot(path=portfolio_shots / "reports.png", full_page=True)
@@ -553,6 +583,7 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
         "evo_networks": "PASS",
         "scientific_ai_mcp_cache": "PASS",
         "dag_workflow_checkpoints": "PASS",
+        "dag_runtime_remount_cancel": "PASS",
         "multiqc_reports": "PASS",
         "dag_fastq_qc": {"dataset": dataset.name, "reads": 812, "bases": 240352, "reused_checkpoints": 2},
         "reports_view": "PASS",

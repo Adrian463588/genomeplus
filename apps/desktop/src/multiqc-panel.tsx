@@ -51,7 +51,7 @@ export function MultiQcPanel({ projectId }: { projectId: number }) {
             Format: <strong>{payload.format.toUpperCase()}</strong> · Checkpoints included: {payload.node_count}
           </div>
           <pre className="inset" style={{ maxHeight: 200, overflow: 'auto' }}>
-            {payload.content.slice(0, 2500)}
+            {payload.content.slice(0, 32768)}
           </pre>
         </div>
       )}

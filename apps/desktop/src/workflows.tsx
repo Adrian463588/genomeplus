@@ -234,7 +234,7 @@ export function Workflows({ projectId, datasets, files, workflowRuns, onChanged 
         )}
       </section>
 
-      <DagStudioPanel key={projectId} projectId={projectId} datasets={datasets} />
+      <DagStudioPanel key={projectId} projectId={projectId} datasets={datasets} onChanged={onChanged} />
     </div>
   );
 }

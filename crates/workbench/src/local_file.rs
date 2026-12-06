@@ -64,12 +64,23 @@ pub fn open_regular(path: &Path) -> Result<File, Error> {
     Ok(file)
 }
 
-pub fn copy_and_hash(input: impl Read, mut output: impl Write) -> Result<(String, u64), Error> {
+pub fn copy_and_hash(input: impl Read, output: impl Write) -> Result<(String, u64), Error> {
+    copy_and_hash_until(input, output, || false)
+}
+
+pub(crate) fn copy_and_hash_until(
+    input: impl Read,
+    mut output: impl Write,
+    stop: impl Fn() -> bool,
+) -> Result<(String, u64), Error> {
     let mut input = input.take(MAX_IMPORT_BYTES + 1);
     let mut hasher = Sha256::new();
     let mut buffer = vec![0; 64 * 1024];
     let mut bytes = 0;
     loop {
+        if stop() {
+            return Err(Error::Cancelled);
+        }
         let used = input.read(&mut buffer)?;
         if used == 0 {
             break;

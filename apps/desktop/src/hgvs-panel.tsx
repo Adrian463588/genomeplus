@@ -86,7 +86,7 @@ export function VariantIntelligencePanel({
           <div>
             <h2 id="ag3-hgvs-head">HGVS Nomenclature Validator &amp; 3&apos; Normalizer</h2>
             <p className="muted">
-              Clean-room `R07 ferro-hgvs` grammar (`g.`, `c.`, `n.`, `r.`, `p.`, `m.`), SPDI/IVS diagnostics, and 3&apos; right-shift against local project FASTA.
+              Clean-room <code>R07 ferro-hgvs</code> grammar (<code>g.</code>, <code>c.</code>, <code>n.</code>, <code>r.</code>, <code>p.</code>, <code>m.</code>), SPDI/IVS diagnostics, and 3&apos; right-shift against local project FASTA.
             </p>
           </div>
         </header>
@@ -179,7 +179,7 @@ export function VariantIntelligencePanel({
           <div>
             <h2 id="ag3-dv-head">DeepVariant Model Registry, Species Guard &amp; gVCF Block Inspector</h2>
             <p className="muted">
-              `R02 google/deepvariant` (BSD-3-Clause) capability detection, published model provenance, non-human species guard, and `&lt;*&gt;` gVCF summaries.
+              <code>R02 google/deepvariant</code> (BSD-3-Clause) capability detection, published model provenance, non-human species guard, and <code>&lt;*&gt;</code> gVCF summaries.
             </p>
           </div>
           <button

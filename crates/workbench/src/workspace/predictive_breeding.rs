@@ -2,14 +2,15 @@ use super::{GblupRequest, Workspace, timestamp};
 use crate::{
     Error, breeding, pb, quantgen,
     store::{
-        domain_event, germplasm_accession, pb_model_card, pb_synthetic_scenario, pedigree_edge,
+        breeding_trial, domain_event, germplasm_accession, pb_model_card, pb_synthetic_scenario,
+        pedigree_edge,
     },
 };
 use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, ColumnTrait, EntityTrait, QueryFilter, QueryOrder,
     QuerySelect,
 };
-use std::path::Path;
+use std::{collections::HashSet, path::Path};
 
 impl Workspace {
     pub(crate) async fn emit_domain_event(
@@ -317,12 +318,20 @@ impl Workspace {
     }
 
     pub async fn seed_pb_datasets(&self, project_id: i64, asset_root: &Path) {
+        let existing_trials: HashSet<String> = breeding_trial::Entity::find()
+            .filter(breeding_trial::Column::ProjectId.eq(project_id))
+            .all(&self.0.db)
+            .await
+            .unwrap_or_default()
+            .into_iter()
+            .map(|t| t.trial_code)
+            .collect();
         let apple_g = asset_root.join("data/breeding/apple_phenology_germplasm.csv");
         if apple_g.is_file() {
             let _ = self.import_germplasm_csv(project_id, &apple_g).await;
         }
         let apple_p = asset_root.join("data/breeding/apple_phenology_phenotypes.csv");
-        if apple_p.is_file() {
+        if apple_p.is_file() && !existing_trials.iter().any(|t| t.starts_with("APPLE_")) {
             let _ = self
                 .import_phenotypes_csv(project_id, &apple_p, "Malus domestica")
                 .await;
@@ -336,7 +345,7 @@ impl Workspace {
             let _ = self.import_pedigree_csv(project_id, &sheep_ped).await;
         }
         let sheep_p = asset_root.join("data/breeding/sheep_soay_phenotypes.csv");
-        if sheep_p.is_file() {
+        if sheep_p.is_file() && !existing_trials.iter().any(|t| t.starts_with("SOAY_")) {
             let _ = self
                 .import_phenotypes_csv(project_id, &sheep_p, "Ovis aries")
                 .await;
@@ -346,7 +355,7 @@ impl Workspace {
             let _ = self.import_germplasm_csv(project_id, &rice_g).await;
         }
         let rice_p = asset_root.join("data/breeding/rice_dbn_phenotypes.csv");
-        if rice_p.is_file() {
+        if rice_p.is_file() && !existing_trials.iter().any(|t| t.starts_with("DBNRRC_")) {
             let _ = self
                 .import_phenotypes_csv(project_id, &rice_p, "Oryza sativa")
                 .await;
@@ -356,7 +365,7 @@ impl Workspace {
             let _ = self.import_germplasm_csv(project_id, &fix_g).await;
         }
         let fix_p = asset_root.join("fixtures/breeding/multi_species_phenotypes.csv");
-        if fix_p.is_file() {
+        if fix_p.is_file() && !existing_trials.contains("HERD_2025") {
             let _ = self
                 .import_phenotypes_csv(project_id, &fix_p, "Mixed Species")
                 .await;

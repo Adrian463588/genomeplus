@@ -82,7 +82,7 @@ export function ComparativeGenomics({ projectId, projectName, files }: Props) {
           <div>
             <h2 id="ag6-head">Comparative Genomics &amp; Orthology · {projectName}</h2>
             <p className="muted">
-              `R12 orthosnap` single-copy subgroup pruning with paralog ambiguity flagging and `R13 orthofisher` HMMER tblout import with SHA-256 sequence provenance.
+              <code>R12 orthosnap</code> single-copy subgroup pruning with paralog ambiguity flagging and <code>R13 orthofisher</code> HMMER tblout import with SHA-256 sequence provenance.
             </p>
           </div>
           <button type="button" disabled={Boolean(busy)} onClick={() => void refresh()}>
@@ -107,7 +107,7 @@ export function ComparativeGenomics({ projectId, projectName, files }: Props) {
           <div className="inset" style={{ marginTop: 0, display: 'grid', gap: 10 }}>
             <h3>Orthosnap Single-Copy Subgroups</h3>
             {treeFiles.length === 0 || fastaFiles.length === 0 ? (
-              <p className="muted">Register a Newick gene tree (`newick`) and matching FASTA proteome (`fasta`) in Samples &amp; files.</p>
+              <p className="muted">Register a Newick gene tree (<code>newick</code>) and matching FASTA proteome (<code>fasta</code>) in Samples &amp; files.</p>
             ) : (
               <>
                 <div className="field">
@@ -161,7 +161,7 @@ export function ComparativeGenomics({ projectId, projectName, files }: Props) {
           <div className="inset" style={{ marginTop: 0, display: 'grid', gap: 10 }}>
             <h3>Orthofisher HMMER tblout Import</h3>
             {tblFiles.length === 0 || fastaFiles.length === 0 ? (
-              <p className="muted">Register an HMMER `--tblout` file (`hmmer_tblout`) and proteome FASTA (`fasta`) to import filtered ortholog hits.</p>
+              <p className="muted">Register an HMMER <code>--tblout</code> file (<code>hmmer_tblout</code>) and proteome FASTA (<code>fasta</code>) to import filtered ortholog hits.</p>
             ) : (
               <>
                 <div className="field">
