@@ -64,7 +64,7 @@ pub struct MultiQcCheckpointRow {
 pub fn validate_dag(spec: &DagSpec) -> Result<DagValidationReport, Error> {
     if spec.dag_run_id.trim().is_empty() || spec.nodes.is_empty() || spec.nodes.len() > 32 {
         return Err(Error::Invalid(
-            "DAG specification requires a non-empty `dag_run_id` and 1 to 32 nodes.",
+            "DAG specification requires a non-empty dag_run_id and 1 to 32 nodes.",
         ));
     }
     let mut seen = HashSet::new();
@@ -342,7 +342,7 @@ pub fn build_multiqc_report(
             ))
         }
         _ => Err(Error::Invalid(
-            "MultiQC report format must be `html`, `json`, or `csv`.",
+            "MultiQC report format must be html, json, or csv.",
         )),
     }
 }
