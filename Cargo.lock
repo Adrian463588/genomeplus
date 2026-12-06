@@ -1565,7 +1565,7 @@ dependencies = [
 
 [[package]]
 name = "genomeplus"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "genomeplus-workbench",
  "serde",
@@ -1578,7 +1578,7 @@ dependencies = [
 
 [[package]]
 name = "genomeplus-workbench"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "flate2",

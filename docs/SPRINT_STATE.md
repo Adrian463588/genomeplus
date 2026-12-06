@@ -1,6 +1,6 @@
 # GenomePlus Sprint & Capability State Ledger
 
-Updated: 2026-12-06 (`v0.2.0` — All Core, Breeding, Predictive Breeding, and AG0–AG10 Runtime Acceptance checks verified end-to-end)
+Updated: 2026-12-06 (`v0.2.1` — Hidden Windows subprocess lifecycle, zero-popup WSL probes, AG0–AG10 Runtime & Breeding verified end-to-end)
 
 ## Final Verification Status
 - `cargo fmt --all -- --check`: PASS

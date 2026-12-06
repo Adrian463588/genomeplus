@@ -1,27 +1,27 @@
-# GenomePlus v0.2.0 (Core Genomics + Precision/Predictive Breeding + AG0–AG10 Runtime)
+# GenomePlus v0.2.1 (Windows Subprocess Lifecycle Hardening + Full Genomics, Breeding & AG0–AG10 Suite)
 
-This **unsigned** Windows x64 NSIS installer release (`GenomePlus_0.2.0_x64-setup.exe`, `6,230,397` bytes) packages the offline-first Windows bioinformatics workstation across Core Genomics (`GP-01..14`), Precision & Predictive Breeding (`B0..B8`, `PB0..PB10`), and **Advanced Genomics (`AG0..AG10`)** including AG9 live attempt cancellation, remount recovery, and local WSL2 HG002 GRCh38 chr20 alignment & small-variant calling over a **25-domain-table / 33-total-table** SeaORM SQLite WAL + FTS5 schema (`m20261205_000001..000009`).
+This **unsigned** Windows x64 NSIS installer release (`GenomePlus_0.2.1_x64-setup.exe`, `6,235,882` bytes) eliminates all background Windows Terminal / Console host window spawning and `[error 2147942632 (0x800700e8) when launching '"wsl" --status']` from GUI probes while packaging all Core Genomics (`GP-01..14`), Precision & Predictive Breeding (`B0..B8`, `PB0..PB10`), and **Advanced Genomics (`AG0..AG10` + AG9 Runtime)** modules.
 
 ## Release Artifacts (`SHA256SUMS.txt`)
 
-- `GenomePlus_0.2.0_x64-setup.exe` (`6,230,397` bytes): `df6813dc17acf7d5f2825c32c9e23cbe84f4422876a6ffaa322360c128ff0ad7`
-- `GenomePlus.exe` (`28,432,384` bytes): `ffa5a73ee9514dac87f7bdc3897e4c13f341fca8d8da42a6cdc2594ce3a82702`
-- `SBOM.json` (`213,695` bytes, CycloneDX 1.6, `430` components): `572e88db61b8cc2dfcee6dc627f0eb49de075923dfec9dcb3140d622f3aea9d7`
+- `GenomePlus_0.2.1_x64-setup.exe` (`6,235,882` bytes): `cdc871be84f95516ec87104e456fa8c7f2801f8eeaee02dcbe21fc671c86649b`
+- `GenomePlus.exe` (`28,444,160` bytes): `f9b33663d1973db5af19b54d3d9843f53af455a0f1af19ed19607c08c14b1a19`
+- `SBOM.json` (`213,695` bytes, CycloneDX 1.6, `430` components): `acdbd6517f3b16d401fd39a793200a38fe8b18e02b1f21333cfcffb0fbacd5c2`
 
-## What's New in `v0.2.0`
+## What's New in `v0.2.1`
 
-- **AG9 Runtime Acceptance (`PRD_AG9.md`):** Server-issued `attempt_id` tracking (`dag_active_run`), project-scoped live cancellation (`dag_cancel_run`) that preserves prior checkpoints, commit-only publishing of `hg002-aligned.bam` + `hg002-called.vcf.gz` (and `.bai`/`.tbi`), local WSL `Ubuntu-22.04` `minimap2`/`samtools`/`bcftools` execution matching GIAB chr20 concordance (`98,273` bases, `182` SNV TP, `38` Indel TP, `1` Indel FP, `5` Indel FN), and WebView2 remount/recovery UI.
-- **Breeding Demo Idempotency:** `provision_breeding_demo` and `seed_pb_datasets` check existing `breeding_trial` codes before importing demo phenotype files, preventing duplicate rows across repeated provisioning.
-- **UI & Report Polish:** Syncs active `Workflow template` state when remounting `Workflows` mid-run, expands MultiQC JSON preview cap to 32 KiB, and replaces raw Markdown backticks in JSX prose with semantic `<code>` spans.
+- **Zero-Popup Subprocess Lifecycle (`process_util.rs`):** Routes all 17 backend child spawns (`wsl.exe`, `python.exe`, `docker`, `hmmsearch`, `bwa-mem3`, and HG002 DAG worker) through `hidden_command` (`CREATE_NO_WINDOW = 0x08000000`, `Stdio::null()` stdin, canonical `%SystemRoot%\System32\wsl.exe`), bounded concurrent pipe draining, Win32 `JobGuard` process-tree cleanup on timeout (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`), and a 15-second `wsl_is_available` probe cache.
+- **Clean Diagnostic & UI Copy:** Removed literal Markdown backticks from user-facing Rust capability and validation strings across `comparative.rs`, `deepvariant.rs`, `seq_engine.rs`, `dag_workflow.rs`, `hgvs.rs`, `network.rs`, `regulatory.rs`, and `evo_network.rs`.
+- **Zero-Popup Live Verification:** `scripts/native_smoke.py` asserts live Win32 `CASCADIA_HOSTING_WINDOW_CLASS` and `ConsoleWindowClass` window counts remain unchanged across all 18 screens (`terminal_windows_spawned: 0`).
 
-## Highlights & Verification
+## Verification & Hardening
 
-- **All 18 Live Desktop Screens Verified (`scripts/native_smoke.py`):** Zero page errors (`page_errors: []`) and zero responsive overflow (`320px..1920px`) across Core Genomics, Dataset Hub, Sequence engine, Variants/g.HGVS/gVCF, Cohort explorer, Comparative genomics, Evolution & networks, Scientific AI, Typed DAG Workflow Studio (FASTQ QC + checkpoint reuse + live `hg002_chr20` remount/cancel/recovery), Unified MultiQC Reports, Precision/Predictive Breeding (`269` acc / `114` trials / `11,915` obs BrAPI v2.1 roundtrip), and isolated local Ollama (`127.0.0.1:11435`, `OLLAMA_NO_CLOUD=1`).
-- **Rust & Web Tests:** **71/71** workspace Rust unit/integration + **4/4** `--ignored` (real WSL HG002 DAG concordance `94.43s`, real breeding datasets, isolated Ollama) + **8/8** Playwright responsive/theme tests passing (`cargo-audit --no-fetch`: `0` vulnerabilities across `560` crates; `1` transitive unmaintained `chrono 0.4.45` warning).
-- **Binary Hardening (`rea`):** ASLR (`dynamic_base`, `high_entropy_va`), `nx_compat`, `guard_cf: enabled`, `cfg_instrumented: enabled`, `native.debug_companions: 0`, `native.pdb_path: 0`, `audit_release_exposure exposed: 0` (`ev_fd766801...`, `ev_4bb79014...`).
+- **Rust & Web Tests:** **74/74** workspace unit/integration tests (including 3/3 `process_lifecycle` timeout/tree-kill/WSL tests) + **4/4** `--ignored` (real WSL HG002 DAG concordance `41.86s`, real breeding datasets, isolated Ollama) + **8/8** Playwright tests passing (`cargo-audit --no-fetch`: `0` vulnerabilities across `560` crates; `1` allowed unmaintained `chrono 0.4.45` warning).
+- **All 18 Live Desktop Screens (`docs/evidence/ag10/native-smoke-v0.2.1.json`):** Zero page errors (`page_errors: []`), `terminal_windows_spawned: 0`, `320–1920 px`, BrAPI v2.1 roundtrip (`269` acc / `114` trials / `11,915` obs), AG9 live `hg002_chr20` remount & keyboard cancel, and isolated `OLLAMA_NO_CLOUD=1` inference.
+- **Binary Hardening (`rea`):** ASLR (`dynamic_base`, `high_entropy_va`), `nx_compat`, `guard_cf: enabled`, `cfg_instrumented: enabled`, `native.debug_companions: 0`, `native.pdb_path: 0`, `audit_release_exposure exposed: 0` (`ev_4e5fd54f...`, `ev_4bdeda82...`).
 
 ## Requirements & Transparency
 
-- Windows 10/11 (x64) with Microsoft Edge WebView2 Runtime. Local WSL `Ubuntu-22.04` + pinned HTS tools + provisioned `output/hg002-region-verified` are required to execute the `hg002_chr20` DAG template.
-- **Unsigned installer (`authenticode_present: disabled`) & local verification (`no_clean_vm`)**: Windows SmartScreen may warn until Authenticode code signing is added; verify SHA-256 digests against `SHA256SUMS.txt` before execution. External clean-VM installer testing was not run in this environment.
-- Optional third-party binaries (`bwa-mem3`, `deepvariant`, `hmmsearch`) are probed dynamically and reported as `unavailable` when absent; offline `PyDESeq2 0.5.4`, `anndata 0.13.5`, and loopback `Ollama` (`OLLAMA_NO_CLOUD=1`) work when locally provisioned.
+- Windows 10/11 (x64) with Microsoft Edge WebView2 Runtime. Local WSL `Ubuntu-22.04` + pinned HTS tools + provisioned `output/hg002-region-verified` are required to execute `hg002_chr20`.
+- **Unsigned installer (`authenticode_present: disabled`) & local verification (`no_clean_vm`)**: Windows SmartScreen may warn until Authenticode code signing is added; verify SHA-256 digests against `SHA256SUMS.txt` before execution.
+- Optional third-party binaries (`bwa-mem3`, `deepvariant`, `hmmsearch`) are probed silently without popping terminal windows and reported as `unavailable` when absent.

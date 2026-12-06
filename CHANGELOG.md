@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 (2026-12-06 — Hidden Windows Subprocess Lifecycle, Zero-Popup WSL Probes & Copy Polish)
+
+- **Windows Terminal / `0x800700e8` Fix:** Diagnosed excessive Windows Terminal popups and `[error 2147942632 (0x800700e8) when launching '"wsl" --status']` as GUI-subsystem child console spawns without `CREATE_NO_WINDOW`. Added `crates/workbench/src/process_util.rs` (`CREATE_NO_WINDOW = 0x0800_0000`, `Stdio::null()` stdin, canonical `%SystemRoot%\System32\wsl.exe`, concurrent bounded pipe draining, Win32 `JobGuard` process-tree cleanup on timeout, and 15s cached `wsl_is_available`), and migrated all 17 `Command::new(...)` calls across `benchmark.rs`, `comparative.rs`, `deepvariant.rs`, `rnaseq.rs`, `sc_sparse.rs`, `seq_engine.rs`, and `workspace/dag_hg002.rs`.
+- **Python & E2E Process Verification:** Added `CREATE_NO_WINDOW` to helper runners (`scripts/eval_assistant.py`, `scripts/verify_breeding.py`, `scripts/verify_pb.py`) and extended `scripts/native_smoke.py` with live Win32 `CASCADIA_HOSTING_WINDOW_CLASS` / `ConsoleWindowClass` enumeration verifying `terminal_windows_spawned: 0`.
+- **Backend Copy & Traceability:** Replaced remaining literal Markdown backticks in user-facing Rust diagnostics/capabilities (`comparative.rs`, `deepvariant.rs`, `seq_engine.rs`, `dag_workflow.rs`, `hgvs.rs`, `network.rs`, `regulatory.rs`, `workspace/evo_network.rs`) and checked off verified AG1 delivery boxes (`PRD_AG1.md`).
+- **Verification (`v0.2.1`):** **74/74** Rust workspace tests (incl. 3/3 new `process_lifecycle` tests) + **4/4** `--ignored` real-data/HG002/Ollama tests + **8/8** Playwright tests + `cargo-audit --no-fetch` (`0` vulnerabilities) + live 18-screen WebView2 smoke (`docs/evidence/ag10/native-smoke-v0.2.1.json`, `terminal_windows_spawned: 0`, `page_errors: []`) + `rea` CFG hardening/exposure verification.
+
 ## 0.2.0 (2026-12-06 — AG9 Runtime Acceptance, Live DAG Cancel, HG002 chr20 & Breeding Demo Idempotency)
 
 - **AG9 Runtime Acceptance & HG002 chr20 Pipeline:** Added attempt-scoped live DAG cancellation (`dag_active_run`, `dag_cancel_run`, `local_file::copy_and_hash_until`), local WSL `Ubuntu-22.04` `minimap2`/`samtools`/`bcftools` alignment & small-variant calling runtime (`workspace/dag_hg002.rs`, `scripts/hg002_dag_worker.py`) with pinned asset verification, commit-only publishing of aligned BAM/called VCF/indexes (`RUNNING -> COMMITTING`), and FigCraft runtime spec (`design/workflow-runtime.figcraft`).
