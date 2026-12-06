@@ -845,7 +845,7 @@ function ProjectWorkspace({
           <ScientificAi projectId={projectId} projectName={project.name} files={files} />
         </Suspense>
       )}
-      {tab === 'workflows' && <Workflows projectId={projectId} files={files} workflowRuns={workflowRuns} onChanged={load} />}
+      {tab === 'workflows' && <Workflows projectId={projectId} datasets={datasets} files={files} workflowRuns={workflowRuns} onChanged={load} />}
       {tab === 'reports' && <Reports projectId={projectId} projectName={project.name} runs={runs} workflowRuns={workflowRuns} datasets={datasets} />}
       {tab === 'assistant' && <Assistant projectId={projectId} runId={completed} qcRuns={runs} workflowRuns={workflowRuns} />}
       {tab === 'settings' && <Settings theme={theme} onThemeChange={onThemeChange} />}

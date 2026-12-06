@@ -1,5 +1,5 @@
 # AG9 — Workflow studio
-Status: PASSED (2026-12-05). Dependencies: AG2–AG8 as enabled.
+Status: FASTQ QC execution and checkpoint reporting implemented. Alignment and variant-calling DAG steps remain unavailable. Dependencies: AG2–AG8 as enabled.
 ## Objective
 Typed DAG, checkpoint/recovery, unified scientific reports.
 ## References
@@ -20,4 +20,4 @@ Cycle rejection, cancel descendants, resume hashes, export consistency. Existing
 ## Risks
 Missing upstream licenses, unsupported runtime or absent dataset blocks dependent tasks. Record exact cause; continue independent work.
 ## Evidence
-Verified `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test --workspace --offline --locked` (`65/65` PASS incl. `ag9_workflow_dag`), `dag-check run-demo`, and `apps/desktop` (`typecheck`, `build`, `test:e2e` `8/8` PASS). Evidence: [verification.md](../../../../evidence/ag9/verification.md).
+The scheduler validates any supported graph topology. The project execution path accepts `fastq_qc` and `aggregate_report`, checks artifact ownership and source SHA-256, and persists results only when execution succeeds. `dag-check run-demo` exercises scheduler planning. Evidence is recorded in [verification.md](../../../evidence/ag9/verification.md).
