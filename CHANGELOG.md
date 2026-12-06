@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased (`AG0–AG10` Computational Biology Workstation Expansion)
+## 0.2.0 (2026-12-06 — AG9 Runtime Acceptance, Live DAG Cancel, HG002 chr20 & Breeding Demo Idempotency)
+
+- **AG9 Runtime Acceptance & HG002 chr20 Pipeline:** Added attempt-scoped live DAG cancellation (`dag_active_run`, `dag_cancel_run`, `local_file::copy_and_hash_until`), local WSL `Ubuntu-22.04` `minimap2`/`samtools`/`bcftools` alignment & small-variant calling runtime (`workspace/dag_hg002.rs`, `scripts/hg002_dag_worker.py`) with pinned asset verification, commit-only publishing of aligned BAM/called VCF/indexes (`RUNNING -> COMMITTING`), and FigCraft runtime spec (`design/workflow-runtime.figcraft`).
+- **Workflows & Reports UI Recovery:** Updated `apps/desktop/src/dag-studio-panel.tsx`, `apps/desktop/src/workflows.tsx`, and `apps/desktop/src/multiqc-panel.tsx` with `Workflow template` (`fastq_qc` / `hg002_chr20`), active-attempt polling & template restoration across panel remounts, 44 px keyboard-accessible `Cancel workflow` controls, and 32 KiB bounded MultiQC JSON preview.
+- **Breeding Demo Idempotency & UI Code-Span Cleanup:** Guarded `provision_breeding_demo` (`crates/workbench/src/workspace.rs`) and `seed_pb_datasets` (`crates/workbench/src/workspace/predictive_breeding.rs`) by existing `breeding_trial` codes so repeated provisioning preserves `11,915` observations without duplicating rows, and replaced raw Markdown backticks in user-visible JSX text with semantic `<code>` tags across `dataset-hub.tsx`, `seq-engine.tsx`, `hgvs-panel.tsx`, `cohort-explorer.tsx`, `sc-sparse-panel.tsx`, `comparative.tsx`, and `evo-networks.tsx`.
+- **Verification (`v0.2.0`):** Verified **71/71** Rust workspace tests + **4/4** `--ignored` real-dataset/HG002/Ollama tests (incl. `hg002_real_dag_matches_recorded_concordance` at `98,273` bases, `182` SNV TP, `38` Indel TP, `1` Indel FP, `5` Indel FN) + **8/8** Playwright tests + `cargo-audit --no-fetch` (`0` CVEs) + live 18-screen WebView2 runtime smoke (`docs/evidence/ag9/native-runtime-smoke.json`, `page_errors: []`).
+
+## 0.1.0 (`AG0–AG10` Computational Biology Workstation Expansion & GP-PB)
 
 - **AG0 (Reference Engineering & Golden Baseline Lock):** Pinned 14 upstream repositories (`R01..R14`), audited SPDX licenses (`GPL-3` quarantined on `R05`/`R09`/`R10`; zero `axum` from `R07`), authored `ADR-003`, and locked Golden Baseline regression checks.
 - **AG1 (Offline Dataset Hub, `R01 mona`):** Added `dataset_hub.rs`, additive migration `m20261205_000005_ag1_dataset_hub` (`dataset_releases`, `dataset_files`), atomic CAS cache staging, presigned URL credential redaction, `dataset-check` CLI, 8 typed Tauri IPCs, grouped sidebar navigation, and lazy `DatasetHub` UI (`3.07 kB` gzip).

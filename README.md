@@ -4,7 +4,7 @@
 
 **Offline-first Windows x64 bioinformatics & predictive breeding research workstation** built with Rust (`Edition 2024`), Tauri v2, SeaORM/SQLite (WAL + FTS5), and React 19 + TypeScript.
 
-[Download v0.1.0](#download-for-windows) · [Overview & Screenshots](#workbench-screens) · [Breeding Modules](#precision--predictive-breeding) · [CLI](#standalone-cli) · [Database ERD](#database-schema-erd) · [User Flow](#application-user-flow) · [Development](#getting-started) · [Evidence](#scientific-validation)
+[Download v0.2.0](#download-for-windows) · [Overview & Screenshots](#workbench-screens) · [Breeding Modules](#precision--predictive-breeding) · [CLI](#standalone-cli) · [Database ERD](#database-schema-erd) · [User Flow](#application-user-flow) · [Development](#getting-started) · [Evidence](#scientific-validation)
 
 > [!WARNING]
 > **Research use only.** GenomePlus is not a medical device and must not be used for clinical diagnosis, treatment guidance, or prescriptive mate ranking. Always verify release checksums (`SHA256SUMS.txt`) and downstream findings independently.
@@ -28,17 +28,17 @@
 > [!NOTE]
 > Runs strictly offline on **Windows 10 / Windows 11 (x64)** with Microsoft Edge WebView2 Runtime. `Ollama` (local AI explanations) and `PyDESeq2` (differential expression) are optional runtimes; all Rust bioinformatics & breeding engines run standalone.
 
-| Release Artifact (`v0.1.0`) | Size (bytes) | SHA-256 Digest (`SHA256SUMS.txt`) |
+| Release Artifact (`v0.2.0`) | Size (bytes) | SHA-256 Digest (`SHA256SUMS.txt`) |
 | --- | --- | --- |
-| [`GenomePlus_0.1.0_x64-setup.exe`](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/GenomePlus_0.1.0_x64-setup.exe) (NSIS Installer) | `6,145,238` | `bbf3c139071d5d3bdba274a2b41739570a855f476df7316aeecd9f438610d165` |
-| `GenomePlus.exe` (Hardened Standalone PE) | `28,175,872` | `04ae72f6d8a640ef7ae8e62c54f1b1323b06a6f4b872908100690ec96e38dee1` |
-| [`SBOM.json`](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/SBOM.json) (CycloneDX 1.6, 513 components) | `164,896` | `d4a54cd1c703aac8e0b94b81add4a7b16895f02e8fff17f17beda3a96a667c4e` |
+| [`GenomePlus_0.2.0_x64-setup.exe`](https://github.com/Adrian463588/genomeplus/releases/download/v0.2.0/GenomePlus_0.2.0_x64-setup.exe) (NSIS Installer) | `6,230,397` | `df6813dc17acf7d5f2825c32c9e23cbe84f4422876a6ffaa322360c128ff0ad7` |
+| `GenomePlus.exe` (Hardened Standalone PE) | `28,432,384` | `ffa5a73ee9514dac87f7bdc3897e4c13f341fca8d8da42a6cdc2594ce3a82702` |
+| [`SBOM.json`](https://github.com/Adrian463588/genomeplus/releases/download/v0.2.0/SBOM.json) (CycloneDX 1.6, 430 components) | `213,695` | `572e88db61b8cc2dfcee6dc627f0eb49de075923dfec9dcb3140d622f3aea9d7` |
 
-- **Release page**: [GenomePlus v0.1.0](https://github.com/Adrian463588/genomeplus/releases/tag/v0.1.0) · [Checksums (`SHA256SUMS.txt`)](https://github.com/Adrian463588/genomeplus/releases/download/v0.1.0/SHA256SUMS.txt)
+- **Release page**: [GenomePlus v0.2.0](https://github.com/Adrian463588/genomeplus/releases/tag/v0.2.0) · [Checksums (`SHA256SUMS.txt`)](https://github.com/Adrian463588/genomeplus/releases/download/v0.2.0/SHA256SUMS.txt)
 - **Signing notice**: Currently **unsigned** (no Authenticode certificate; Windows SmartScreen may warn until signed, and external clean-VM installer testing has not yet been run). Verify before running:
 
 ```powershell
-Get-FileHash .\GenomePlus_0.1.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\GenomePlus_0.2.0_x64-setup.exe -Algorithm SHA256
 ```
 
 - **Optional runtimes**: Local Ollama (`OLLAMA_NO_CLOUD=1` on `http://127.0.0.1:11434`) and local Python with `pydeseq2==0.5.4`, `pandas`, `numpy`, `scikit-learn`.
@@ -77,7 +77,7 @@ All screenshots below were captured directly from the live packaged Windows exec
 | **12. Research · Comparative genomics** | `R12 orthosnap` single-copy subgroup pruning with paralog ambiguity flagging & `R13 orthofisher` HMMER `--tblout` import with SHA-256 sequence provenance. |
 | **13. Research · Evolution & networks** | Clean-room Newick↔PhyloXML tree explorer (keyboard arrow navigation), distance-filtered evidence networks, and explicit non-causal transmission disclaimers. |
 | **14. Research · Scientific AI** | Held-out chromosome/group split evaluator with `E_SPLIT_LEAKAGE` audit & null control, plus offline-first plant MCP snapshot cache (`E_EGRESS_DISABLED`) + prompt sanitizer. |
-| **15. Workflows · Workflows** | GIAB HG002 benchmarks (`F1 = 1.0000` SNV / `0.9268` Indel), job queue, and clean-room Typed DAG Workflow Studio with SHA-256 checkpoints & descendant cancellation. |
+| **15. Workflows · Workflows** | GIAB HG002 benchmarks (`F1 = 1.0000` SNV / `0.9268` Indel), job queue, and clean-room Typed DAG Workflow Studio with FASTQ QC & HG002 chr20 templates, live `Cancel workflow`, remount recovery & commit-only BAM/VCF publishing. |
 | **16. Workflows · Reports** | Unified export ledger across QC and workflows plus Unified MultiQC HTML/JSON/CSV checkpoint report synthesizer. |
 | **17. Assistant · Research assistant** | Local Ollama (`127.0.0.1`, `OLLAMA_NO_CLOUD=1`) grounded in 50 FTS5 KB notes (`KB-001`..`KB-050`) + verified run facts with refusal & citation guards. |
 | **18. Utilities · Settings** | `System`/`Light`/`Dark` themes, SQLite WAL/FTS5 info + atomic `VACUUM INTO` backup, local runtime probe, redacted audit log. |
@@ -121,10 +121,10 @@ All screenshots below were captured directly from the live packaged Windows exec
 #### Advanced genetics
 ![Advanced genetics screen](docs/screenshots/advanced-genetics.png)
 
-#### Workflows (GIAB HG002 + Typed DAG Checkpoints)
+#### Workflows (GIAB HG002 + Typed DAG Runtime & Checkpoints)
 ![Workflows screen](docs/screenshots/workflows.png)
 
-Import a FASTQ into the current project, select it under **Project FASTQ**, then choose **Execute / Resume DAG**. The workflow computes FASTQ quality metrics and aggregates read and base counts. Repeating the same run reuses verified checkpoints. **Advanced DAG specification** accepts `fastq_qc` (one `artifact_id`, no dependencies) and `aggregate_report` (one or more FASTQ QC dependencies). Other step kinds can be topology-validated and require a compatible executor to run. Reports can include historical checkpoints marked `plan_only`.
+Select a **Workflow template** (`FASTQ QC and summary` or `HG002 chr20 alignment and variant calling`) and choose **Execute / Resume DAG**. Active runs expose attempt-scoped **Cancel workflow** controls (preserving completed checkpoints and restoring active state if you switch views and return), while completed HG002 runs publish aligned BAM, called VCF, and indexes only when the full attempt commits. **Advanced DAG specification** continues to accept custom typed DAG JSON.
 
 #### Reports (Unified Exports + MultiQC Synthesizer)
 ![Reports screen](docs/screenshots/reports.png)
@@ -147,7 +147,7 @@ Implemented in pure Rust ([breeding.rs](crates/workbench/src/breeding.rs), [quan
 
 | Inner Tab | Capabilities & Explicit Scientific Safeguards |
 | --- | --- |
-| **Germplasm & trials** | MIAPPE CSV & BrAPI v2.1 registry (`269` accessions, `114` trials, `43,570` observations in demo); idempotent JSON bundle export/import roundtrip up to `32 MiB` / `50,000` records ([spec](specs/breeding-bundle-roundtrip.md)). |
+| **Germplasm & trials** | MIAPPE CSV & BrAPI v2.1 registry (`269` accessions, `114` trials, `11,915` deduplicated observations in demo); idempotent JSON bundle export/import roundtrip up to `32 MiB` / `50,000` records ([spec](specs/breeding-bundle-roundtrip.md)). |
 | **Parent compare & sandbox** | Blocks cross-species crosses (`Bos taurus × Ovis aries`), ploidy mismatches (`4x × 2x`), and ambiguous geographic/shorthand names without cultivars (`Kintamani`, `Gayo`, `IRC45`, `140X`); aligns observed parent traits strictly by `(trait_name, unit)` with `Missing` preserved and zero composite rankings; runs clean-room `AlphaSimR`-aligned `SplitMix64` Mendelian simulations over 1–20 fictional `SYN-LOC-*` loci (`SYN-*` IDs kept disjoint). |
 | **Quantitative genetics** | Bounded dosage QC & 2-bit/`i8`/`f64` memory sizing, VanRaden (2008) Method 1 GRM (rejecting `ploidy != 2`), cyclic Jacobi PCA, pairwise LD $r^2$, and OLS GWAS with PC covariates + BH FDR + $\lambda_{\text{GC}}$. |
 | **Prediction & G×E** | Leakage-free Grouped K-Fold & LOEO GBLUP CV, Finlay-Wilkinson G×E environment stability, and **Retrospective Model Cards** benchmarking GBLUP against fold-wise training-mean naive baselines (RMSE/MAE, skill score, mean bias, OLS calibration slope, empirical 90% coverage). |
@@ -473,8 +473,8 @@ npm --prefix apps/desktop run tauri -- build -- --offline --locked
 | Precision Breeding | Mrode, Dryad Equus, Rice, CIMMYT Wheat (`6x`) | Henderson $A$ delta `0.0`; GRM/GWAS/GBLUP `<= 2.13e-14`; `ploidy != 2` block | [python-crosscheck.json](docs/evidence/breeding/python-crosscheck.json) |
 | Predictive Breeding (`GP-PB`) | Zenodo Apple (`4912025`), Mango (`24826295`), Soay Sheep (`5004228`), Rice (`21775417`), CQI (`1,338`) | Sandbox diff `0.0`, Model Card LOEO `model_rmse=0.4203` vs `baseline_rmse=0.7826` (`skill=0.7116`), Soay `F0..F2`, CQI `378` origins / `28` cultivars | [python-crosscheck.json](docs/evidence/pb/python-crosscheck.json) · [verification.md](docs/evidence/pb/verification.md) |
 | Grounded Bilingual AI (`58` cases) | `KB-001`..`KB-050` (`OLLAMA_NO_CLOUD=1`) | `gemma4:e2b` **57/58 (98.28%)**, `qwen2.5-coder:3b` **55/58 (94.83%)**, **100%** valid citations | [ai-eval-58.json](docs/evidence/pb/ai-eval-58.json) |
-| Live Packaged WebView2 Smoke (`v0.1.0`) | `GenomePlus.exe` (`28,175,872` B) across all 18 screens | All 18 menus, BrAPI (`269` acc / `114` trials / `11,915` obs), `SYN-*` sandbox, Dataset Hub, Sequence engine, Cohort explorer, Comparative, Evo networks, SciAI MCP, DAG + MultiQC, isolated Ollama (`127.0.0.1:11435`), `320–1920 px`, `page_errors: []` | [native-smoke.json](docs/evidence/ag10/native-smoke.json) |
-| Advanced Genomics (`AG0–AG10`) | `R01–R14` upstream fixtures, `tol_156.xml`, `OG0000005`, *S. cerevisiae* R64, `average-graph-links.csv` | **65/65** Rust unit/integration + **3/3** ignored real-dataset/Ollama + **8/8** Playwright PASS; CFG hardened MSVC binaries verified via `rea` (`guard_cf: enabled`, `exposed: 0`) | [ag10/verification.md](docs/evidence/ag10/verification.md) · [ag10/benchmarks.md](docs/evidence/ag10/benchmarks.md) |
+| Live Packaged WebView2 Smoke (`v0.2.0`) | `GenomePlus.exe` (`28,432,384` B) across all 18 screens | All 18 menus, BrAPI (`269` acc / `114` trials / `11,915` obs), `SYN-*` sandbox, Dataset Hub, Sequence engine, Cohort explorer, Comparative, Evo networks, SciAI MCP, DAG + live `hg002_chr20` remount/cancel + MultiQC, isolated Ollama (`127.0.0.1:11435`), `320–1920 px`, `page_errors: []` | [native-runtime-smoke.json](docs/evidence/ag9/native-runtime-smoke.json) |
+| Advanced Genomics (`AG0–AG10` + AG9 Runtime) | `R01–R14` upstream fixtures, `tol_156.xml`, `OG0000005`, *S. cerevisiae* R64, HG002 chr20 (`WSL2`) | **71/71** Rust unit/integration + **4/4** ignored real-dataset/HG002/Ollama + **8/8** Playwright PASS; CFG hardened MSVC binaries verified via `rea` (`guard_cf: enabled`, `exposed: 0`) | [ag9/verification.md](docs/evidence/ag9/verification.md) · [ag10/verification.md](docs/evidence/ag10/verification.md) |
 
 <details>
 <summary><strong>Governance, dataset manifests & upstream references</strong></summary>
@@ -489,7 +489,7 @@ npm --prefix apps/desktop run tauri -- build -- --offline --locked
 
 ## Security, Licensing & Maintainer
 
-- **PE Binary & DB Hardening (`rea`)**: ASLR (`DYNAMIC_BASE`, `HIGH_ENTROPY_VA`), `NX_COMPAT`, Control Flow Guard (`guard_cf: enabled`, `cfg_instrumented`), stripped CodeView PDB paths (`/DEBUG:NONE`), `0` debug/map companions (`audit_release_exposure exposed: 0`), `GenomePlus.exe` SHA-256 `04ae72f6d8a640ef7ae8e62c54f1b1323b06a6f4b872908100690ec96e38dee1`, and verified `25` domain tables (`33` total tables across `000001..000009`). See [rea-audit.md](docs/evidence/security/rea-audit.md).
+- **PE Binary & DB Hardening (`rea`)**: ASLR (`DYNAMIC_BASE`, `HIGH_ENTROPY_VA`), `NX_COMPAT`, Control Flow Guard (`guard_cf: enabled`, `cfg_instrumented`), stripped CodeView PDB paths (`/DEBUG:NONE`), `0` debug/map companions (`audit_release_exposure exposed: 0`), `GenomePlus.exe` (`v0.2.0`) SHA-256 `ffa5a73ee9514dac87f7bdc3897e4c13f341fca8d8da42a6cdc2594ce3a82702`, and verified `25` domain tables (`33` total tables across `000001..000009`). See [rea-audit.md](docs/evidence/security/rea-audit.md).
 - **App & Supply-Chain Security**: CSP `default-src 'none'`, empty UI permissions outside scoped IPC, symlink/traversal guards, CSV formula neutralization, `cargo-audit --no-fetch` with `0` vulnerabilities (1 transitive `chrono` unmaintained advisory), and single minimal CI workflow ([.github/workflows/ci.yml](.github/workflows/ci.yml)). See [SECURITY.md](SECURITY.md) & [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Licensing**: Explicit repository `LICENSE` pending maintainer selection; third-party notices and clean-room algorithmic notes (`AlphaSimR` MIT; `AGHmatrix`/`sommer` specification-only notes) are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Maintainer**: [@Adrian463588](https://github.com/Adrian463588) · [CITATION.cff](CITATION.cff) · [CONTRIBUTING.md](CONTRIBUTING.md)
