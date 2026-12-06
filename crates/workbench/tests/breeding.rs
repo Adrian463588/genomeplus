@@ -159,6 +159,11 @@ async fn migration_000003_and_breeding_entities_persist() {
         .provision_breeding_demo(project.id, &repo_root())
         .await
         .unwrap();
+    let overview_again = ws
+        .provision_breeding_demo(project.id, &repo_root())
+        .await
+        .unwrap();
+    assert_eq!(overview.phenotype_count, overview_again.phenotype_count);
     assert!(!overview.trait_evidence.is_empty());
     assert!(!overview.pedigree_edges.is_empty());
 

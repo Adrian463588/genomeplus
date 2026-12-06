@@ -94,9 +94,9 @@ export function SparseSingleCellPanel({ projectId, files }: Props) {
     <section className="paper" aria-labelledby="ag5-sc-head">
       <header className="panel-head">
         <div>
-          <h2 id="ag5-sc-head">Bounded Sparse Single-Cell &amp; H5AD Omics (`R08 brisc` Adaptation)</h2>
+          <h2 id="ag5-sc-head">Bounded Sparse Single-Cell &amp; H5AD Omics (<code>R08 brisc</code> Adaptation)</h2>
           <p className="muted">
-            Streams MatrixMarket (`.mtx`/`.mtx.gz`) natively in Rust (5M NNZ guard) or `.h5ad` via local `anndata`/`h5py`, computing log1p-CP10K HVG PCA and deterministic pseudobulk.
+            Streams MatrixMarket (<code>.mtx</code>/<code>.mtx.gz</code>) natively in Rust (5M NNZ guard) or <code>.h5ad</code> via local <code>anndata</code>/<code>h5py</code>, computing log1p-CP10K HVG PCA and deterministic pseudobulk.
           </p>
         </div>
       </header>
@@ -117,7 +117,7 @@ export function SparseSingleCellPanel({ projectId, files }: Props) {
 
       {scFiles.length === 0 ? (
         <p className="inset">
-          Register a MatrixMarket (`.mtx` / `.mtx.gz`) or `.h5ad` count matrix under <strong>Samples &amp; files</strong> to run sparse single-cell clustering.
+          Register a MatrixMarket (<code>.mtx</code> / <code>.mtx.gz</code>) or <code>.h5ad</code> count matrix under <strong>Samples &amp; files</strong> to run sparse single-cell clustering.
         </p>
       ) : (
         <>

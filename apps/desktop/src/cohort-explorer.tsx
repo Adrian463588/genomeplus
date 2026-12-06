@@ -109,7 +109,7 @@ export function CohortExplorer({ projectId, projectName, files }: Props) {
           <div>
             <h2 id="ag4-head">Cohort Genotype–Phenotype Explorer · {projectName}</h2>
             <p className="muted">
-              GPF-adapted (`R05`) typed queries across project germplasm, unit-isolated trait observations, pedigree cycles, and trio VCF inheritance.
+              GPF-adapted (<code>R05</code>) typed queries across project germplasm, unit-isolated trait observations, pedigree cycles, and trio VCF inheritance.
             </p>
           </div>
           <button type="button" disabled={Boolean(busy)} onClick={() => void runInitial()}>
@@ -211,7 +211,7 @@ export function CohortExplorer({ projectId, projectName, files }: Props) {
           <header className="panel-head">
             <div>
               <h2 id="ag4-ped-head">Pedigree Graph Cycle &amp; Taxon/Ploidy Audit</h2>
-              <p className="muted">Verifies directed acyclicity and parent-offspring species/ploidy consistency across `pedigree_edges`.</p>
+              <p className="muted">Verifies directed acyclicity and parent-offspring species/ploidy consistency across <code>pedigree_edges</code>.</p>
             </div>
             <span className={`badge ${pedAudit.has_cycle || pedAudit.mismatch_warnings.length > 0 ? 'warn-b' : 'ok'}`}>
               {pedAudit.has_cycle ? 'CYCLE DETECTED' : pedAudit.total_edges === 0 ? 'NO EDGES' : 'ACYCLIC'}
@@ -245,7 +245,7 @@ export function CohortExplorer({ projectId, projectName, files }: Props) {
         <header className="panel-head">
           <div>
             <h2 id="ag4-trio-head">Pedigree-Linked VCF Trio Inheritance Query</h2>
-            <p className="muted">Joins VCF sample genotypes onto project pedigree trios (`child, sire, dam`) without coercing missing (`./.`) calls to reference.</p>
+            <p className="muted">Joins VCF sample genotypes onto project pedigree trios (<code>child, sire, dam</code>) without coercing missing (<code>./.</code>) calls to reference.</p>
           </div>
         </header>
         {vcfFiles.length === 0 ? (

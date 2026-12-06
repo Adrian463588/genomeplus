@@ -379,7 +379,7 @@ export function EvoNetworks({ projectId, projectName, files }: Props) {
         )}
 
         {savedEdges.length === 0 ? (
-          <p className="inset">No persisted network edges yet. Import a `network_csv` file and run Build &amp; Persist Network.</p>
+          <p className="inset">No persisted network edges yet. Import a <code>network_csv</code> file and run Build &amp; Persist Network.</p>
         ) : (
           <div className="table-region">
             <table>

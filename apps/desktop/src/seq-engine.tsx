@@ -473,7 +473,7 @@ export function SequenceEngine({
           <div>
             <h2 id="se-bwa-title">BWA-MEM3 Runtime, Index Companions &amp; SAM Oracle</h2>
             <p className="muted">
-              Checks `.bwt.2bit.64`, `.pac`, `.ann`, `.amb`, `.0123` companion readiness and local WSL2/native tool availability without fabricating alignments.
+              Checks <code>.bwt.2bit.64</code>, <code>.pac</code>, <code>.ann</code>, <code>.amb</code>, <code>.0123</code> companion readiness and local WSL2/native tool availability without fabricating alignments.
             </p>
           </div>
         </header>
