@@ -466,7 +466,17 @@ def smoke(exe, dataset, evidence, portfolio_shots, ollama_url, preserved_project
             expect(page.get_by_role("cell", name="182", exact=True)).to_be_visible()
             execute_dag = page.get_by_role("button", name="Execute / Resume DAG", exact=True)
             expect(execute_dag).to_be_disabled()
-            page.get_by_label("Project FASTQ", exact=True).select_option(label=dataset.name)
+            fastq_picker = page.get_by_label("Project FASTQ", exact=True)
+            fastq_picker.select_option(label=dataset.name)
+            advanced = page.locator("summary").filter(has_text="Advanced DAG specification")
+            for control in [fastq_picker, advanced, execute_dag]:
+                bounds = control.bounding_box()
+                assert bounds and min(bounds["width"], bounds["height"]) >= 44, bounds
+            fastq_picker.focus()
+            page.keyboard.press("Tab")
+            expect(advanced).to_be_focused()
+            page.keyboard.press("Tab")
+            expect(execute_dag).to_be_focused()
             execute_dag.click()
             expect(page.get_by_role("status").filter(has_text="Completed: 2")).to_be_visible(timeout=15_000)
             execute_dag.click()

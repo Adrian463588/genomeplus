@@ -3,6 +3,8 @@
 * { box-sizing: border-box; }
 .breeding-bundle > summary,
 .breeding-bundle button { min-block-size: 44px; min-inline-size: 44px; }
+.dag-studio button, .dag-studio select, .dag-studio summary { min-block-size: 44px; min-inline-size: 44px; }
+.dag-studio summary { padding-block: 11px; }
 body {
   margin: 0;
   background: var(--canvas);

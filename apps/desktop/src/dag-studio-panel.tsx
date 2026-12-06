@@ -67,7 +67,7 @@ export function DagStudioPanel({ projectId, datasets }: { projectId: number; dat
   }
 
   return (
-    <section className="paper" aria-labelledby="dag-studio-heading">
+    <section className="paper dag-studio" aria-labelledby="dag-studio-heading">
       <header className="panel-head">
         <div>
           <h2 id="dag-studio-heading">Typed DAG Workflow Studio &amp; Checkpoints</h2>
@@ -78,7 +78,7 @@ export function DagStudioPanel({ projectId, datasets }: { projectId: number; dat
         {busy && <span className="badge">{busy}</span>}
       </header>
 
-      {error && <div className="notice alert" role="alert">{error}</div>}
+      {error && <div id="dag-error" className="notice alert" role="alert">{error}</div>}
 
       <div className="field">
         <label htmlFor="dag-fastq">Project FASTQ</label>
@@ -96,7 +96,8 @@ export function DagStudioPanel({ projectId, datasets }: { projectId: number; dat
         <summary>Advanced DAG specification</summary>
         <div className="field">
           <label htmlFor="dag-spec-json">DAG Specification JSON</label>
-          <textarea id="dag-spec-json" rows={8} disabled={Boolean(busy)} value={specJson} onChange={(e) => setCustomSpec(e.target.value)} />
+          <textarea id="dag-spec-json" rows={8} disabled={Boolean(busy)} value={specJson}
+            aria-describedby={error ? 'dag-error' : undefined} onChange={(e) => setCustomSpec(e.target.value)} />
         </div>
         {customSpec !== null && <button type="button" disabled={Boolean(busy)} onClick={() => setCustomSpec(null)}>Use project FASTQ template</button>}
       </details>
