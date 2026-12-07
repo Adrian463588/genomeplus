@@ -1,11 +1,13 @@
 # GenomePlus Sprint & Capability State Ledger
 
-Updated: 2026-12-06 (`v0.2.1` — Hidden Windows subprocess lifecycle, zero-popup WSL probes, AG0–AG10 Runtime & Breeding verified end-to-end)
+Updated: 2026-12-07 (`v0.2.1` verified binary release preserved; `README.md` humanized 15-section rewrite, `THIRD_PARTY_NOTICES.md` SBOM sync & full QA audit)
 
 ## Final Verification Status
 - `cargo fmt --all -- --check`: PASS
 - `cargo clippy --workspace --all-targets --offline --locked -- -D warnings`: PASS (`0` warnings)
-- `cargo test --workspace --offline --locked`: PASS (`74` standard tests passing across `lib` and 16 integration suites incl. `process_lifecycle`; `5` ignored real-data/host-WSL/Ollama tests verified separately)
+- `cargo test --workspace --offline --locked`: PASS (`74` passed, `0` failed, `5` ignored across `lib`, binary crates, and 16 integration suites incl. `process_lifecycle`; `cargo test --doc` PASS `0` failures)
+- `.github/workflows/ci.yml` Rust CI matrix: PASS (`68` passed, `0` failed, `5` ignored, `6` filtered)
+- `cargo test -p genomeplus-workbench --offline --locked --test process_lifecycle -- --ignored`: PASS (`wsl_host_ubuntu_is_available_hidden` PASS)
 - `cargo test -p genomeplus-workbench --offline --locked -- --ignored`: PASS (`hg002_real_dag_matches_recorded_concordance`, `wheat_cattle_rice_real_datasets`, `pb08_real_apple_mango_sheep_rice_and_coffee_origin_distinction`, `isolated_ollama_answers_galaxy_qc`, `wsl_host_ubuntu_is_available_hidden`)
 - `.\output\audit-tools\bin\cargo-audit.exe audit --no-fetch`: PASS (`0` vulnerabilities; `1` unmaintained `chrono` warning across 560 crates)
 - `apps/desktop`: `npm run typecheck && npm run build && npm run test:e2e`: PASS (`8/8` Playwright responsive/theme tests; `breeding` lazy chunk `11.19 kB` gzip)

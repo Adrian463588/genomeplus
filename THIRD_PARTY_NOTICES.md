@@ -4,7 +4,7 @@ GenomePlus incorporates open-source libraries and validates workflows using publ
 
 ## Software components
 
-See `output/release-0.1.0/SBOM.json` (generated via `cargo metadata` for CycloneDX/component inventory) and `apps/desktop/package-lock.json` for exact versions and resolved dependency graphs. Key runtime dependencies include:
+See the `v0.2.1` release `SBOM.json` (`430` components in CycloneDX 1.6, stored locally under `output/release-0.2.1/SBOM.json` and attached to the `v0.2.1` GitHub Release) and `apps/desktop/package-lock.json` for exact versions and resolved dependency graphs. Key runtime dependencies include:
 
 - **Tauri** (`tauri`, `tauri-build`, `tauri-plugin-dialog`, `@tauri-apps/api`, `@tauri-apps/cli`) — MIT OR Apache-2.0
 - **SeaORM & SeaORM Migration** (`sea-orm`, `sea-orm-migration`) — MIT OR Apache-2.0
