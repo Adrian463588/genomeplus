@@ -49,7 +49,7 @@ jobs:
       - name: Run Rust unit and fixture integration tests
         run: >-
           cargo test -p genomeplus-workbench --locked --lib --bins
-          --test qc --test sprint08 --test browser_variants --test workspace --test breeding --test predictive_breeding --test ag1_dataset_hub --test ag2_seq_engine --test ag3_variant_intel --test ag4_cohort_query --test ag5_single_cell_sparse --test ag6_comparative --test ag7_evo_networks --test ag8_scientific_ai --test ag9_workflow_dag
+          --test qc --test sprint08 --test browser_variants --test workspace --test breeding --test predictive_breeding --test process_lifecycle --test ag1_dataset_hub --test ag2_seq_engine --test ag3_variant_intel --test ag4_cohort_query --test ag5_single_cell_sparse --test ag6_comparative --test ag7_evo_networks --test ag8_scientific_ai --test ag9_workflow_dag
           -- --skip fasta_and_bam_tracks_match_samtools_golden_values
           --skip variants_reference_check_and_csv_roundtrip
           --skip reference_assembly_mismatch_and_demo_provisioning

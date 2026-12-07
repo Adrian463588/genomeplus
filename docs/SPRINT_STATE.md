@@ -4,14 +4,14 @@ Updated: 2026-12-06 (`v0.2.1` — Hidden Windows subprocess lifecycle, zero-popu
 
 ## Final Verification Status
 - `cargo fmt --all -- --check`: PASS
-- `cargo clippy --workspace --all-targets --offline --locked -- -D warnings`: PASS (0 warnings)
-- `cargo test --workspace --offline --locked`: PASS (`32` standard tests passing across `lib`, `breeding`, `browser_variants`, `predictive_breeding`, `qc`, `sprint08`, `workflows_5_7`, `workspace`; `3` ignored tests verified separately)
-- `cargo test -p genomeplus-workbench --offline --locked -- --ignored`: PASS (`wheat_cattle_rice_real_datasets`, `pb08_real_apple_mango_sheep_rice_and_coffee_origin_distinction`, `isolated_ollama_answers_galaxy_qc`)
+- `cargo clippy --workspace --all-targets --offline --locked -- -D warnings`: PASS (`0` warnings)
+- `cargo test --workspace --offline --locked`: PASS (`74` standard tests passing across `lib` and 16 integration suites incl. `process_lifecycle`; `5` ignored real-data/host-WSL/Ollama tests verified separately)
+- `cargo test -p genomeplus-workbench --offline --locked -- --ignored`: PASS (`hg002_real_dag_matches_recorded_concordance`, `wheat_cattle_rice_real_datasets`, `pb08_real_apple_mango_sheep_rice_and_coffee_origin_distinction`, `isolated_ollama_answers_galaxy_qc`, `wsl_host_ubuntu_is_available_hidden`)
 - `.\output\audit-tools\bin\cargo-audit.exe audit --no-fetch`: PASS (`0` vulnerabilities; `1` unmaintained `chrono` warning across 560 crates)
 - `apps/desktop`: `npm run typecheck && npm run build && npm run test:e2e`: PASS (`8/8` Playwright responsive/theme tests; `breeding` lazy chunk `11.19 kB` gzip)
 - `scripts/verify_pb.py`: ALL_PASS (`4/4` differential checks `0.0` analytical diff -> [python-crosscheck.json](../evidence/pb/python-crosscheck.json))
 - `scripts/eval_assistant.py` (`58` cases EN/ID, `OLLAMA_NO_CLOUD=1`): `gemma4:e2b` `57/58 (98.28%)`, `qwen2.5-coder:3b` `55/58 (94.83%)`, `100%` valid citations ([ai-eval-58.json](../evidence/pb/ai-eval-58.json))
-- `scripts/native_smoke.py --breeding-roundtrip`: PASS across packaged `GenomePlus.exe` (`page_errors: []`, `269` acc / `114` trials / `43,570` obs roundtrip, PB cross-species guard + `SYN-*` sandbox + Model Card + CQI summary, [native-smoke.json](../evidence/pb/native-smoke.json))
+- `scripts/native_smoke.py --breeding-roundtrip`: PASS across packaged `v0.2.1` `GenomePlus.exe` (`terminal_windows_spawned: 0`, `page_errors: []`, `269` acc / `114` trials / `11,915` deduplicated obs roundtrip, PB cross-species guard + `SYN-*` sandbox + Model Card + CQI summary + AG9 live `hg002_chr20` remount/cancel, [native-smoke-v0.2.1.json](../evidence/ag10/native-smoke-v0.2.1.json))
 
 ## [COMPLETED & LOCKED]
 - **Core Genomics Sprints 0–10 (`GP-01`–`GP-14`, `N01`–`N12`):**

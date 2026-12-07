@@ -162,20 +162,22 @@ Implemented in pure Rust ([breeding.rs](crates/workbench/src/breeding.rs), [quan
 GenomePlus/
 ├── crates/workbench/            # Pure-Rust engines, SeaORM SQLite WAL+FTS5, CLI binary
 │   ├── src/                     # qc, browser, variants, annotation, benchmark, rnaseq, genetics,
-│   │                            # single_cell, pangenome, breeding, quantgen, pb, assistant, store
-│   ├── src/workspace/           # breeding_exchange & predictive_breeding stores
+│   │                            # single_cell, pangenome, breeding, quantgen, pb, assistant, store,
+│   │                            # dataset_hub, seq_engine, hgvs, deepvariant, cohort_query, sc_sparse,
+│   │                            # comparative, phylo, network, regulatory, mcp_cache, dag_workflow, process_util
+│   ├── src/workspace/           # project, breeding_exchange, predictive_breeding & AG1-AG9 stores + dag_hg002
 │   ├── data/knowledge_base.json # 50 EN/ID FTS5 methodology entries (KB-001..KB-050)
-│   └── tests/                   # Unit & integration suites (qc, breeding, predictive_breeding, ...)
+│   └── tests/                   # Unit & integration suites (qc, breeding, predictive_breeding, process_lifecycle, ag1..ag9)
 ├── apps/desktop/                # React 19 + TypeScript 5.9 + Vite 7 UI & Playwright tests
 │   └── src-tauri/               # Tauri v2 IPC, strict CSP ('default-src none'), NSIS bundle
 ├── fixtures/                    # Checked-in compact verification fixtures
-├── design/                      # FigCraft specs (workbench, breeding-bundle, predictive-breeding, github-banner)
-├── specs/ & docs/adr/           # Formal specs & Architecture Decision Records (ADR-001, ADR-002)
+├── design/                      # FigCraft specs (workbench, breeding-bundle, predictive-breeding, workflow-runtime, github-banner)
+├── specs/ & docs/adr/           # Formal specs & Architecture Decision Records (ADR-001..ADR-003)
 ├── docs/evidence/               # Python oracles, AI evals, REA binary/DB audits, live smoke logs
-└── scripts/                     # Dataset provisioners, differential cross-checks & WebView2 smoke
+└── scripts/                     # Dataset provisioners, differential cross-checks, HG002 DAG worker & WebView2 smoke
 ```
 
-See [ADR-001](docs/adr/ADR-001-breeding-expansion-architecture.md) and [ADR-002](docs/adr/ADR-002-predictive-breeding-architecture.md).
+See [ADR-001](docs/adr/ADR-001-breeding-expansion-architecture.md), [ADR-002](docs/adr/ADR-002-predictive-breeding-architecture.md), and [ADR-003](docs/adr/ADR-003-advanced-genomics-architecture.md).
 
 <details>
 <summary><strong>Technology stack & enforced safety limits (Rust, Tauri, SQLite, UI)</strong></summary>
@@ -184,7 +186,7 @@ See [ADR-001](docs/adr/ADR-001-breeding-expansion-architecture.md) and [ADR-002]
 | --- | --- |
 | Desktop shell | Tauri v2 (`org.genomeplus.workbench`), locked CSP (`default-src 'none'; connect-src ipc: http://ipc.localhost`), native pickers |
 | Computational core | Rust (`Edition 2024`), `noodles 0.120` (`bgzf`, `core`, `tabix`, `vcf`), `flate2`, `sha2` |
-| Persistence | SQLite WAL + FTS5 via `sea-orm 2.0.4` & `sea-orm-migration` (18 tables across `000001`–`000004`) |
+| Persistence | SQLite WAL + FTS5 via `sea-orm 2.0.4` & `sea-orm-migration` (`25` domain / `33` total tables across `000001`–`000009`) |
 | Frontend UI | React `19.0.0`, TypeScript `~5.9.0`, Vite `7.x`, Pastel Scientific Bento theme |
 | Verification | `cargo test`, `clippy`, `cargo-audit`, Playwright `1.56`, Python NumPy/SciPy oracles, `rea` |
 
@@ -347,7 +349,7 @@ erDiagram
 ```
 
 <details>
-<summary><strong>Full migration column inventory (migrations 000001–000004)</strong></summary>
+<summary><strong>Full migration column inventory (migrations 000001–000009)</strong></summary>
 
 - `000001_workspace`: `projects(id, name, created_at)`, `artifacts(id, project_id, name, sha256, bytes)`, `runs(id, project_id, artifact_id, state, created_at, finished_at, error, report_json)`.
 - `000002_full_workbench`: `samples(..., notes, created_at)`, `references(..., accession, name, path, index_path, sha256, bytes, contig_manifest_json, created_at)`, `project_files(..., name, path, index_path, sha256, bytes, assembly_declared, metadata_json, created_at)`, `workflow_runs(..., workflow_version, params_json, progress_current, progress_total, stage_label, created_at, finished_at, error, result_json, logs_json)`, `chat_messages(..., role, content, evidence_json, model, digest, status, created_at)`, `audit_events(..., details_redacted)`, `knowledge_entries(..., title, text, source_url, review_status, source_checked_on, content_hash)` + `knowledge_fts(id UNINDEXED, topic, title, text)`.

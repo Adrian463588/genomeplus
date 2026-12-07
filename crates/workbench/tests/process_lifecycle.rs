@@ -75,7 +75,7 @@ fn bounded_capture_drains_large_streams_without_deadlock() {
 
 #[cfg(windows)]
 #[test]
-fn wsl_probe_uses_system32_executable_and_runs_hidden() {
+fn wsl_probe_uses_system32_executable_and_completes_bounded() {
     let wsl = wsl_executable();
     assert!(
         wsl.to_string_lossy()
@@ -84,7 +84,23 @@ fn wsl_probe_uses_system32_executable_and_runs_hidden() {
         "unexpected wsl path: {}",
         wsl.display()
     );
+    let started = Instant::now();
+    // Must not hang or panic when run hidden, regardless of whether a distro is installed.
+    let _ = wsl_is_available();
+    assert!(
+        started.elapsed() < Duration::from_secs(6),
+        "wsl_is_available exceeded bounded timeout: {:?}",
+        started.elapsed()
+    );
+}
+
+#[cfg(windows)]
+#[test]
+#[ignore = "Requires WSL2 Ubuntu-22.04 provisioned on the local Windows host"]
+fn wsl_host_ubuntu_is_available_hidden() {
     // Must not hang or fail pipe initialization (`0x800700e8`) when run hidden.
-    let available = wsl_is_available();
-    assert!(available, "WSL2 Ubuntu-22.04 host probe returned false");
+    assert!(
+        wsl_is_available(),
+        "WSL2 Ubuntu-22.04 host probe returned false"
+    );
 }
