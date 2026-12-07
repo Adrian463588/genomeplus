@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (Documentation, CI Portability & QA Verification)
+
+- **Documentation:** Rewrote `README.md` from top to bottom using plain-English technical writing (`blader/humanizer` + `avoid-ai-writing` rules) across all 15 sections, covering first-time student onboarding, doctoral methodology/oracle reproducibility, engineering architecture, 19 live `v0.2.1` screenshots, 25-domain / 33-total SQLite schema ERD (`000001`–`000009`), troubleshooting, roadmap, contributing, and explicit license status (`no root LICENSE file yet`).
+- **Governance & Third-Party Notices:** Updated `THIRD_PARTY_NOTICES.md` from the superseded `v0.1.0` SBOM path to reference the verified `v0.2.1` CycloneDX 1.6 `SBOM.json` (`430` components).
+- **CI Portability & Regression Protection (`9c1367a`):** Preserved the CI-portable `process_lifecycle` split (`wsl_probe_uses_system32_executable_and_completes_bounded` + `#[ignore]` host probe) and `.github/workflows/ci.yml` test step while keeping `v0.2.1` (`45d28c7`) as the verified binary release (no product code changes).
+
 ## 0.2.1 (2026-12-06 — Hidden Windows Subprocess Lifecycle, Zero-Popup WSL Probes & Copy Polish)
 
 - **Windows Terminal / `0x800700e8` Fix:** Diagnosed excessive Windows Terminal popups and `[error 2147942632 (0x800700e8) when launching '"wsl" --status']` as GUI-subsystem child console spawns without `CREATE_NO_WINDOW`. Added `crates/workbench/src/process_util.rs` (`CREATE_NO_WINDOW = 0x0800_0000`, `Stdio::null()` stdin, canonical `%SystemRoot%\System32\wsl.exe`, concurrent bounded pipe draining, Win32 `JobGuard` process-tree cleanup on timeout, and 15s cached `wsl_is_available`), and migrated all 17 `Command::new(...)` calls across `benchmark.rs`, `comparative.rs`, `deepvariant.rs`, `rnaseq.rs`, `sc_sparse.rs`, `seq_engine.rs`, and `workspace/dag_hg002.rs`.

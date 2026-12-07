@@ -1,6 +1,6 @@
 # GenomePlus Agentic Continuation State
 
-- **Active Phase:** **Sprints 0–10 + `GP-RFC-013-BREEDING` + B1 Exchange + `GP-PB` (`PB-01`..`PB-10`) + `AG0`–`AG10` + AG9 Live Runtime (`v0.2.0`) + Hidden Windows Subprocess Lifecycle (`v0.2.1`) complete and released.**
+- **Active Phase:** **Sprints 0–10 + `GP-RFC-013-BREEDING` + B1 Exchange + `GP-PB` (`PB-01`..`PB-10`) + `AG0`–`AG10` + AG9 Live Runtime (`v0.2.0`) + Hidden Windows Subprocess Lifecycle (`v0.2.1`) complete and released; humanized `README.md` rewrite & full QA pass verified (`2026-12-07`).**
 - **Repository / Branch:** `https://github.com/Adrian463588/genomeplus` · `main` (release tag `v0.2.1`)
 - **Hardened Release (`output/release-0.2.1/`):**
   - `GenomePlus.exe` (`28,444,160` bytes, `sha256: f9b33663d1973db5af19b54d3d9843f53af455a0f1af19ed19607c08c14b1a19`)
