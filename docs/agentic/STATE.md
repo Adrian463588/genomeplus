@@ -1,24 +1,22 @@
 # GenomePlus Agentic Continuation State
 
-- **Active Phase:** **Sprints 0–10 + `GP-RFC-013-BREEDING` + B1 Exchange + `GP-PB` Predictive Breeding (`PB-01`..`PB-10`) complete and verified.**
-- **Repository / Branch:** `https://github.com/Adrian463588/genomeplus` · `main`
-- **Hardened Release (`output/release-0.1.0/`):**
-  - `GenomePlus.exe` (`24,518,656` bytes, `sha256: 763907c1e16d9bc34b1c48351247819017965bdae4d4d557c2e309c567a9736f`)
-  - `GenomePlus_0.1.0_x64-setup.exe` (`5,499,283` bytes, `sha256: f8b8446f100dc71471daaa0f388a19c7a2b5df5207dfa8fc1e40ddcd3bf63e68`)
-  - `SBOM.json` (`213,695` bytes, CycloneDX 1.6 `430` components, `sha256: e5bc80c9cad116e1270811697ce4df853aa1dab3e48c1eee885e05134c01ef3d`)
-  - `rea`: `guard_cf=enabled`, `cfg_instrumented=enabled`, `native.pdb_path=not_observed`, `audit_release_exposure exposed=0`, all 18 domain tables + `knowledge_fts` (`26` tables, `25` indexes) verified via `inspect_sqlite_database`.
+- **Active Phase:** **Sprints 0–10 + `GP-RFC-013-BREEDING` + B1 Exchange + `GP-PB` (`PB-01`..`PB-10`) + `AG0`–`AG10` + AG9 Live Runtime (`v0.2.0`) + Hidden Windows Subprocess Lifecycle (`v0.2.1`) complete and released.**
+- **Repository / Branch:** `https://github.com/Adrian463588/genomeplus` · `main` (release tag `v0.2.1`)
+- **Hardened Release (`output/release-0.2.1/`):**
+  - `GenomePlus.exe` (`28,444,160` bytes, `sha256: f9b33663d1973db5af19b54d3d9843f53af455a0f1af19ed19607c08c14b1a19`)
+  - `GenomePlus_0.2.1_x64-setup.exe` (`6,235,882` bytes, `sha256: cdc871be84f95516ec87104e456fa8c7f2801f8eeaee02dcbe21fc671c86649b`)
+  - `SBOM.json` (`213,695` bytes, CycloneDX 1.6 `430` components, `sha256: acdbd6517f3b16d401fd39a793200a38fe8b18e02b1f21333cfcffb0fbacd5c2`)
+  - `rea`: `guard_cf=enabled`, `cfg_instrumented=enabled`, `native.pdb_path=not_observed`, `audit_release_exposure exposed=0`, all 25 domain tables (`33` total tables across `000001..000009`) verified via `inspect_sqlite_database`.
 
-## Latest Verification Snapshot
+## Latest Verification Snapshot (`v0.2.1`)
 - `cargo fmt --all -- --check`: PASS
-- `cargo clippy --workspace --all-targets --offline --locked -- -D warnings`: PASS (0 warnings)
-- `cargo test --workspace --offline --locked`: PASS (`32` non-ignored tests across lib + 7 test suites, plus `--ignored` `wheat_cattle_rice_real_datasets`, `pb08_real_apple_mango_sheep_rice_and_coffee_origin_distinction`, & `isolated_ollama_answers_galaxy_qc` all PASS)
+- `cargo clippy --workspace --all-targets --offline --locked -- -D warnings`: PASS (`0` warnings)
+- `cargo test --workspace --offline --locked`: PASS (`74` non-ignored tests across lib + 16 integration suites including `process_lifecycle`; `5` `--ignored` host tests verified independently on Windows)
+- `cargo test -p genomeplus-workbench --offline --locked -- --ignored`: PASS (`hg002_real_dag_matches_recorded_concordance`, `wheat_cattle_rice_real_datasets`, `pb08_real_apple_mango_sheep_rice_and_coffee_origin_distinction`, `isolated_ollama_answers_galaxy_qc`, `wsl_host_ubuntu_is_available_hidden`)
 - `.\output\audit-tools\bin\cargo-audit.exe audit --no-fetch`: `0` vulnerabilities (`1` unmaintained advisory on transitive `chrono 0.4.45`)
-- `.\output\rna-venv\Scripts\python.exe scripts\verify_breeding.py`: ALL_PASS (`9/9` NumPy/SciPy differential checks `<= 2.13e-14`, [python-crosscheck.json](docs/evidence/breeding/python-crosscheck.json))
-- `.\output\rna-venv\Scripts\python.exe scripts\verify_pb.py`: ALL_PASS (`4/4` PB differential checks `0.0` analytical diff, [python-crosscheck.json](docs/evidence/pb/python-crosscheck.json))
 - `npm run typecheck && npm run build && npm run test:e2e`: PASS (`8/8` Playwright responsive/theme tests)
-- `scripts/eval_assistant.py` (58 held-out EN/ID cases, `OLLAMA_NO_CLOUD=1`): `gemma4:e2b` `57/58 (98.28%)`, `100%` valid citations, p50 `3099.0 ms`; `qwen2.5-coder:3b` `55/58 (94.83%)`, `100%` valid citations, p50 `5125.0 ms` ([ai-eval-58.json](docs/evidence/pb/ai-eval-58.json))
-- `scripts/native_smoke.py --breeding-roundtrip`: PASS across all screens + BrAPI bundle roundtrip (`269` acc / `114` trials / `43,570` obs) + PB compatibility guard / `SYN-*` sandbox / Model Card / CQI summary (`page_errors: []`, [native-smoke.json](docs/evidence/pb/native-smoke.json))
+- `scripts/native_smoke.py --breeding-roundtrip --ollama-url http://127.0.0.1:11435`: PASS across all 18 screens (`terminal_windows_spawned: 0`, `page_errors: []`, `269` acc / `114` trials / `11,915` deduplicated obs roundtrip, AG9 live `hg002_chr20` remount & keyboard cancel; [native-smoke-v0.2.1.json](../evidence/ag10/native-smoke-v0.2.1.json))
 
 ## Remaining Optional Release Gates
-1. Authenticode code signing and clean-VM installer verification (`no_clean_vm`).
+1. Authenticode code signing (`authenticode_present: disabled`) and external clean-VM installer verification (`no_clean_vm`).
 2. Dedicated polyploid allelic-ratio GRM models (currently blocked cleanly with explicit user-facing errors when `ploidy != 2`).
